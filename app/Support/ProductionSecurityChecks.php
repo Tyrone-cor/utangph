@@ -27,6 +27,11 @@ final class ProductionSecurityChecks
             throw new RuntimeException('In production, APP_URL must use https://.');
         }
 
+        $passwordResetUrl = mb_strtolower(config()->string('frontend.password_reset_url', ''));
+        if ('' !== $passwordResetUrl && ! str_starts_with($passwordResetUrl, 'https://')) {
+            throw new RuntimeException('In production, FRONTEND_PASSWORD_RESET_URL must use https://.');
+        }
+
         $allowedOrigins = config('cors.allowed_origins', []);
         if (is_array($allowedOrigins) && in_array('*', $allowedOrigins, true)) {
             throw new RuntimeException('In production, CORS allowed origins must not use wildcard "*".');

@@ -1,4 +1,24 @@
-# Kit
+# UntangPH
+
+Laravel API, React web app, and React Native mobile app sharing a TypeScript API client and
+authentication package. PostgreSQL stores application data.
+
+| Component | Location | Stack |
+| --- | --- | --- |
+| API | Repository root | Laravel 13, Sanctum, PostgreSQL |
+| Web | [`clients/web`](clients/web) | React, TypeScript, Tailwind CSS, Vite |
+| Mobile | [`clients/mobile`](clients/mobile) | React Native, Expo, TypeScript, SecureStore |
+| Shared packages | [`clients/api`](clients/api), [`clients/auth`](clients/auth) | Fetch client and session handling |
+
+See [full stack setup](docs/full-stack-setup.md) for PostgreSQL, Windows/Herd commands, and mobile
+device networking. From the root, `npm install` installs all client dependencies;
+`npm run dev:web` starts the web app and `npm run dev:mobile` starts Expo in a second terminal.
+Run the Laravel API and queue worker alongside them. Node.js 22.13+ and PHP 8.5 are required.
+
+The apps include sign-in, registration, password recovery, email verification actions, and an
+account screen. Add product features to the API and clients as the application grows.
+
+## API foundation
 
 A Laravel starter kit for token-authenticated APIs, built on the published HTTP standards. Every
 error is RFC 9457 problem details, creating things takes an `Idempotency-Key`, lists page through `Link`
@@ -66,6 +86,8 @@ thing, so you can see what building on Kit involves.
 | --- | --- |
 | [Getting started](docs/getting-started.md) | Installing, running locally, your first requests, where things live |
 | [Authentication](docs/authentication.md) | Session tokens, API keys, abilities, verification and password reset |
+| [Web and mobile clients](docs/client-development.md) | Frontend integration, device networking, bearer tokens, email links and response handling |
+| [Shared API client](clients/api/README.md) | JavaScript/TypeScript request helpers for separate web and mobile applications |
 | [Building endpoints](docs/building-endpoints.md) | `make:endpoint` and each piece it writes |
 | [Errors](docs/errors.md) | Problem details, and raising errors of your own |
 | [HTTP standards](docs/http-standards.md) | Idempotency, pagination, ETags, deprecation, request IDs, media types |

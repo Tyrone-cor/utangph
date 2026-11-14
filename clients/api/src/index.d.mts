@@ -1,0 +1,100 @@
+export interface ProblemDetails {
+  type: string;
+  title: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+  errors?: Record<string, string[]>;
+  [extension: string]: unknown;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  email_verified_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface Resource<T> {
+  data: T;
+}
+
+export interface AuthSession extends Resource<User> {
+  meta: {
+    token: string;
+    token_type: 'Bearer';
+    expires_at: string | null;
+  };
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+  device_name: string;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  device_name?: string | null;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  headers?: HeadersInit;
+  signal?: AbortSignal;
+  idempotencyKey?: string;
+  authenticated?: boolean;
+}
+
+export type AuthOptions = Pick<RequestOptions, 'signal' | 'idempotencyKey'>;
+
+export interface ApiResponse<T> {
+  body: T | null;
+  response: Response;
+}
+
+export interface ApiClientOptions {
+  baseUrl: string;
+  getToken?: () => string | null | undefined | Promise<string | null | undefined>;
+  getLocale?: () => string | undefined | Promise<string | undefined>;
+  fetch?: typeof globalThis.fetch;
+}
+
+export interface ApiClient {
+  request<T = unknown>(path: string, options?: RequestOptions): Promise<ApiResponse<T>>;
+  auth: {
+    register(input: RegisterInput, options?: AuthOptions): Promise<AuthSession>;
+    login(input: LoginInput, options?: AuthOptions): Promise<AuthSession>;
+    me(options?: Pick<AuthOptions, 'signal'>): Promise<Resource<User>>;
+    logout(options?: Pick<AuthOptions, 'signal'>): Promise<void>;
+    forgotPassword(email: string, options?: AuthOptions): Promise<{ message: string }>;
+    resetPassword(input: ResetPasswordInput, options?: Pick<AuthOptions, 'signal'>): Promise<{ message: string }>;
+  };
+}
+
+export class ApiError extends Error {
+  constructor(response: Response, problem?: ProblemDetails | null);
+  readonly status: number;
+  readonly problem: ProblemDetails | null;
+  readonly response: Response;
+  readonly requestId: string | null;
+}
+
+export class ApiProtocolError extends Error {
+  constructor(response: Response);
+  readonly response: Response;
+}
+
+export function createApiClient(options: ApiClientOptions): ApiClient;

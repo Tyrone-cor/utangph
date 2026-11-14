@@ -95,6 +95,8 @@ unverified users, add Laravel's `verified` middleware to it.
 2. The link in the email opens `GET /v1/auth/password/reset/{token}?email=...`, which returns the
    token and email as JSON. A client that shows its own reset form reads them from here. It does
    not check the token.
+   Set `FRONTEND_PASSWORD_RESET_URL` to send the email link directly to a client's reset form
+   instead; its query string receives the same `token` and `email`. Production requires HTTPS.
 3. `POST /v1/auth/password/reset` with `token`, `email`, `password` and `password_confirmation`
    sets the new password. A bad or expired token is a `422` on `email`.
 

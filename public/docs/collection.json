@@ -5,12 +5,12 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/localhost"
+            "value": "http:\/\/127.0.0.1:8000"
         }
     ],
     "info": {
         "name": "Laravel API Documentation",
-        "_postman_id": "2011dded-bb82-4f54-814e-74838a068af7",
+        "_postman_id": "4b45f4c0-4467-46bb-a0dd-6792d52d5ad2",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },

@@ -1,0 +1,21 @@
+{
+  "name": "@untangph/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared fetch client for the UntangPH Laravel API.",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.mts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": ["src", "README.md"],
+  "scripts": {
+    "check": "node --check src/index.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

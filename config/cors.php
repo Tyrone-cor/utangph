@@ -39,6 +39,9 @@ return [
         'Link',
         'Retry-After',
         'Sunset',
+        'WWW-Authenticate',
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
         'X-Request-Id',
     ],
 

@@ -8,6 +8,11 @@
 .env.*
 !.env.example
 node_modules
+clients
+package.json
+package-lock.json
+compose.yaml
+.tmp
 vendor
 tests
 storage/logs/*

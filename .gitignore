@@ -12,7 +12,11 @@
 /.vscode
 /.zed
 /auth.json
-/node_modules
+node_modules/
+**/dist/
+**/.expo/
+**/*.tsbuildinfo
+/.tmp/
 /public/build
 /public/hot
 /public/storage

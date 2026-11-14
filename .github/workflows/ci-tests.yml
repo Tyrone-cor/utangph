@@ -8,8 +8,54 @@ permissions:
   contents: read
 
 jobs:
+  client:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install client dependencies
+        run: npm ci
+
+      - name: Check client TypeScript and syntax
+        run: npm run check
+
+      - name: Test API and session handling
+        run: npm test
+
+      - name: Build web app
+        run: npm run build:web
+
+      - name: Export Android and iOS bundles
+        run: npm run build:mobile
+        env:
+          CI: '1'
+          EXPO_NO_TELEMETRY: '1'
+
   test:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: untangph_test
+          POSTGRES_USER: untangph
+          POSTGRES_PASSWORD: untangph
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U untangph -d untangph_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - name: Checkout
@@ -20,7 +66,7 @@ jobs:
         with:
           php-version: '8.5'
           tools: composer:v2
-          extensions: mbstring, dom, curl, sqlite3, pdo_sqlite
+          extensions: mbstring, dom, curl, sqlite3, pdo_sqlite, pdo_pgsql
           coverage: none
 
       # Before install: Composer's post-autoload-dump boots the app, which without a .env runs as
@@ -45,6 +91,13 @@ jobs:
 
       - name: Run test suite
         run: php artisan test
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: untangph_test
+          DB_USERNAME: untangph
+          DB_PASSWORD: untangph
 
       # The test suite regenerates public/docs/openapi.yaml, so this grades the spec the code
       # produces now, against .legible.yaml.

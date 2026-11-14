@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+    --color-paper: #f8f9f5;
+    --color-ink: #202c28;
+    --color-forest: #164f44;
+    --color-sage: #e9eedf;
+    --color-lime: #deebac;
+    --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-display:
+        "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+@layer base {
+    body {
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+    }
+    button,
+    a,
+    input {
+        -webkit-tap-highlight-color: transparent;
+    }
+    button {
+        cursor: pointer;
+    }
+    button:disabled {
+        cursor: wait;
+        opacity: 0.6;
+    }
+    :focus-visible {
+        outline: 3px solid #658f42;
+        outline-offset: 4px;
+    }
+}
+
+@layer components {
+    .brand-mark {
+        display: inline-flex;
+        width: 40px;
+        height: 40px;
+        padding: 6px;
+        border-radius: 12px;
+        color: #e7edc4;
+        background: #164f44;
+    }
+    .brand-mark svg {
+        width: 100%;
+        height: 100%;
+    }
+    .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        font-weight: 650;
+        color: #65796d;
+    }
+    .field {
+        width: 100%;
+        height: 52px;
+        border: 1px solid #dcded5;
+        border-radius: 10px;
+        background: #fff;
+        padding: 0 58px 0 16px;
+        font-size: 14px;
+        transition: border-color 0.15s;
+    }
+    .field:focus {
+        border-color: #164f44;
+    }
+    .field::placeholder {
+        color: #a2a69c;
+    }
+    .button-primary,
+    .button-secondary {
+        display: inline-flex;
+        min-height: 50px;
+        align-items: center;
+        gap: 14px;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 14px;
+        font-weight: 550;
+        transition: background 0.15s;
+    }
+    .button-primary {
+        color: #fff;
+        background: #164f44;
+    }
+    .button-primary:hover:not(:disabled) {
+        background: #0e3c33;
+    }
+    .button-secondary {
+        color: #164f44;
+        background: #fff;
+        border: 1px solid #dcded5;
+    }
+    .button-secondary:hover:not(:disabled) {
+        background: #e9eedf;
+    }
+}
+
+.connection-art {
+    position: absolute;
+    width: 390px;
+    height: 390px;
+    right: -65px;
+    bottom: 16px;
+    opacity: 0.85;
+}
+.orbit {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #d7e8b930;
+    border-radius: 50%;
+}
+.orbit-two {
+    inset: 50px;
+}
+.orbit-three {
+    inset: 100px;
+}
+.orbit-center {
+    position: absolute;
+    inset: 150px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #d7e8b940;
+    border-radius: 25px;
+    transform: rotate(-12deg);
+    background: #ffffff09;
+}
+.orbit-center .brand-mark {
+    width: 70px;
+    height: 70px;
+    background: transparent;
+}
+.orbit-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #deebac;
+    box-shadow: 0 0 0 7px #deebac15;
+}
+.dot-one {
+    top: 72px;
+    left: 90px;
+}
+.dot-two {
+    bottom: 57px;
+    right: 82px;
+    width: 7px;
+    height: 7px;
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    main {
+        animation: arrive 0.4s ease-out;
+    }
+    @keyframes arrive {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}

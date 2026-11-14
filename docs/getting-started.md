@@ -10,12 +10,11 @@ laravel new my-api --using=juststeveking/kit
 cd my-api
 ```
 
-That runs `composer create-project`, which copies `.env.example` to `.env`, generates `APP_KEY`,
-creates `database/database.sqlite` and runs the migrations. If you cloned the repository instead,
-`composer run setup` does the same.
-
-Local development uses SQLite, but nothing in Kit depends on it. Change `DB_CONNECTION` whenever
-you like.
+This workspace adds React and Expo clients to Kit and uses PostgreSQL by default. Follow
+[full stack setup](full-stack-setup.md) to create the database before running `composer run setup`,
+which installs dependencies, creates a missing `.env`, generates the app key, and runs migrations.
+Use the approved Herd PHP 8.5 runtime on Windows. The fast local tests retain in-memory SQLite;
+CI runs the suite against PostgreSQL.
 
 ## Run it
 
@@ -122,3 +121,6 @@ tests/Feature/
 
 [Building endpoints](building-endpoints.md) takes you through adding your first endpoint. If you
 work with a coding agent, point it at [`AGENTS.md`](../AGENTS.md).
+
+[Web and mobile clients](client-development.md) covers connecting a frontend, an emulator or a
+physical phone, including this workspace's Windows and Herd setup.

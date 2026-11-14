@@ -1,0 +1,18 @@
+{
+    "expo": {
+        "name": "UntangPH",
+        "slug": "untangph",
+        "scheme": "untangph",
+        "version": "0.1.0",
+        "orientation": "portrait",
+        "userInterfaceStyle": "light",
+        "backgroundColor": "#f8f9f5",
+        "ios": {
+            "supportsTablet": true,
+            "bundleIdentifier": "com.untangph.app",
+            "config": { "usesNonExemptEncryption": false }
+        },
+        "android": { "package": "com.untangph.app" },
+        "plugins": ["expo-secure-store"]
+    }
+}

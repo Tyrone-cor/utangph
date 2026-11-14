@@ -11,6 +11,23 @@ composer test           # Pest, in parallel, including the OpenAPI contract test
 legible check public/docs/openapi.yaml
 ```
 
+The client workspace uses Node.js 22.13+ on a supported Expo release line. From the repository
+root, install the locked dependencies and check the web, mobile, API, and session packages:
+
+```bash
+npm ci
+npm run check
+npm test
+npm run build:web
+npm run build:mobile
+```
+
+The root npm override limits Expo fingerprinting's `minimatch` dependency to the patched 11.x
+line for [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+It is scoped to `@expo/fingerprint`; remove it once Expo declares a patched range upstream.
+React and React DOM are pinned to Expo's matching runtime version across the workspace to
+prevent duplicate React copies and renderer mismatches in shared components.
+
 ## Style and refactoring
 
 Pint owns formatting, with the PER preset plus the rules in `pint.json`: Yoda comparisons,
@@ -67,11 +84,14 @@ composer test
 On every push and pull request:
 
 1. The `test` job installs dependencies with Vet enabled, so an unreviewed package fails here.
-   Then it runs Pint, Rector, PHPStan and the test suite, and legible against the spec the tests
+   Then it runs Pint, Rector, PHPStan and the test suite against PostgreSQL, and legible against the spec the tests
    generated. legible is downloaded at a pinned version and its checksum verified.
 2. The `image` job builds the production image and boots it with production settings. It checks
    that `/up` answers, that an unauthenticated request is a `401` problem, and that the problem's
    `instance` matches the response's `X-Request-Id`.
+3. The `client` job uses Node.js 22 to type-check all client workspaces, test API requests and
+   session behavior, build the React/Tailwind app, and export Android and iOS Expo bundles.
+   It does not use the Laravel database.
 
 ### `security-gate.yml`
 

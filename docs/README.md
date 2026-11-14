@@ -5,10 +5,13 @@ stands on its own.
 
 ## Using Kit
 
+- [Full stack setup](full-stack-setup.md): React web, Expo mobile, PostgreSQL, and Windows/Herd setup
 - [Getting started](getting-started.md): install, run locally, make your first requests, and find
   your way around the project
 - [Authentication](authentication.md): session tokens, API keys, abilities, email verification,
   password reset and rate limits
+- [Web and mobile clients](client-development.md): client setup, device addresses, authentication,
+  email links and shared response handling
 - [Building endpoints](building-endpoints.md): `make:endpoint` and the six pieces of every endpoint
 - [Errors](errors.md): problem details, raising your own, documenting and testing them
 - [HTTP standards](http-standards.md): idempotency, pagination, ETags, partial updates,

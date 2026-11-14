@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Uri;
 
 uses(RefreshDatabase::class);
 
@@ -70,6 +71,48 @@ it('sends a password reset link for existing users', function (): void {
         ->assertJsonPath('message', __('api.auth.password_reset_link_sent'));
 
     Notification::assertSentTo($user, ResetPassword::class);
+});
+
+it('keeps API password reset links when no frontend form is configured', function (): void {
+    config()->set('frontend.password_reset_url', '');
+
+    $user = User::factory()->make();
+    $mail = new ResetPassword('reset-token')->toMail($user);
+
+    expect($mail->actionUrl)->toBe(route('password.reset', [
+        'token' => 'reset-token',
+        'email' => $user->email,
+    ]));
+});
+
+it('links to the frontend reset form with encoded credentials and existing query data', function (): void {
+    config()->set('frontend.password_reset_url', 'https://app.example.com/reset-password?locale=es');
+
+    $user = User::factory()->make(['email' => 'jane+mobile@example.com']);
+    $mail = new ResetPassword('reset+token/value')->toMail($user);
+
+    $url = Uri::of($mail->actionUrl);
+
+    expect($url->host())->toBe('app.example.com')
+        ->and($url->path())->toBe('reset-password')
+        ->and($url->query()->all())->toBe([
+            'locale' => 'es',
+            'token' => 'reset+token/value',
+            'email' => 'jane+mobile@example.com',
+        ]);
+});
+
+it('resolves the frontend reset URL when the queued notification is rendered', function (): void {
+    config()->set('frontend.password_reset_url', 'https://old.example.com/reset-password');
+
+    $user = User::factory()->make();
+    $notification = new ResetPassword('reset-token');
+
+    config()->set('frontend.password_reset_url', 'https://app.example.com/reset-password');
+
+    $mail = $notification->toMail($user);
+
+    expect(Uri::of($mail->actionUrl)->host())->toBe('app.example.com');
 });
 
 it('resets password with a valid reset token', function (): void {

@@ -10,12 +10,20 @@ different for local development, the table says so.
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `APP_URL` | `http://localhost` | Must be `https://` in production. Webhook `source` and origin derive from it |
+| `APP_URL` | `http://localhost` (`.env.example`: `http://127.0.0.1:8000`) | Must be `https://` in production. Webhook `source` and origin derive from it |
 | `APP_LOCALE` | `en` | Laravel's default locale |
 | `APP_FALLBACK_LOCALE` | `en` | Used for translation keys a locale is missing |
 | `APP_SUPPORTED_LOCALES` | `en,es` | Languages a client can ask for; the first is used when none match. See [Localization](localization.md) |
 | `QUEUE_CONNECTION` | `database` | Needs a worker. Webhook rate limits need a driver that can delay, so not `sync` |
 | `MAIL_MAILER` | `log` | Verification and reset emails go to the log until you set a mailer |
+| `FRONTEND_PASSWORD_RESET_URL` | empty | Optional full URL of a web reset form or HTTPS mobile app link; the notification appends `token` and `email`. Must use HTTPS in production |
+
+## PostgreSQL
+
+The default connection is `pgsql`. `.env.example` configures `127.0.0.1:5432`, database and
+role `untangph`, and a local development password. `compose.yaml` can provision this database
+when Docker is available. Existing PostgreSQL services can use the same settings. The PHP
+runtime needs `pdo_pgsql`. See [full stack setup](full-stack-setup.md).
 
 ## Tokens
 
@@ -38,7 +46,7 @@ different for local development, the table says so.
 | `SECURITY_HSTS_PRELOAD` | `false` | Add `preload` |
 | `TRUSTED_PROXIES` | `*` | Proxies whose `X-Forwarded-*` headers are believed |
 | `TRUSTED_HOSTS` | empty (`.env.example`: `localhost,127.0.0.1`) | Host names the API answers to. Required in production |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Browser origins allowed to call the API. `*` is refused in production |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Browser origins allowed to call the API. `.env.example` allows localhost and 127.0.0.1 on ports 3000, 5173 and 8081. `*` is refused in production |
 
 See [Security](security.md).
 
