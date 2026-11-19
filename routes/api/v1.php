@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Account\UpdateAccountProfileController;
 use App\Http\Controllers\Api\V1\Auth\CreateTokenController;
 use App\Http\Controllers\Api\V1\Auth\DeleteAllTokensController;
 use App\Http\Controllers\Api\V1\Auth\DeleteTokenController;
@@ -15,6 +16,22 @@ use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Auth\SendEmailVerificationNotificationController;
 use App\Http\Controllers\Api\V1\Auth\ShowResetPasswordTokenController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Debts\CreateDebtController;
+use App\Http\Controllers\Api\V1\Debts\ListDebtsController;
+use App\Http\Controllers\Api\V1\Debts\RespondToDebtController;
+use App\Http\Controllers\Api\V1\Debts\ReviewDebtPaymentController;
+use App\Http\Controllers\Api\V1\Debts\SendDebtReminderController;
+use App\Http\Controllers\Api\V1\Debts\ShowDebtController;
+use App\Http\Controllers\Api\V1\Debts\SubmitDebtPaymentController;
+use App\Http\Controllers\Api\V1\Invitations\ClaimDebtInvitationController;
+use App\Http\Controllers\Api\V1\Invitations\ManageDebtInvitationController;
+use App\Http\Controllers\Api\V1\Invitations\ShowDebtInvitationController;
+use App\Http\Controllers\Api\V1\Notifications\ListAccountNotificationsController;
+use App\Http\Controllers\Api\V1\Notifications\ReadAccountNotificationsController;
+use App\Http\Controllers\Api\V1\Push\DeletePushSubscriptionController;
+use App\Http\Controllers\Api\V1\Push\ShowPushConfigurationController;
+use App\Http\Controllers\Api\V1\Push\StorePushSubscriptionController;
+use App\Http\Controllers\Api\V1\Users\SearchUsersController;
 use App\Http\Controllers\Api\V1\Webhooks\CreateWebhookController;
 use App\Http\Controllers\Api\V1\Webhooks\DeleteWebhookController;
 use App\Http\Controllers\Api\V1\Webhooks\GrantWebhookConsentController;
@@ -27,6 +44,8 @@ use App\Http\Controllers\Api\V1\Webhooks\RotateWebhookSecretController;
 use App\Http\Controllers\Api\V1\Webhooks\ShowWebhookController;
 use App\Http\Controllers\Api\V1\Webhooks\UpdateWebhookController;
 use App\Http\Controllers\Api\V1\Webhooks\ValidateWebhookController;
+use App\Http\Controllers\Api\V1\Workspace\ShowWorkspaceController;
+use App\Http\Controllers\Api\V1\Workspace\UpdateWorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/register', RegisterController::class)
@@ -123,3 +142,88 @@ Route::middleware(['auth:sanctum', 'throttle:auth-protected'])->group(function (
         ->middleware(['abilities:webhooks:write', 'throttle:6,1'])
         ->name('v1.webhooks.deliveries.redeliver');
 });
+
+Route::get('/workspace', ShowWorkspaceController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:workspace:read'])
+    ->name('v1.workspace.show');
+
+Route::put('/workspace', UpdateWorkspaceController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:workspace:write'])
+    ->name('v1.workspace.update');
+
+Route::get('/users/search', SearchUsersController::class)
+    ->middleware(['auth:sanctum', 'throttle:users-search', 'abilities:users:read'])
+    ->name('v1.users.search-users');
+
+Route::put('/account/profile', UpdateAccountProfileController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:account:write'])
+    ->name('v1.account.update');
+
+Route::get('/debts', ListDebtsController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:read'])
+    ->name('v1.debts.index');
+
+Route::get('/debts/{debt}', ShowDebtController::class)
+    ->whereUlid('debt')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:read'])
+    ->name('v1.debts.show');
+
+Route::post('/debts', CreateDebtController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:write', 'idempotent'])
+    ->name('v1.debts.store');
+
+Route::post('/debts/{debt}/response', RespondToDebtController::class)
+    ->whereUlid('debt')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:write', 'idempotent'])
+    ->name('v1.debts.respond-to-debt');
+
+Route::post('/debts/{debt}/payments', SubmitDebtPaymentController::class)
+    ->whereUlid('debt')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:write', 'idempotent'])
+    ->name('v1.debts.submit-debt-payment');
+
+Route::post('/debts/{debt}/payments/{payment}/review', ReviewDebtPaymentController::class)
+    ->whereUlid('debt')
+    ->whereUlid('payment')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:write', 'idempotent'])
+    ->name('v1.debts.review-debt-payment');
+
+Route::post('/debts/{debt}/reminders', SendDebtReminderController::class)
+    ->whereUlid('debt')
+    ->middleware(['auth:sanctum', 'throttle:debt-reminders', 'abilities:debts:remind', 'idempotent'])
+    ->name('v1.debts.send-debt-reminder');
+
+Route::post('/debt-invitations', ManageDebtInvitationController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:write', 'idempotent'])
+    ->name('v1.invitations.manage-debt-invitation');
+
+Route::get('/debt-invitations/{token}', ShowDebtInvitationController::class)
+    ->where('token', '[a-f0-9]{64}')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:read'])
+    ->name('v1.invitations.show');
+
+Route::post('/debt-invitations/{token}/claim', ClaimDebtInvitationController::class)
+    ->where('token', '[a-f0-9]{64}')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:write', 'idempotent'])
+    ->name('v1.invitations.claim-debt-invitation');
+
+Route::get('/notifications', ListAccountNotificationsController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:notifications:read'])
+    ->name('v1.notifications.index');
+
+Route::post('/notifications/read', ReadAccountNotificationsController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:notifications:write', 'idempotent'])
+    ->name('v1.notifications.read-account-notifications');
+
+Route::get('/push/config', ShowPushConfigurationController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:push:write'])
+    ->name('v1.push.show');
+
+Route::put('/push/subscriptions', StorePushSubscriptionController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:push:write'])
+    ->name('v1.push.store');
+
+Route::delete('/push/subscriptions/{subscription}', DeletePushSubscriptionController::class)
+    ->whereUlid('subscription')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:push:write'])
+    ->name('v1.push.destroy');

@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 it('rejects insecure requests when https enforcement is enabled', function (): void {
     config()->set('security.force_https', true);
 
-    $this->getJson('/v1/auth/me')
+    $this->getJson('http://localhost/v1/auth/me')
         ->assertProblem(400)
         ->assertJsonPath('detail', __('api.errors.https_required'));
 });
@@ -19,7 +19,7 @@ it('localizes https enforcement errors', function (): void {
 
     $this->withHeaders([
         'Accept-Language' => 'es',
-    ])->getJson('/v1/auth/me')
+    ])->getJson('http://localhost/v1/auth/me')
         ->assertProblem(400)
         ->assertHeader('Content-Language', 'es')
         ->assertJsonPath('detail', __('api.errors.https_required', [], 'es'));

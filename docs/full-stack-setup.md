@@ -84,16 +84,22 @@ Copy-Item clients/web/.env.example clients/web/.env # Fresh checkout only.
 npm run dev:web
 ```
 
-Open `http://localhost:5173`. `VITE_API_URL` defaults to `http://127.0.0.1:8000/v1`.
+Open `http://localhost:5173`. `VITE_API_URL` defaults to the page's origin plus `/v1`;
+the Vite development server proxies that path to `http://127.0.0.1:8000`.
 The backend already allows localhost and 127.0.0.1 origins on port 5173. Set explicit origins
 and HTTPS URLs for deployment. Configure the static host to serve `index.html` for application
-paths, including `/reset-password`.
+paths, including `/groups/:groupId`, `/utang/:debtId` and `/reset-password`. React Router
+manages SPA navigation, Back/Forward history, and protected-route redirects. Keep `/v1` API
+requests directed to Laravel instead of the HTML fallback. See the [web route and hosting
+notes](../clients/web/README.md#spa-routes).
 
-The web app uses the existing bearer-token API and keeps credentials in memory. Reloading the
-page signs the browser out locally. For persistent first-party browser sessions, add Sanctum's
-cookie/CSRF flow or a frontend server that holds API tokens behind HttpOnly session cookies.
-Native token persistence is separate and already uses SecureStore. There is no refresh-token
-endpoint; the apps clear expired sessions and request sign-in again.
+The web app uses the existing bearer-token API and saves the token and expiry in tab-scoped
+`sessionStorage`, keyed by the API URL. Reloading restores and validates the session with
+`/auth/me` before displaying the workspace. Sign-out or invalid/expired credentials clear the
+saved session. Browser scripts can access this storage; for deployments that require HttpOnly
+credentials, use Sanctum's cookie/CSRF flow or a frontend server that holds API tokens.
+Native persistence remains in SecureStore. There is no refresh-token endpoint; expired sessions
+require sign-in again.
 
 ## Mobile app
 
@@ -130,7 +136,8 @@ need Android/iOS transport exceptions; keep any exceptions limited to developmen
 
 The npm workspace links `@untangph/api-client` and `@untangph/auth` directly into both apps.
 `clients/auth` handles storage adapters, token expiry, restoration, remote revocation, and stale
-responses after sign-out. It includes focused tests. No credentials are stored in browser storage.
+responses after sign-out. The web adapter preserves sessions across same-tab refreshes; native
+storage uses SecureStore. Both have focused tests.
 
 ```powershell
 npm run check

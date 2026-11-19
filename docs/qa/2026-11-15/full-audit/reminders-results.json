@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "flow": "One Reminders list preserves the existing private follow-up and removes separate account sections",
+      "passed": true
+    },
+    {
+      "flow": "Verified account search cannot bypass accepted-debt and creditor requirements",
+      "passed": true
+    },
+    {
+      "flow": "Personalized account reminder saves as a future-dated manual draft without sending automatically",
+      "passed": true
+    },
+    {
+      "flow": "Reload retains both reminder types, selected recipient, message, and retry identity",
+      "passed": true
+    },
+    {
+      "flow": "Edited personalized message reaches only the debtor and the confirmed receipt moves the reminder to Sent",
+      "passed": true
+    },
+    {
+      "flow": "Persistent request identity replays the original receipt without another notification",
+      "passed": true
+    },
+    {
+      "flow": "Unified list and searchable composer fit a mobile browser viewport",
+      "passed": true
+    },
+    {
+      "flow": "Existing private cancellation and shared reminder history coexist in the same tabs",
+      "passed": true
+    },
+    {
+      "flow": "Recipient sees the exact composed text and opens its authoritative shared debt",
+      "passed": true
+    },
+    {
+      "flow": "Unrelated accounts cannot access the personalized reminder or debt",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

@@ -6,13 +6,16 @@ use App\Models\User;
 use App\Models\WebhookDelivery;
 use App\Models\WebhookEvent;
 use App\Models\WebhookSubscription;
+use App\Support\WorkspaceLedger;
 use App\Webhooks\DeliveryState;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Symfony\Component\Yaml\Yaml;
 
 uses(RefreshDatabase::class);
@@ -463,6 +466,72 @@ it('keeps authenticated webhook responses aligned with their documented schemas,
 
         expect($schema)->not->toBeNull();
         assertMatchesOpenApiSchema($spec, (array) $schema, $response->json(), '$');
+    }
+});
+
+it('keeps workspace success, validation and concurrency responses aligned with the contract', function (): void {
+    $spec = generateOpenApiSpec(forceGenerate: true);
+    $token = User::factory()->create()->createToken('contract', ['workspace:read', 'workspace:write'])->plainTextToken;
+    $state = ['version' => 1, 'profile' => ['name' => 'Juan Dela Cruz', 'display_name' => 'Juan', 'email' => 'juan@example.com'], 'debts' => [], 'groups' => [], 'bills' => [], 'reminders' => [], 'notifications' => []];
+    $checks = [
+        ['GET', 200, $this->withToken($token)->getJson('/v1/workspace')],
+        ['PUT', 200, $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])],
+        ['GET', 200, $this->withToken($token)->getJson('/v1/workspace')],
+        ['PUT', 409, $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])],
+        ['PUT', 422, $this->withToken($token)->putJson('/v1/workspace', ['revision' => 1, 'state' => []])],
+    ];
+    foreach ($checks as [$method, $status, $response]) {
+        $response->assertStatus($status);
+        $schema = documentedResponseSchema($spec, '/v1/workspace', $method, $status);
+        expect($schema)->not->toBeNull();
+        assertMatchesOpenApiSchema($spec, (array) $schema, $response->json(), '$');
+    }
+});
+
+it('validates the runtime account-linking operations against their published schemas', function (): void {
+    Queue::fake();
+    config(['sharing.expo_push.enabled' => true]);
+    $spec = generateOpenApiSpec(forceGenerate: true);
+    $owner = User::factory()->create(['username' => 'contract_owner']);
+    $other = User::factory()->create(['username' => 'contract_other']);
+    $checks = [];
+    $run = function (User $actor, string $method, string $documented, string $uri, array $input = []) use (&$checks): TestResponse {
+        app('auth')->forgetGuards();
+        $token = $actor->createToken('contract', config()->array('sanctum.abilities.default'))->plainTextToken;
+        $response = $this->withToken($token)->json($method, $uri, $input);
+        $response->assertSuccessful();
+        $checks[] = [$method, $documented, $response];
+        return $response;
+    };
+    $run($owner, 'GET', '/v1/users/search', '/v1/users/search?q=contract_other');
+    $run($owner, 'PUT', '/v1/account/profile', '/v1/account/profile', ['username' => 'contract_owner', 'display_name' => 'Contract Owner', 'avatar' => null]);
+    $input = ['client_id' => (string) Str::uuid(), 'counterparty_id' => $other->id, 'description' => 'Contract dinner', 'amount' => 50000, 'direction' => 'lent', 'date' => now('Asia/Manila')->toDateString()];
+    $id = $run($owner, 'POST', '/v1/debts', '/v1/debts', $input)->json('data.id');
+    $path = '/v1/debts/' . $id;
+    $run($other, 'POST', '/v1/debts/{debt}/response', $path . '/response', ['action' => 'accept']);
+    $payment = $run($other, 'POST', '/v1/debts/{debt}/payments', $path . '/payments', ['client_id' => (string) Str::uuid(), 'amount' => 10000, 'method' => 'Cash', 'date' => now('Asia/Manila')->toDateString()])->json('data.payments.0.id');
+    $run($owner, 'POST', '/v1/debts/{debt}/payments/{payment}/review', $path . '/payments/' . $payment . '/review', ['action' => 'confirm']);
+    $run($owner, 'GET', '/v1/debts/{debt}', $path);
+    $run($other, 'GET', '/v1/debts', '/v1/debts');
+    $notice = $run($owner, 'POST', '/v1/debts/{debt}/reminders', $path . '/reminders', ['message' => 'Could you update me about our dinner balance? Thank you!', 'client_id' => (string) Str::uuid(), 'recipient_id' => $other->id])->json('data.id');
+    $run($other, 'GET', '/v1/notifications', '/v1/notifications');
+    $run($other, 'POST', '/v1/notifications/read', '/v1/notifications/read', ['ids' => [$notice]]);
+    $run($owner, 'GET', '/v1/push/config', '/v1/push/config');
+    $subscription = $run($owner, 'PUT', '/v1/push/subscriptions', '/v1/push/subscriptions', ['kind' => 'expo', 'credentials' => ['token' => 'ExponentPushToken[contract]']])->json('data.id');
+    $run($owner, 'DELETE', '/v1/push/subscriptions/{subscription}', '/v1/push/subscriptions/' . $subscription);
+    $state = ['version' => 1, 'profile' => ['name' => 'Contract', 'display_name' => 'Contract', 'email' => 'contract@example.test'], 'debts' => [['id' => 'manual-contract', 'person' => 'Manual contact', 'description' => 'Contract invitation', 'amount' => 10000, 'direction' => 'lent', 'date' => now('Asia/Manila')->toDateString(), 'status' => 'private', 'payments' => []]], 'groups' => [], 'bills' => [], 'reminders' => [], 'notifications' => []];
+    app(WorkspaceLedger::class)->write($owner, 0, $state);
+    $invitation = $run($owner, 'POST', '/v1/debt-invitations', '/v1/debt-invitations', ['action' => 'create', 'source_record_id' => 'manual-contract', 'email' => $other->email])->json('data.url');
+    $token = basename($invitation);
+    $run($other, 'GET', '/v1/debt-invitations/{token}', '/v1/debt-invitations/' . $token);
+    $run($other, 'POST', '/v1/debt-invitations/{token}/claim', '/v1/debt-invitations/' . $token . '/claim');
+    foreach ($checks as [$method, $documented, $response]) {
+        if (204 === $response->status()) {
+            continue;
+        }
+        $schema = documentedResponseSchema($spec, $documented, $method, $response->status());
+        expect($schema)->not->toBeNull();
+        assertMatchesOpenApiSchema($spec, $schema ?? [], $response->json());
     }
 });
 

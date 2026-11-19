@@ -15,12 +15,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Override;
 use SensitiveParameter;
 
 /**
  * @property Carbon|null $email_verified_at
+ * @property string|null $username
+ * @property string|null $public_name
+ * @property string|null $public_avatar
  */
 final class User extends Authenticatable implements MustVerifyEmail
 {
@@ -36,13 +40,23 @@ final class User extends Authenticatable implements MustVerifyEmail
      * @var list<string>
      */
     #[Override]
-    protected $fillable = ['name', 'email', 'password'];
+    protected $fillable = ['name', 'email', 'password', 'username', 'public_name', 'public_avatar'];
 
     /**
      * @var list<string>
      */
     #[Override]
     protected $hidden = ['password', 'remember_token'];
+
+    public function accountName(): string
+    {
+        return $this->public_name ?? $this->name;
+    }
+
+    public function accountUsername(): string
+    {
+        return $this->username ?? 'u_' . Str::lower($this->id);
+    }
 
     /**
      * @return HasMany<WebhookSubscription, $this>
@@ -67,6 +81,13 @@ final class User extends Authenticatable implements MustVerifyEmail
     public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
     {
         $this->notify(new ResetPassword($token)->locale(app()->getLocale()));
+    }
+
+    protected static function booted(): void
+    {
+        self::creating(static function (User $user): void {
+            $user->username ??= 'u_' . Str::lower((string) Str::ulid());
+        });
     }
 
     /** @return array<string,string> */

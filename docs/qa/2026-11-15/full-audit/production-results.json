@@ -1,0 +1,110 @@
+{
+  "checks": [
+    {
+      "flow": "Desktop page /",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /not-a-real-route",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /login",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /register",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /forgot-password",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /reset-password",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/dashboard",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/utang",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/groups",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/groups/barkada",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/reminders",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/reports",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/settings",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/plus",
+      "passed": true
+    },
+    {
+      "flow": "Create debt through browser form and persist ledger",
+      "passed": true
+    },
+    {
+      "flow": "Reload preserves browser-created debt",
+      "passed": true
+    },
+    {
+      "flow": "Incomplete demo storage recovers without a blank page",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /login, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/dashboard, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/utang, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/groups, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/groups/barkada?tab=contributions, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/reminders, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/reports, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/settings, no horizontal overflow",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

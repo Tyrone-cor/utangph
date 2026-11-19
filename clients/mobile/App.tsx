@@ -18,6 +18,8 @@ import * as Crypto from "expo-crypto";
 import { AuthProvider, useAuth } from "@untangph/auth/react";
 import { describeError } from "@untangph/auth";
 import { session } from "./src/session";
+import { SharedLedger, disableNativePush } from "./src/SharedLedger";
+import { Avatar, AvatarProvider } from "./src/Avatar";
 
 type Mode = "login" | "register" | "forgot";
 
@@ -179,6 +181,7 @@ function Screens() {
                 );
             }
             if (action === "logout") {
+                if (user) await disableNativePush(user.id);
                 await session.logout();
                 setMode("login");
                 setPassword("");
@@ -234,7 +237,7 @@ function Screens() {
                                     style={styles.title}
                                 >
                                     {user
-                                        ? `Welcome, ${user.name.split(" ")[0]}.`
+                                        ? `Welcome, ${(user.public_display_name || user.name).split(" ")[0]}.`
                                         : mode === "register"
                                           ? "Make yourself\nat home."
                                           : mode === "forgot"
@@ -278,13 +281,18 @@ function Screens() {
                             {user ? (
                                 <View style={styles.card}>
                                     <View style={styles.profile}>
-                                        <View style={styles.avatar}>
-                                            <Text style={styles.avatarText}>
-                                                {user.name[0]?.toUpperCase()}
-                                            </Text>
-                                        </View>
+                                        <Avatar
+                                            name={
+                                                user.public_display_name ||
+                                                user.name
+                                            }
+                                            src={user.public_avatar}
+                                            accountId={user.id}
+                                            large
+                                        />
                                         <Text style={styles.profileName}>
-                                            {user.name}
+                                            {user.public_display_name ||
+                                                user.name}
                                         </Text>
                                         <Text style={styles.profileEmail}>
                                             {user.email}
@@ -312,6 +320,7 @@ function Screens() {
                                                 : "—"}
                                         </Text>
                                     </View>
+                                    <SharedLedger key={user.id} />
                                     <View style={styles.actions}>
                                         <Button
                                             title={
@@ -495,7 +504,9 @@ export default function App() {
     return (
         <SafeAreaProvider>
             <AuthProvider session={session}>
-                <Screens />
+                <AvatarProvider>
+                    <Screens />
+                </AvatarProvider>
             </AuthProvider>
         </SafeAreaProvider>
     );
@@ -627,16 +638,6 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: "#eef0e8",
     },
-    avatar: {
-        height: 64,
-        width: 64,
-        borderRadius: 20,
-        backgroundColor: "#e9eedf",
-        alignItems: "center",
-        justifyContent: "center",
-        marginBottom: 8,
-    },
-    avatarText: { fontSize: 30, color: "#164f44" },
     profileName: { color: "#202c28", fontSize: 20, fontWeight: "600" },
     profileEmail: { color: "#747a71", fontSize: 13 },
     detail: { marginTop: 24, gap: 8 },

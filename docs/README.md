@@ -6,6 +6,8 @@ stands on its own.
 ## Using Kit
 
 - [Full stack setup](full-stack-setup.md): React web, Expo mobile, PostgreSQL, and Windows/Herd setup
+- [Account-linked debts](account-linking.md): account search, consent, private-record transfers,
+  invitations, recipient notifications, and web/mobile push setup
 - [Getting started](getting-started.md): install, run locally, make your first requests, and find
   your way around the project
 - [Authentication](authentication.md): session tokens, API keys, abilities, email verification,

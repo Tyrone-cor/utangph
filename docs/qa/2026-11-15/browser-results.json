@@ -1,0 +1,135 @@
+{
+  "checks": [
+    {
+      "flow": "Desktop page /",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /login",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /register",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /forgot-password",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /reset-password",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/dashboard",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/utang",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/groups",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/groups/barkada",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/reminders",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/reports",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/settings",
+      "passed": true
+    },
+    {
+      "flow": "Desktop page /demo/plus",
+      "passed": true
+    },
+    {
+      "flow": "Create debt through browser form and persist ledger",
+      "passed": true
+    },
+    {
+      "flow": "Reload preserves browser-created debt",
+      "passed": true
+    },
+    {
+      "flow": "Incomplete demo storage recovers without a blank page",
+      "passed": true
+    },
+    {
+      "flow": "Real API registration creates an isolated test account",
+      "passed": true
+    },
+    {
+      "flow": "Real browser sign-in and empty-account onboarding",
+      "passed": true
+    },
+    {
+      "flow": "Real form writes the authenticated API without copying demo data",
+      "passed": true
+    },
+    {
+      "flow": "A stale browser tab gets 409 and cannot overwrite current records",
+      "passed": true
+    },
+    {
+      "flow": "Reload restores the real session and authenticated financial records",
+      "passed": true
+    },
+    {
+      "flow": "Browser sign-out clears the real session",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /login, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/dashboard, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/utang, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/groups, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/groups/barkada?tab=contributions, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/reminders, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/reports, no horizontal overflow",
+      "passed": true
+    },
+    {
+      "flow": "Mobile page /demo/settings, no horizontal overflow",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": [
+    {
+      "url": "http://127.0.0.1:8000/v1/workspace",
+      "status": 409
+    }
+  ]
+}

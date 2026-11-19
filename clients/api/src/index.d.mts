@@ -11,6 +11,9 @@ export interface ProblemDetails {
 export interface User {
   id: string;
   name: string;
+  username?: string;
+  public_display_name?: string;
+  public_avatar?: string | null;
   email: string;
   email_verified_at: string | null;
   created_at: string | null;

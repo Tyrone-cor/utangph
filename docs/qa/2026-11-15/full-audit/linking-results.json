@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "flow": "Search and select the actual account, confirm identity, submit pending proposal",
+      "passed": true
+    },
+    {
+      "flow": "Counterparty reviews and accepts; both accounts receive a PHP 500 balance",
+      "passed": true
+    },
+    {
+      "flow": "Debtor submits payment; pending evidence does not reduce balance",
+      "passed": true
+    },
+    {
+      "flow": "Creditor confirms receipt; both balances become PHP 300",
+      "passed": true
+    },
+    {
+      "flow": "Debt detail opens the reminder composer for the selected debtor",
+      "passed": true
+    },
+    {
+      "flow": "Reminder reaches only the debtor with sender, amount, description and deep link",
+      "passed": true
+    },
+    {
+      "flow": "Concurrent reminder retries produce one notification",
+      "passed": true
+    },
+    {
+      "flow": "Recipient opens the in-app notification directly into the correct debt",
+      "passed": true
+    },
+    {
+      "flow": "Linked debt review fits a mobile viewport",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

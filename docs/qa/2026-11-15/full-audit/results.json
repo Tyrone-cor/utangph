@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-15",
+  "automated": {
+    "backend": {
+      "sqlite": {
+        "passed": 325,
+        "assertions": 3246
+      },
+      "postgresql": {
+        "passed": 325,
+        "assertions": 3246
+      }
+    },
+    "clients": {
+      "api": 12,
+      "auth": 9,
+      "web": 128,
+      "total": 149
+    },
+    "uniqueTests": 474
+  },
+  "browser": {
+    "total": 84,
+    "uncaughtExceptions": 0,
+    "unexpectedHttpErrors": 0,
+    "runs": [
+      {
+        "name": "general",
+        "passed": 32,
+        "expectedHttpErrors": 1
+      },
+      {
+        "name": "linking",
+        "passed": 9,
+        "expectedHttpErrors": 0
+      },
+      {
+        "name": "reminders",
+        "passed": 10,
+        "expectedHttpErrors": 0
+      },
+      {
+        "name": "invitations",
+        "passed": 7,
+        "expectedHttpErrors": 4
+      },
+      {
+        "name": "production",
+        "passed": 26,
+        "expectedHttpErrors": 0
+      }
+    ]
+  }
+}

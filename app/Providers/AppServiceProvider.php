@@ -6,14 +6,20 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\ProductionSecurityChecks;
+use App\Support\ProviderPushTransport;
+use App\Support\PushTransport;
 use App\Webhooks\DnsHostResolver;
 use App\Webhooks\HostResolver;
 use App\Webhooks\SubscriptionSigningKeys;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\Http\Kernel as KernelContract;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Env;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use JustSteveKing\Toolbox\Idempotency\Http\Middleware\EnsureIdempotency;
@@ -29,6 +35,7 @@ final class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(PushTransport::class, ProviderPushTransport::class);
         $this->app->bind(HostResolver::class, DnsHostResolver::class);
 
         // Each webhook subscription signs with its own secret; other key IDs fall through to
@@ -42,6 +49,28 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         ProductionSecurityChecks::assertForEnvironment((string) app()->environment());
+
+        // PHP buffers large request bodies on disk; the development server must inherit a writable temp directory.
+        if ($this->app->runningInConsole()) {
+            Event::listen(CommandStarting::class, static function (CommandStarting $event): void {
+                if ('test' !== $event->command || 'Windows' !== PHP_OS_FAMILY
+                    || ! in_array(getenv('OPENSSL_CONF'), [false, ''], true)) {
+                    return;
+                }
+                // The test worker needs OpenSSL's configuration before PHP starts.
+                $herdOpenSslConfig = dirname(PHP_BINARY) . '/extras/ssl/openssl.cnf';
+                if (is_file($herdOpenSslConfig)) {
+                    Env::getRepository()->set('OPENSSL_CONF', $herdOpenSslConfig);
+                }
+            });
+
+            ServeCommand::$passthroughVariables = array_values(array_unique([
+                ...ServeCommand::$passthroughVariables,
+                'TEMP',
+                'TMP',
+                'TMPDIR',
+            ]));
+        }
 
         // A token without the ability is refused before anything else looks at the request: before
         // idempotency, so the refusal is not stored and replayed to a retry with a better token, and
@@ -63,6 +92,9 @@ final class AppServiceProvider extends ServiceProvider
         if (class_exists(Scribe::class)) {
             Scribe::normalizeEndpointUrlUsing(static fn(string $uri): string => $uri);
         }
+
+        RateLimiter::for('users-search', fn(Request $request): array => [Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? (string) $request->ip())]);
+        RateLimiter::for('debt-reminders', fn(Request $request): array => [Limit::perMinute(5)->by($request->user()?->getAuthIdentifier() ?? (string) $request->ip())]);
 
         RateLimiter::for('auth-register', fn(Request $request): array => [
             Limit::perMinute(10)->by($request->ip()),

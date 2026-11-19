@@ -4,7 +4,7 @@
 a `Session` controller, a `SessionStorage` interface, an in-memory storage adapter, stored-session
 validation, and API error messages. `@untangph/auth/react` exports `AuthProvider` and `useAuth`.
 
-The web app supplies memory storage. The mobile app supplies Expo SecureStore. Both apps use
+The web app supplies tab-scoped `sessionStorage`. The mobile app supplies Expo SecureStore. Both apps use
 the same login, register, restore, refresh, verification, expiry, and logout behavior. Offline
 logout clears local credentials and reports that remote revocation did not complete. Stale
 profile responses cannot restore a signed-out session. A storage write failure revokes the newly

@@ -15,6 +15,24 @@ ignore:
       - POST /v1/auth/tokens
       - POST /v1/webhooks
       - PATCH /v1/webhooks/*
+      - PUT /v1/workspace
+      - GET /v1/users/search
+      - PUT /v1/account/profile
+      - GET /v1/debts
+      - GET /v1/debts/*
+      - POST /v1/debts
+      - POST /v1/debts/*/response
+      - POST /v1/debts/*/payments
+      - POST /v1/debts/*/payments/*/review
+      - POST /v1/debts/*/reminders
+      - POST /v1/debt-invitations
+      - GET /v1/debt-invitations/*
+      - POST /v1/debt-invitations/*/claim
+      - GET /v1/notifications
+      - POST /v1/notifications/read
+      - GET /v1/push/config
+      - PUT /v1/push/subscriptions
+      - DELETE /v1/push/subscriptions/*
     reason: >
       Validation problems add an errors member keyed by field, which apiguide.dev's
       validation-failed type defines. Every problem shares type, title, status and detail.

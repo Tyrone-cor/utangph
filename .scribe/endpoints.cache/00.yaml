@@ -81,7 +81,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"data":{"id":"01m5et20te3mwwkbf957fcxhc8","name":"Justina Gaylord","email":"lafayette.considine@example.com","email_verified_at":"2026-10-21T08:43:15+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
+        content: '{"data":{"id":"01m7sh2dnb4sk0rtfjzde84j10","name":"Justina Gaylord","username":"u_01m7sh2dnb4sk0rtfjzde84j10","public_display_name":"Justina Gaylord","public_avatar":null,"email":"lafayette.considine@example.com","email_verified_at":"2026-11-19T09:09:14+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
         headers: []
         description: 'Registration succeeded.'
       -
@@ -160,7 +160,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m5et20tp9216e8e0chpy6fka","name":"Justina Gaylord","email":"cormier.nick@example.com","email_verified_at":"2026-10-21T08:43:15+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
+        content: '{"data":{"id":"01m7sh2dsfcgs5h3qh4etq8e7y","name":"Justina Gaylord","username":"u_01m7sh2dsfcgs5h3qh4etq8e7y","public_display_name":"Justina Gaylord","public_avatar":null,"email":"cormier.nick@example.com","email_verified_at":"2026-11-19T09:09:14+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
         headers: []
         description: 'Login succeeded.'
       -
@@ -492,7 +492,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m5et20vktpjxp70nyaychrjk","name":"Morgan Hirthe","email":"dare.emelie@example.com","email_verified_at":"2026-10-21T08:43:15+00:00","created_at":null,"updated_at":null}}'
+        content: '{"data":{"id":"01m7sh2dwdg1yk9tecdzn17sf0","name":"Morgan Hirthe","username":"u_01m7sh2dwdg1yk9tecdzn17sf0","public_display_name":"Morgan Hirthe","public_avatar":null,"email":"dare.emelie@example.com","email_verified_at":"2026-11-19T09:09:14+00:00","created_at":null,"updated_at":null}}'
         headers: []
         description: 'Authenticated user profile.'
       -

@@ -46,7 +46,7 @@ final class SecurityAudit
             'request_id' => app()->bound(RequestIdentifier::class) ? app(RequestIdentifier::class)->current() : null,
             'ip' => $request->ip(),
             'method' => $request->method(),
-            'path' => $request->path(),
+            'path' => $request->route()?->uri() ?? $request->path(),
         ];
     }
 }

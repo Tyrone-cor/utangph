@@ -13,6 +13,6 @@
             "config": { "usesNonExemptEncryption": false }
         },
         "android": { "package": "com.untangph.app" },
-        "plugins": ["expo-secure-store"]
+        "plugins": ["expo-secure-store", "expo-notifications"]
     }
 }

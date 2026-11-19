@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "flow": "Verified creditor sees a direct send action on the Reminders page with the correct account and balance",
+      "passed": true
+    },
+    {
+      "flow": "Unaccepted debt explains the acceptance requirement and disables payment reminders",
+      "passed": true
+    },
+    {
+      "flow": "Direct send creates a contextual reminder in the verified debtor account feed",
+      "passed": true
+    },
+    {
+      "flow": "Repeated sends within the cooldown reuse one reminder",
+      "passed": true
+    },
+    {
+      "flow": "Account reminder actions remain fully visible in a mobile viewport",
+      "passed": true
+    },
+    {
+      "flow": "Debtor has no creditor-only send action",
+      "passed": true
+    },
+    {
+      "flow": "Recipient opens the notification into the correct shared debt",
+      "passed": true
+    },
+    {
+      "flow": "Unrelated account cannot see the reminder or its debt",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

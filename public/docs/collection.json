@@ -5,16 +5,99 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/127.0.0.1:8000"
+            "value": "https:\/\/untangph.test"
         }
     ],
     "info": {
         "name": "Laravel API Documentation",
-        "_postman_id": "4b45f4c0-4467-46bb-a0dd-6792d52d5ad2",
+        "_postman_id": "8b0d9295-1015-4f74-9fd3-48896db70873",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
     "item": [
+        {
+            "name": "Account",
+            "description": "",
+            "item": [
+                {
+                    "name": "Update Account Profile",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/account\/profile",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/account\/profile"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"username\":\"juan_cruz\",\"display_name\":\"Juan Cruz\",\"avatar\":\"architecto\"}"
+                        },
+                        "description": "Update the public identity shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns the public identity while other workspace profile and contact fields remain private."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01m7sh2e6skxd0yz0kebkbvtny\",\"username\":\"u_01m7sh2e6skxd0yz0kebkbvtny\",\"display_name\":\"Ms. Elisabeth Okuneva\",\"avatar\":null}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                }
+            ]
+        },
         {
             "name": "Authentication",
             "description": "",
@@ -60,7 +143,7 @@
                                 {
                                     "header": [],
                                     "code": 201,
-                                    "body": "{\"data\":{\"id\":\"01m5et20te3mwwkbf957fcxhc8\",\"name\":\"Justina Gaylord\",\"email\":\"lafayette.considine@example.com\",\"email_verified_at\":\"2026-10-21T08:43:15+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01m7sh2dnb4sk0rtfjzde84j10\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7sh2dnb4sk0rtfjzde84j10\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"lafayette.considine@example.com\",\"email_verified_at\":\"2026-11-19T09:09:14+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
                                     "name": "Registration succeeded."
                                 },
                                 {
@@ -104,7 +187,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"data\":{\"id\":\"01m5et20tp9216e8e0chpy6fka\",\"name\":\"Justina Gaylord\",\"email\":\"cormier.nick@example.com\",\"email_verified_at\":\"2026-10-21T08:43:15+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01m7sh2dsfcgs5h3qh4etq8e7y\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7sh2dsfcgs5h3qh4etq8e7y\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"cormier.nick@example.com\",\"email_verified_at\":\"2026-11-19T09:09:14+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
                                     "name": "Login succeeded."
                                 },
                                 {
@@ -146,7 +229,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"data\":{\"id\":\"01m5et20vktpjxp70nyaychrjk\",\"name\":\"Morgan Hirthe\",\"email\":\"dare.emelie@example.com\",\"email_verified_at\":\"2026-10-21T08:43:15+00:00\",\"created_at\":null,\"updated_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01m7sh2dwdg1yk9tecdzn17sf0\",\"name\":\"Morgan Hirthe\",\"username\":\"u_01m7sh2dwdg1yk9tecdzn17sf0\",\"public_display_name\":\"Morgan Hirthe\",\"public_avatar\":null,\"email\":\"dare.emelie@example.com\",\"email_verified_at\":\"2026-11-19T09:09:14+00:00\",\"created_at\":null,\"updated_at\":null}}",
                                     "name": "Authenticated user profile."
                                 },
                                 {
@@ -669,6 +752,1391 @@
                                     "name": "Authentication failed."
                                 }
                             ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Debts",
+            "description": "",
+            "item": [
+                {
+                    "name": "List Debts",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts",
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "25",
+                                    "description": "Maximum records in a page. Must be at least 1. Must not be greater than 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "Opaque cursor from the next Link header. Must not be greater than 500 characters.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/v1\/debts?per_page=25&cursor="
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "List shared debts in which the authenticated account is a creditor or debtor. Call this when opening or refreshing either ledger, including proposals awaiting consent. Returns a cursor page ordered newest first with the same payment state and outstanding balance for both parties."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "[{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"creator_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"creditor\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"username\":\"juan_cruz\",\"display_name\":\"Juan Cruz\",\"avatar\":null},\"debtor\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"username\":\"maria\",\"display_name\":\"Juan Cruz\",\"avatar\":null},\"description\":\"Dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-15\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-15T00:00:00+00:00\",\"updated_at\":\"2026-11-15T00:00:00+00:00\"}]",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Show Debt",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts\/:debt",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debts\/:debt",
+                            "variable": [
+                                {
+                                    "id": "debt",
+                                    "key": "debt",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The debt."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Read one shared debt and its payment history as either participant. Use it when following a notification or reviewing an account-linked ledger entry. Returns public participant identities and shared financial fields; unrelated accounts receive no record."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01M7SH2E75F5CS71E6YYK4RW97\",\"creator_id\":\"01m7sh2e75f5cs71e6yyk4rw98\",\"creditor\":{\"id\":\"01m7sh2e75f5cs71e6yyk4rw98\",\"username\":\"u_01m7sh2e76wkzjgkqwvf1fne99\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7sh2e76wkzjgkqwvf1fne9a\",\"username\":\"u_01m7sh2e775jc502vwq5a0ak1y\",\"display_name\":\"Miss Marianna Predovic\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-19\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-19T09:09:14+00:00\",\"updated_at\":\"2026-11-19T09:09:14+00:00\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Create Debt",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debts"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"client_id\":\"2f27ac10-a792-44bc-88ab-c7b074388057\",\"counterparty_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"source_record_id\":\"architecto\",\"description\":\"Dinner\",\"amount\":50000,\"direction\":\"lent\",\"date\":\"2026-11-15\",\"due_date\":\"architecto\"}"
+                        },
+                        "description": "Propose a debt to one selected registered account using stable creditor and debtor identities. Call this after the sender confirms the intended account; an existing private record can supply only its remaining balance. Returns a pending shared record which affects neither party balance until the counterparty accepts."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"id\":\"01M7SH2E7E58ST3JND6XR0220G\",\"creator_id\":\"01m7sh2e7e58st3jnd6xr0220h\",\"creditor\":{\"id\":\"01m7sh2e7e58st3jnd6xr0220h\",\"username\":\"u_01m7sh2e7gf6q72fpsszxv83f3\",\"display_name\":\"Macey Rempel PhD\",\"avatar\":null},\"debtor\":{\"id\":\"01m7sh2e7gf6q72fpsszxv83f4\",\"username\":\"u_01m7sh2e7ha2pppty46dnqwmka\",\"display_name\":\"Mittie Considine\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-19\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-19T09:09:14+00:00\",\"updated_at\":\"2026-11-19T09:09:14+00:00\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Respond To Debt",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts\/:debt\/response",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debts\/:debt\/response",
+                            "variable": [
+                                {
+                                    "id": "debt",
+                                    "key": "debt",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The debt."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"action\":\"accept\"}"
+                        },
+                        "description": "Accept or reject a proposal as its counterparty, or cancel as an authorized sender or creditor. Call this after reviewing both identities and the complete proposed terms. Returns the updated shared debt; acceptance activates both balances atomically and source records remain protected against duplicate accounting."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01M7SH2E7Q7VBQVVSWX96M5QBZ\",\"creator_id\":\"01m7sh2e7q7vbqvvswx96m5qc0\",\"creditor\":{\"id\":\"01m7sh2e7q7vbqvvswx96m5qc0\",\"username\":\"u_01m7sh2e7rfyh4qbtcmhdep1by\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7sh2e7rfyh4qbtcmhdep1bz\",\"username\":\"u_01m7sh2e7sy0amr4j55j9qxn51\",\"display_name\":\"Carey Smitham\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-19\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-19T09:09:14+00:00\",\"updated_at\":\"2026-11-19T09:09:14+00:00\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Submit Debt Payment",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts\/:debt\/payments",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debts\/:debt\/payments",
+                            "variable": [
+                                {
+                                    "id": "debt",
+                                    "key": "debt",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The debt."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"client_id\":\"2f27ac10-a792-44bc-88ab-c7b074388057\",\"amount\":50000,\"method\":\"Cash\",\"date\":\"2026-11-15\",\"reference\":\"architecto\",\"attachment\":{\"name\":\"m\",\"data\":\"i\"}}"
+                        },
+                        "description": "Record a payment against an acknowledged shared debt with a stable client identifier. A debtor submits evidence for creditor review, while a creditor records an already received payment. Returns the shared history and balance, reserving pending payments and refusing overpayment or reused payment references."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01M7SH2E8M3DB697EFQ3ES6QE4\",\"creator_id\":\"01m7sh2e8m3db697efq3es6qe5\",\"creditor\":{\"id\":\"01m7sh2e8m3db697efq3es6qe5\",\"username\":\"u_01m7sh2e8ndkx7typ971fdf53p\",\"display_name\":\"Ramiro Okuneva\",\"avatar\":null},\"debtor\":{\"id\":\"01m7sh2e8pcv353eq32va1p55a\",\"username\":\"u_01m7sh2e8qqewkpyc2t462rezw\",\"display_name\":\"Mya DuBuque\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-19\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-19T09:09:14+00:00\",\"updated_at\":\"2026-11-19T09:09:14+00:00\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Review Debt Payment",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts\/:debt\/payments\/:payment\/review",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debts\/:debt\/payments\/:payment\/review",
+                            "variable": [
+                                {
+                                    "id": "debt",
+                                    "key": "debt",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The debt."
+                                },
+                                {
+                                    "id": "payment",
+                                    "key": "payment",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The payment."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"action\":\"confirm\"}"
+                        },
+                        "description": "Confirm or dispute a submitted payment as the shared debt creditor. Call this after checking the payment evidence supplied by the debtor. Returns the shared ledger with a balance reduced only for a confirmed receipt and notifies the debtor of the decision."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01M7SH2E8Y88EV4VKX8Z5JYBWX\",\"creator_id\":\"01m7sh2e8y88ev4vkx8z5jybwy\",\"creditor\":{\"id\":\"01m7sh2e8y88ev4vkx8z5jybwy\",\"username\":\"u_01m7sh2e8zmek3h5hyctnrrhyx\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7sh2e8zmek3h5hyctnrrhyy\",\"username\":\"u_01m7sh2e90jyz40qtths266ftq\",\"display_name\":\"Shayna Raynor Jr.\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-19\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-19T09:09:14+00:00\",\"updated_at\":\"2026-11-19T09:09:14+00:00\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Send Debt Reminder",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debts\/:debt\/reminders",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debts\/:debt\/reminders",
+                            "variable": [
+                                {
+                                    "id": "debt",
+                                    "key": "debt",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The debt."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"message\":\"Hi Juan, could you update me about our dinner balance? Thank you!\",\"client_id\":\"24b9ff08-2b6b-4345-9e60-7adc5c50b5dd\",\"recipient_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\"}"
+                        },
+                        "description": "Send a personalized payment reminder to the verified debtor of an acknowledged outstanding shared debt. The verified creditor may supply a plain-text message and stable client identifier, and a selected recipient must match the debt; private contacts and unrelated users are never delivery targets. Returns the actual recipient notification, reuses logical retries and reminders within the configured interval, and queues permitted device push after commit."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK7\",\"debt_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"sender_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"kind\":\"reminder\",\"title\":\"Payment reminder\",\"message\":\"Juan sent a reminder.\",\"sender_name\":\"Juan Cruz\",\"outstanding\":50000,\"description\":\"Dinner\",\"url\":\"\\\/utang\\\/linked-01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"read_at\":null,\"created_at\":\"2026-11-15T00:00:00+00:00\"}}",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Invitations",
+            "description": "",
+            "item": [
+                {
+                    "name": "Manage Debt Invitation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debt-invitations",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debt-invitations"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"source_record_id\":\"architecto\",\"action\":\"create\",\"email\":\"maria@example.com\"}"
+                        },
+                        "description": "Create or revoke a time-limited invitation for one private manual debt. Use create only after confirming the intended recipient email, or revoke to release an unclaimed source record. Returns a secure claim URL whose token is stored only as a hash and which can be claimed only by the matching verified account."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"status\":\"pending\",\"url\":\"https:\\\/\\\/app.example.com\\\/invitations\\\/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"expires_at\":\"2026-11-22T00:00:00+00:00\"}}",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Show Debt Invitation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debt-invitations\/:token",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debt-invitations\/:token",
+                            "variable": [
+                                {
+                                    "id": "token",
+                                    "key": "token",
+                                    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                    "description": "The opaque 64-character invitation token from the privately shared claim URL."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Preview a manual debt invitation as its intended verified email recipient. Call this after signing in through the invitation URL and before agreeing to its terms. Returns only the inviter identity, financial proposal and expiry; the private source notes and earlier payment evidence remain private."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"sender\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"username\":\"juan_cruz\",\"display_name\":\"Juan Cruz\",\"avatar\":null},\"description\":\"Dinner\",\"amount\":50000,\"direction\":\"borrowed\",\"date\":\"2026-11-15\",\"due_date\":null,\"expires_at\":\"2026-11-22T00:00:00+00:00\",\"debt_id\":null}}",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Claim Debt Invitation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/debt-invitations\/:token\/claim",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/debt-invitations\/:token\/claim",
+                            "variable": [
+                                {
+                                    "id": "token",
+                                    "key": "token",
+                                    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                                    "description": "The opaque 64-character invitation token from the privately shared claim URL."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Acknowledge the reviewed debt invitation as its intended verified account. Call this only after the recipient explicitly accepts the invitation terms. Returns the single shared debt and atomically transfers the source remaining balance, preserving private history and making repeated claims safe."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01M7SH2E9NW1SGMBYY33Y8QM2M\",\"creator_id\":\"01m7sh2e9nw1sgmbyy33y8qm2n\",\"creditor\":{\"id\":\"01m7sh2e9nw1sgmbyy33y8qm2n\",\"username\":\"u_01m7sh2e9pns3vjpmh7j2qq6vw\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7sh2e9pns3vjpmh7j2qq6vx\",\"username\":\"u_01m7sh2e9qrc486t7075ardp9e\",\"display_name\":\"Prof. Annabelle Kshlerin\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-19\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-19T09:09:14+00:00\",\"updated_at\":\"2026-11-19T09:09:14+00:00\"}}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Notifications",
+            "description": "",
+            "item": [
+                {
+                    "name": "List Account Notifications",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/notifications",
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "25",
+                                    "description": "Maximum records in a page. Must be at least 1. Must not be greater than 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "Opaque cursor from the next Link header. Must not be greater than 500 characters.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/v1\/notifications?per_page=25&cursor="
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "List in-app notifications addressed to the authenticated account. Call this when opening the notification feed and while refreshing the signed-in workspace. Returns a newest-first cursor page containing the sender, debt context and internal navigation URL without exposing other accounts notifications."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "[{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK7\",\"debt_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"sender_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"kind\":\"reminder\",\"title\":\"Payment reminder\",\"message\":\"Juan sent a reminder.\",\"sender_name\":\"Juan Cruz\",\"outstanding\":50000,\"description\":\"Dinner\",\"url\":\"\\\/utang\\\/linked-01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"read_at\":null,\"created_at\":\"2026-11-15T00:00:00+00:00\"}]",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Read Account Notifications",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/notifications\/read",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/notifications\/read"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "\"debt-request-1\""
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"ids\":[\"01KAXQ6PH4B7MYFWKXJPT6KEK7\"]}"
+                        },
+                        "description": "Mark selected account notifications as read for the signed-in recipient. Call this when the user opens an entry or explicitly marks the visible feed as read. Returns the number of unread rows changed, ignoring IDs belonging to other recipients and making repeated reads harmless."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"updated\":1}}",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Push",
+            "description": "",
+            "item": [
+                {
+                    "name": "Show Push Configuration",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/push\/config",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/push\/config"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Read the public push capabilities configured for this deployment. Call this before asking for browser or mobile notification permission. Returns only feature availability and the public VAPID key, keeping private signing keys and Expo access credentials on the server."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"web_enabled\":false,\"web_public_key\":null,\"expo_enabled\":false}}",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Store Push Subscription",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/push\/subscriptions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/push\/subscriptions"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"kind\":\"web\",\"credentials\":{\"endpoint\":\"https:\\\/\\\/fcm.googleapis.com\\\/fcm\\\/send\\\/example\",\"keys\":{\"p256dh\":\"public-key\",\"auth\":\"auth-secret\"},\"token\":\"z\"}}"
+                        },
+                        "description": "Register the current browser or Expo device for account push delivery after user permission. Call this with the platform subscription and refresh it when its token changes. Returns an opaque subscription ID bound to the signed-in account; provider endpoints are checked and the same device is reassigned safely on account switching."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK8\",\"kind\":\"web\",\"enabled\":true}}",
+                            "name": "Successful account-scoped operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete Push Subscription",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/push\/subscriptions\/:subscription",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/push\/subscriptions\/:subscription",
+                            "variable": [
+                                {
+                                    "id": "subscription",
+                                    "key": "subscription",
+                                    "value": "58C6f7nnFCJ9M6rjyc6rTKMzn6",
+                                    "description": "The subscription."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Remove a push subscription owned by the authenticated account. Call this before signing out or when the user disables device notifications. Returns no content after deletion and refuses another account subscription without disclosing its credentials."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 204,
+                            "body": null,
+                            "name": "Subscription removed."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Users",
+            "description": "",
+            "item": [
+                {
+                    "name": "Search Users",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/users\/search",
+                            "query": [
+                                {
+                                    "key": "q",
+                                    "value": "juan",
+                                    "description": "Public display name or username prefix (at least three characters, excluding an optional leading @), or exact verified email. Leading @ searches usernames only. Must be at least 3 characters. Must not be greater than 255 characters.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "10",
+                                    "description": "Maximum records in a page, capped at ten. Must be at least 1. Must not be greater than 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "Opaque cursor from the next Link header. Must not be greater than 500 characters.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/v1\/users\/search?q=juan&per_page=10&cursor="
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Find registered accounts by public display name or username prefix, or by exact verified email. Prefix a username with @ to search handles only and confirm the unique username with the person before proposing a shared debt. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "[{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"username\":\"juan_cruz\",\"display_name\":\"Juan Cruz\",\"avatar\":null,\"email_verified\":true}]",
+                            "name": "Public identities matching the account search, including verification status."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped record was not found.\"}",
+                            "name": "The account-scoped record was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The record state conflicts with this operation.\"}",
+                            "name": "The record state conflicts with this operation."
+                        },
+                        {
+                            "header": [],
+                            "code": 410,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/gone\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The invitation is expired or revoked.\"}",
+                            "name": "The invitation is expired or revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The supplied account or financial fields are invalid.\",\"errors\":{\"field\":[\"The field is invalid.\"]}}",
+                            "name": "The supplied account or financial fields are invalid."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
                         }
                     ]
                 }
@@ -1447,6 +2915,115 @@
                             "code": 404,
                             "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/resource-not-found\",\"title\":\"Resource Not Found\",\"status\":404,\"detail\":\"The resource was not found.\"}",
                             "name": "No webhook with this ID belongs to the authenticated user."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Workspace",
+            "description": "",
+            "item": [
+                {
+                    "name": "Show Workspace",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/workspace",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/workspace"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Load the authenticated user's private UtangPH ledger. Call this when opening the web workspace before recording changes. It returns the saved document and its concurrency revision, or a null state and revision zero for a new account; documents are encrypted at rest and no sample records are created."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"revision\":0,\"state\":null}}",
+                            "name": "Private workspace and current revision; null state means no records have been saved."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthenticated.\"}",
+                            "name": "Authentication failed."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Forbidden.\"}",
+                            "name": "Token is missing the workspace:read ability."
+                        }
+                    ]
+                },
+                {
+                    "name": "Update Workspace",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/workspace",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/workspace"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"revision\":0,\"state\":[]}"
+                        },
+                        "description": "Persist the authenticated user's private financial workspace after an edit. Submit the revision returned by the last read so a stale tab cannot overwrite newer records; a conflict returns 409 and requires reloading before retrying. The ledger validates integer centavos, payment totals and references, encrypts the saved document, and returns the next revision; statuses represent the owner's bookkeeping rather than independent recipient verification."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"revision\":1,\"state\":{\"version\":1,\"profile\":{\"name\":\"Juan Dela Cruz\",\"display_name\":\"Juan\",\"email\":\"juan@example.com\"},\"debts\":[],\"groups\":[],\"bills\":[],\"reminders\":[],\"notifications\":[]}}}",
+                            "name": "Saved private ledger and incremented concurrency revision."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthenticated.\"}",
+                            "name": "Authentication failed."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Forbidden.\"}",
+                            "name": "Token is missing the workspace:write ability."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"Your workspace changed in another tab. Reload before saving again.\"}",
+                            "name": "The submitted revision is stale. Reload the workspace and reapply the intended change."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The financial records are inconsistent or invalid.\",\"errors\":{\"state\":[\"The financial records are inconsistent or invalid.\"]}}",
+                            "name": "Invalid document shape, duplicate payment IDs, excess repayments or inconsistent bill totals."
                         }
                     ]
                 }

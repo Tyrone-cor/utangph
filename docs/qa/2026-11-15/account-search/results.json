@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "flow": "Correct registered name finds an unverified account with a generated username and explains verification",
+      "passed": true
+    },
+    {
+      "flow": "Unverified sender cannot submit even after selecting a verified recipient and confirming identity",
+      "passed": true
+    },
+    {
+      "flow": "Unverified account has verification resend and refresh actions in settings",
+      "passed": true
+    },
+    {
+      "flow": "Trimmed uppercase @username finds the verified account against PostgreSQL",
+      "passed": true
+    },
+    {
+      "flow": "Verified sender can select the matched recipient and submit a pending proposal",
+      "passed": true
+    },
+    {
+      "flow": "Search result and verification status fit a mobile browser viewport",
+      "passed": true
+    },
+    {
+      "flow": "Verification controls fit mobile account settings without horizontal scrolling",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

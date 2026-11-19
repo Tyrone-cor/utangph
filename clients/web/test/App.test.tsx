@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     cleanup,
     fireEvent,
@@ -9,7 +9,8 @@ import {
 } from "@testing-library/react";
 import { Session, createMemoryStorage } from "@untangph/auth";
 import { AuthProvider } from "@untangph/auth/react";
-import { App } from "../src/App";
+import { BrowserRouter } from "react-router";
+import { AccountAccess as App } from "../src/AccountAccess";
 
 const user = {
     id: "01JTESTUSER",
@@ -33,16 +34,23 @@ async function start(transport: typeof fetch) {
     );
     render(
         <AuthProvider session={session}>
-            <App />
+            <BrowserRouter>
+                <App />
+            </BrowserRouter>
         </AuthProvider>,
     );
     await screen.findByRole("button", { name: "Sign in" });
     return session;
 }
 
+beforeEach(() => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+});
+
 afterEach(() => {
     cleanup();
     window.history.replaceState({}, "", "/");
+    vi.restoreAllMocks();
 });
 
 describe("web authentication", () => {
@@ -175,7 +183,9 @@ describe("web authentication", () => {
         );
         render(
             <AuthProvider session={session}>
-                <App />
+                <BrowserRouter>
+                    <App />
+                </BrowserRouter>
             </AuthProvider>,
         );
         const submit = await screen.findByRole("button", {
@@ -188,7 +198,7 @@ describe("web authentication", () => {
             target: { value: "new-password" },
         });
         fireEvent.click(submit);
-        await waitFor(() => expect(window.location.pathname).toBe("/"));
+        await waitFor(() => expect(window.location.pathname).toBe("/login"));
         expect(window.location.search).toBe("");
         expect(
             JSON.parse(String(transport.mock.calls[0][1]?.body)),

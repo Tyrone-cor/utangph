@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "flow": "Create a secure email-bound invitation through the manual debt UI",
+      "passed": true
+    },
+    {
+      "flow": "The wrong signed-in account sees an error without private invitation terms",
+      "passed": true
+    },
+    {
+      "flow": "Real sign-in returns to the invitation and requires explicit consent; private notes stay hidden",
+      "passed": true
+    },
+    {
+      "flow": "Accepting transfers only the remaining balance and preserves the original private payment history",
+      "passed": true
+    },
+    {
+      "flow": "Replaying an accepted invitation reuses the same shared debt",
+      "passed": true
+    },
+    {
+      "flow": "A revoked invitation shows a failure and offers no acceptance action",
+      "passed": true
+    },
+    {
+      "flow": "Public identity saves to the API; unconfigured push clearly reports its deployment requirement",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "networkErrors": [
+    {
+      "url": "http://127.0.0.1:8000/v1/debt-invitations/[redacted-qa-token]",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "url": "http://127.0.0.1:8000/v1/debt-invitations/[redacted-qa-token]",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "url": "http://127.0.0.1:8000/v1/debt-invitations/[redacted-qa-token]",
+      "status": 410,
+      "expected": true
+    },
+    {
+      "url": "http://127.0.0.1:8000/v1/debt-invitations/[redacted-qa-token]",
+      "status": 410,
+      "expected": true
+    }
+  ]
+}

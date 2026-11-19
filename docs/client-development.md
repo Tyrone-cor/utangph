@@ -45,6 +45,12 @@ The log mailer writes mail to `storage/logs/laravel.log`. Use
 `& $projectPhp artisan schedule:work` when developing webhook delivery retention.
 Binding to `0.0.0.0` makes the development API reachable from devices on your network.
 
+The development server preserves `TEMP`, `TMP`, and `TMPDIR` for PHP's request-body buffering.
+If PHP reports that it cannot create a temporary file, check that these variables point to a
+writable directory and restart `artisan serve` after correcting them. On Windows, losing these
+variables can make PHP fall back to the unwritable `C:\Windows` directory; larger workspace saves
+then arrive without `revision` or `state` and return `422` even though the client sent both.
+
 ## Addresses and environment settings
 
 Give each client its own public API base URL, including `/v1`. Client environment variables are
@@ -95,9 +101,10 @@ to browser CORS; a browser or embedded web view is. Host validation still applie
    If the device is offline, clear local state and tell the user server revocation has not completed.
 
 The existing API issues expiring personal access tokens, including when called from a browser.
-Use browser memory for a directly connected web app, and a platform-backed Keychain/Keystore
-adapter for native token persistence. Persistent browser sessions can use a frontend server that
-keeps the API token server-side and authenticates the browser with a secure, HttpOnly cookie.
+The supplied web app uses tab-scoped `sessionStorage` so refreshes can restore the session;
+the native app uses a platform-backed Keychain/Keystore adapter. Browser scripts can access
+`sessionStorage`. For HttpOnly browser credentials, a frontend server can keep the API token
+server-side and authenticate the browser with a secure cookie, or use Sanctum's cookie flow.
 Long-lived API keys are intended for integrations rather than interactive app sessions.
 
 This API's current flow does not use Sanctum session cookies. Browser fetch calls should use

@@ -1,0 +1,156 @@
+name: Workspace
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: v1/workspace
+    metadata:
+      custom: []
+      groupName: Workspace
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Show Workspace'
+      description: "Load the authenticated user's private UtangPH ledger. Call this when opening the web workspace before recording changes. It returns the saved document and its concurrency revision, or a null state and revision zero for a new account; documents are encrypted at rest and no sample records are created."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"revision":0,"state":null}}'
+        headers: []
+        description: 'Private workspace and current revision; null state means no records have been saved.'
+      -
+        custom: []
+        status: 401
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
+        headers: []
+        description: 'Authentication failed.'
+      -
+        custom: []
+        status: 403
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/forbidden","title":"Forbidden","status":403,"detail":"Forbidden."}'
+        headers: []
+        description: 'Token is missing the workspace:read ability.'
+    responseFields:
+      data.state:
+        custom: []
+        name: data.state
+        description: 'Version-one private client ledger. Null means this account has not saved a workspace.'
+        required: true
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: v1/workspace
+    metadata:
+      custom: []
+      groupName: Workspace
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Update Workspace'
+      description: "Persist the authenticated user's private financial workspace after an edit. Submit the revision returned by the last read so a stale tab cannot overwrite newer records; a conflict returns 409 and requires reloading before retrying. The ledger validates integer centavos, payment totals and references, encrypts the saved document, and returns the next revision; statuses represent the owner's bookkeeping rather than independent recipient verification."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      revision:
+        custom: []
+        name: revision
+        description: 'Revision from the last successful workspace response. Zero creates the first saved ledger.'
+        required: true
+        example: 0
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      state:
+        custom: []
+        name: state
+        description: 'Version-one private ledger containing profile, debts, groups, bills, reminders and notifications. The optional profile.avatar is the account photo displayed throughout UtangPH, including account search and shared debts; use a JPEG, PNG or WebP data URL up to 5 MB (5,242,880 decoded bytes), or null to remove it. Other profile and financial fields remain private. Amounts are integer centavos and only confirmed payments reduce balances.'
+        required: true
+        example: []
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      revision: 0
+      state: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"revision":1,"state":{"version":1,"profile":{"name":"Juan Dela Cruz","display_name":"Juan","email":"juan@example.com"},"debts":[],"groups":[],"bills":[],"reminders":[],"notifications":[]}}}'
+        headers: []
+        description: 'Saved private ledger and incremented concurrency revision.'
+      -
+        custom: []
+        status: 401
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
+        headers: []
+        description: 'Authentication failed.'
+      -
+        custom: []
+        status: 403
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/forbidden","title":"Forbidden","status":403,"detail":"Forbidden."}'
+        headers: []
+        description: 'Token is missing the workspace:write ability.'
+      -
+        custom: []
+        status: 409
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/conflict","title":"Conflict","status":409,"detail":"Your workspace changed in another tab. Reload before saving again."}'
+        headers: []
+        description: 'The submitted revision is stale. Reload the workspace and reapply the intended change.'
+      -
+        custom: []
+        status: 422
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/validation-failed","title":"Validation Failed","status":422,"detail":"The financial records are inconsistent or invalid.","errors":{"state":["The financial records are inconsistent or invalid."]}}'
+        headers: []
+        description: 'Invalid document shape, duplicate payment IDs, excess repayments or inconsistent bill totals.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

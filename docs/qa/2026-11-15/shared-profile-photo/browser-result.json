@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": [
+    "UI sign-in",
+    "Saved workspace photo on creditor card with null API avatar",
+    "Contact without a photo retains initials",
+    "Reload preserves creditor photo"
+  ],
+  "identities": [
+    {
+      "name": "Photo QA Owner",
+      "photoPresent": true,
+      "photoLoaded": true,
+      "ownPhoto": true
+    },
+    {
+      "name": "Photo QA Contact",
+      "photoPresent": false,
+      "photoLoaded": false,
+      "ownPhoto": false
+    }
+  ],
+  "exceptions": []
+}
