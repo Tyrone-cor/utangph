@@ -6,6 +6,7 @@ return [
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
     'invitation_days' => 7,
     'reminder_interval_minutes' => 60,
+    'push_queue' => env('PUSH_QUEUE', 'push'),
     'web_push' => [
         'enabled' => (bool) env('WEB_PUSH_ENABLED', false),
         'subject' => env('WEB_PUSH_SUBJECT', 'mailto:admin@example.test'),

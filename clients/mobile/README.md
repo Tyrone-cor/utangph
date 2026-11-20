@@ -82,6 +82,12 @@ Use a physical development or release build to verify push delivery; the in-app 
 without push credentials. Personal reminders stay in your workspace; they are not background
 alarms, SMS messages, or emails.
 
+Follow [mobile push setup](PUSH_SETUP.md) to add Firebase/FCM or APNs credentials and rebuild.
+The app re-registers permitted devices on sign-in/resume and token rotation. Home offers an
+opt-in card when permission is needed; Account shows device registration status and opt-out.
+Backend push deliveries use the separate `push` queue, which needs its own worker or a worker
+configured with `--queue=push,default`.
+
 Profile photos can be selected, replaced, or removed on the phone. Profile changes update avatars
 immediately and sync to the web account. Group creation supports photos. Debt, payment and bill
 forms accept JPG, PNG, WebP and PDF attachments up to 600 KB. Existing payment QR data is preserved.

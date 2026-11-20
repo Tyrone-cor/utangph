@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "vite --host 0.0.0.0",
         "check": "tsc --noEmit",
-        "test": "vitest run",
+        "test": "vitest run --maxWorkers=4",
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview --host 0.0.0.0"
     },

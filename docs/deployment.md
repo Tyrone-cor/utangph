@@ -14,7 +14,7 @@ same processes, environment and release step.
 | Process | Command | Why |
 | --- | --- | --- |
 | Web | the image's default | Serves the API |
-| Queue worker | `php artisan queue:work` | Sends emails and webhook deliveries |
+| Queue worker | `php artisan queue:work --queue=push,default` | Sends push alerts, emails and webhook deliveries |
 | Scheduler | `php artisan schedule:work` | Prunes webhook events daily |
 
 All three run from the same image:
@@ -23,7 +23,7 @@ All three run from the same image:
 docker build -t my-api .
 
 docker run -p 8000:8000 --env-file .env.production my-api
-docker run --env-file .env.production my-api php artisan queue:work
+docker run --env-file .env.production my-api php artisan queue:work --queue=push,default
 docker run --env-file .env.production my-api php artisan schedule:work
 ```
 

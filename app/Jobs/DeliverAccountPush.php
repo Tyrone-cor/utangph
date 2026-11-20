@@ -13,7 +13,10 @@ final class DeliverAccountPush implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly string $notificationId) {}
+    public function __construct(public readonly string $notificationId)
+    {
+        $this->onQueue(config()->string('sharing.push_queue'));
+    }
 
     public function handle(): void
     {

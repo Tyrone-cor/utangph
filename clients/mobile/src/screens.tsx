@@ -1,3 +1,5 @@
+import { DeviceNotifications } from "./DeviceNotifications";
+import type { DevicePush } from "./useDevicePush";
 import { DebtRow } from "./RecordRow";
 import { emptyFilters, filterLedger, filterError } from "./filters";
 import { Icon } from "./Icons";
@@ -45,7 +47,6 @@ import {
 } from "../../shared/finance";
 import type { Workspace } from "./useWorkspace";
 import { Avatar } from "./Avatar";
-import { disableNativePush, registerNativePush } from "./notifications";
 import {
     Badge,
     Button,
@@ -1539,7 +1540,8 @@ export function Settings({
     workspace,
     open,
     logout,
-}: Props & { logout: () => void }) {
+    push,
+}: Props & { logout: () => void; push: DevicePush }) {
     const { session, user } = useAuth();
     const [busy, setBusy] = useState(false);
     const [photo, setPhoto] = useState(user?.public_avatar ?? null);
@@ -1699,29 +1701,8 @@ export function Settings({
                         }}
                     />
                 </View>
-                <Button
-                    title="Enable device notifications"
-                    secondary
-                    busy={busy}
-                    onPress={() =>
-                        void action(
-                            () => registerNativePush(user!.id, true),
-                            "Device notifications enabled.",
-                        )
-                    }
-                />
-                <Button
-                    title="Disable device notifications"
-                    secondary
-                    busy={busy}
-                    onPress={() =>
-                        void action(
-                            () => disableNativePush(user!.id),
-                            "Device notifications disabled.",
-                        )
-                    }
-                />
             </Card>
+            <DeviceNotifications push={push} />
             <Card>
                 <Heading title="Preferences & privacy" />
                 <View style={s.between}>

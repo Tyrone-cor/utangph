@@ -10,6 +10,7 @@ use App\Webhooks\HostResolver;
 use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 use RuntimeException;
@@ -21,7 +22,7 @@ final readonly class ProviderPushTransport implements PushTransport
     public function send(PushSubscription $subscription, AccountNotification $notification): array
     {
         $payload = $notification->payload;
-        $data = ['notification_id' => $notification->id, 'debt_id' => $notification->debt_id, 'url' => Arr::string($payload, 'url')];
+        $data = ['notification_id' => $notification->id, 'recipient_id' => $notification->recipient_id, 'debt_id' => $notification->debt_id, 'url' => Arr::string($payload, 'url')];
         if ('expo' === $subscription->kind) {
             if ( ! $this->push->configuration()['expo_enabled']) {
                 return ['outcome' => 'retry', 'receipt' => null];
@@ -31,7 +32,7 @@ final readonly class ProviderPushTransport implements PushTransport
             if ('' !== $accessToken) {
                 $request = $request->withToken($accessToken);
             }
-            $response = $request->post('https://exp.host/--/api/v2/push/send', ['to' => Arr::string($subscription->credentials, 'token'), 'title' => Arr::string($payload, 'title'), 'body' => Arr::string($payload, 'message'), 'data' => $data, 'sound' => 'default', 'channelId' => 'debts', 'ttl' => 3600]);
+            $response = $request->post('https://exp.host/--/api/v2/push/send', ['to' => Arr::string($subscription->credentials, 'token'), 'title' => Str::limit(Arr::string($payload, 'title'), 80), 'body' => Str::limit(Arr::string($payload, 'message'), 160), 'data' => $data, 'sound' => 'default', 'channelId' => 'debts', 'priority' => 'high', 'tag' => $notification->id, 'collapseId' => $notification->id, 'ttl' => 3600]);
             if ('DeviceNotRegistered' === $response->json('data.details.error')) {
                 return ['outcome' => 'expired', 'receipt' => null];
             }

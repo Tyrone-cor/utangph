@@ -58,3 +58,23 @@ function Write-WalletIcon([string]$filename, [bool]$adaptive) {
 
 Write-WalletIcon 'icon.png' $false
 Write-WalletIcon 'adaptive-icon.png' $true
+
+# Android status-bar icons use a white silhouette on transparency.
+$notification = New-Object System.Drawing.Bitmap 96, 96
+$drawing = [System.Drawing.Graphics]::FromImage($notification)
+$drawing.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+$drawing.Clear([System.Drawing.Color]::Transparent)
+$white = [System.Drawing.Brushes]::White
+$drawing.FillPolygon($white, [System.Drawing.PointF[]]@(
+    [System.Drawing.PointF]::new(21, 25),
+    [System.Drawing.PointF]::new(67, 10),
+    [System.Drawing.PointF]::new(74, 25)
+))
+$walletShape = New-RoundedPath 12 27 69 55 11
+$drawing.FillPath($white, $walletShape)
+$drawing.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+$clearPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::Transparent), 3
+$drawing.DrawLine($clearPen, 13, 40, 80, 40)
+$drawing.FillEllipse([System.Drawing.Brushes]::Transparent, 66, 52, 7, 7)
+$notification.Save((Join-Path $assetDirectory 'notification-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$walletShape.Dispose(); $clearPen.Dispose(); $drawing.Dispose(); $notification.Dispose()

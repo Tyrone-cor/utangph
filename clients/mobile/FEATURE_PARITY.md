@@ -27,7 +27,8 @@ The mobile app uses the same API, account identity, workspace revision, and fina
 | Private and account reminder scheduling | Personal schedules or future account drafts; future dates do not auto-send |
 | Scheduled/sent/cancelled history, editing, cancellation, manual delivery | Reminders; sends the saved account draft with its original request ID |
 | Delivery receipt recovery after a failed workspace save | Retains the receipt for retry; the server also deduplicates the stable request ID |
-| Notification feed, read state, mark all read, record/group navigation | Header bell / More → Notifications; native push setup in Account |
+| Notification feed, read state, mark all read, record/group navigation | Header bell / More → Notifications; push opt-in and device status in Account |
+| Native remote push | Automatic registration on sign-in/resume/token rotation; explicit opt-out, signed-in notification taps, separate delivery queue; Firebase/APNs credentials required |
 | Reports: month/last month/three months/year/custom/all, group selection | More → Reports; current balances and period-specific records/repayments |
 | Lending/borrowing chart, confirmed received/paid totals, record drill-down | Reports; accessible chart labels and tappable record rows |
 | CSV with payment history and spreadsheet formula protection | Reports and tracker; actual UTF-8 CSV file through the native share/save sheet |
@@ -50,10 +51,11 @@ avatar updates, attachments, file contents and cleanup, report/filter boundaries
 scheduled reminders and delivery receipt retries. Android and iOS exports check native bundling.
 These checks do not emulate a physical device's picker, permissions, camera, or share sheet.
 
-Validation for this change: TypeScript checks, all 233 client tests (202 web/native workflow tests,
-17 API tests, 10 session tests, 4 development-proxy tests), the production web build, and Android/iOS
-exports passed. Pint and OpenAPI legible checks passed. Rector, PHPStan and Laravel tests could not
-start: the required Herd PHP 8.4.27 executable is older than the locked dependencies' PHP 8.5 minimum.
+The subsequent push implementation was validated with 350 Laravel tests, 249 client tests,
+TypeScript, PHPStan, Rector, Pint, OpenAPI legible, the web build and Android/iOS exports.
+Herd PHP 8.5 was explicitly authorized for the push task because locked dependencies require it.
+Actual provider delivery still needs Firebase/APNs credentials and a rebuilt native app;
+see [mobile push setup](PUSH_SETUP.md).
 
 The added native modules require rebuilding the development client once. From `clients/mobile`:
 

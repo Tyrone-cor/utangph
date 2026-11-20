@@ -19,7 +19,10 @@ final class CheckExpoPushReceipt implements ShouldQueue
     public int $tries = 3;
     public int $timeout = 25;
 
-    public function __construct(public readonly string $subscriptionId, public readonly string $receiptId) {}
+    public function __construct(public readonly string $subscriptionId, public readonly string $receiptId)
+    {
+        $this->onQueue(config()->string('sharing.push_queue'));
+    }
 
     public function backoff(): int
     {
@@ -47,7 +50,9 @@ final class CheckExpoPushReceipt implements ShouldQueue
             $subscription->update(['enabled' => false, 'disabled_at' => now()]);
         }
         if ('ok' !== ($receipt['status'] ?? null)) {
-            SecurityAudit::log('push.receipt.failed', ['subscription_id' => $subscription->id]);
+            $error = is_array($details) ? ($details['error'] ?? null) : null;
+            $known = ['DeviceNotRegistered', 'MessageTooBig', 'MessageRateExceeded', 'MismatchSenderId', 'InvalidCredentials'];
+            SecurityAudit::log('push.receipt.failed', ['subscription_id' => $subscription->id, 'provider_error' => in_array($error, $known, true) ? $error : 'Unknown']);
         }
     }
 

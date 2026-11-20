@@ -40,7 +40,10 @@ Copy-Item .env.example .env # Only on a fresh checkout without a .env.
 & $projectPhp artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Run `& $projectPhp artisan queue:work` in a second terminal for verification and reset mail.
+Run `& $projectPhp artisan queue:work --queue=push,default --tries=4` in a second terminal
+for push alerts, verification and reset mail, and webhooks. A worker consuming only `default`
+does not process push alerts. Complete [mobile push setup](../clients/mobile/PUSH_SETUP.md)
+before testing remote phone notifications.
 The log mailer writes mail to `storage/logs/laravel.log`. Use
 `& $projectPhp artisan schedule:work` when developing webhook delivery retention.
 Binding to `0.0.0.0` makes the development API reachable from devices on your network.

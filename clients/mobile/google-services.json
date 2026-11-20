@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "918242482421",
+    "project_id": "utangph-1cc69",
+    "storage_bucket": "utangph-1cc69.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:918242482421:android:5eb74d0be05367e42c8dbc",
+        "android_client_info": {
+          "package_name": "com.untangph.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4e26XExyJv6s0HV6g7gbuoz0yBzzqmG4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

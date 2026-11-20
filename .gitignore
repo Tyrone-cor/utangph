@@ -32,3 +32,7 @@ Thumbs.db
 /public/frankenphp-worker.php
 **/caddy
 /.legible
+# Private native signing/provider credentials. The Firebase Android client config is public.
+/clients/mobile/fcm-service-account*.json
+/clients/mobile/credentials.json
+/clients/mobile/*.p8

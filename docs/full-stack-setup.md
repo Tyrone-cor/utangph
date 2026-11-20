@@ -68,11 +68,14 @@ $env:PATH = $projectPhpDirectory + ';' + $env:PATH
 In a second terminal, run the queue worker using the same PHP executable:
 
 ```powershell
-& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work
+& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work --queue=push,default --tries=4
 ```
 
-Verification and password reset mail uses the queue. The default log mailer writes delivered
-messages to `storage/logs/laravel.log`; configure an SMTP provider for real inbox delivery.
+Push alerts use the `push` queue; verification mail, password reset mail and webhooks use `default`.
+The worker above consumes both. The default log mailer writes delivered messages to
+`storage/logs/laravel.log`; configure an SMTP provider for real inbox delivery.
+Mobile push also requires the Firebase/APNs credentials and a signed app build described in
+[mobile push setup](../clients/mobile/PUSH_SETUP.md).
 
 ## Web app
 

@@ -8,6 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "check": "tsc --noEmit",
+    "push:check": "node scripts/push-config.cjs",
+    "eas-build-pre-install": "node scripts/push-config.cjs",
     "test": "node --test scripts/*.test.cjs",
     "export:android": "expo export --platform android --output-dir dist/android",
     "export:ios": "expo export --platform ios --output-dir dist/ios"

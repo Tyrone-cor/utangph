@@ -25,7 +25,12 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-notifications",
+      ["expo-notifications", {
+        "icon": "./assets/notification-icon.png",
+        "defaultChannel": "debts",
+        "color": "#087f72",
+        "enableRemoteNotifications": true
+      }],
       "expo-sharing",
       ["expo-image-picker", {
         "photosPermission": "Choose a profile or group photo for UtangPH.",

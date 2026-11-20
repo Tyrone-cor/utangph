@@ -22,7 +22,10 @@ final class DeliverPushSubscription implements ShouldQueue
     public int $tries = 4;
     public int $timeout = 30;
 
-    public function __construct(public readonly string $notificationId, public readonly string $subscriptionId) {}
+    public function __construct(public readonly string $notificationId, public readonly string $subscriptionId)
+    {
+        $this->onQueue(config()->string('sharing.push_queue'));
+    }
 
     /** @return list<int> */
     public function backoff(): array

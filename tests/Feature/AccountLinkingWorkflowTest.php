@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Minishlink\WebPush\VAPID;
@@ -285,10 +286,44 @@ it('sends contextual Expo payloads and disables expired devices after receipt ch
     Http::fake(['exp.host/--/api/v2/push/send' => Http::response(['data' => ['status' => 'ok', 'id' => 'receipt-1']]), 'exp.host/--/api/v2/push/getReceipts' => Http::response(['data' => ['receipt-1' => ['status' => 'error', 'details' => ['error' => 'DeviceNotRegistered']]]])]);
     new DeliverPushSubscription($notice->id, $subscription->id)->handle(app(ProviderPushTransport::class));
     Queue::assertPushed(CheckExpoPushReceipt::class);
-    Http::assertSent(fn(Request $request): bool => str_ends_with($request->url(), '/send') && 'ExponentPushToken[test_device]' === $request['to'] && $request['data']['debt_id'] === $notice->debt_id);
+    Http::assertSent(fn(Request $request): bool => str_ends_with($request->url(), '/send') && 'ExponentPushToken[test_device]' === $request['to'] && $request['data']['debt_id'] === $notice->debt_id && 'debts' === $request['channelId'] && 'high' === $request['priority'] && $notice->id === $request['tag'] && $notice->id === $request['collapseId']);
     new CheckExpoPushReceipt($subscription->id, 'receipt-1')->handle();
     expect($subscription->refresh()->enabled)->toBeFalse();
 });
+
+it('keeps long Unicode reminder previews inside the push limit without changing the in-app message', function (): void {
+    config(['sharing.expo_push.enabled' => true]);
+    $notice = AccountNotification::factory()->create();
+    $message = str_repeat('🌴 Salamat! ', 180);
+    $notice->update(['payload' => [...$notice->payload, 'message' => $message]]);
+    $subscription = PushSubscription::query()->create(['user_id' => $notice->recipient_id, 'kind' => 'expo', 'token_hash' => hash('sha256', 'unicode-device'), 'credentials' => ['token' => 'ExponentPushToken[unicode_device]']]);
+    Http::preventStrayRequests();
+    Http::fake(['exp.host/--/api/v2/push/send' => Http::response(['data' => ['status' => 'ok', 'id' => 'unicode-receipt']])]);
+    new DeliverPushSubscription($notice->id, $subscription->id)->handle(app(ProviderPushTransport::class));
+    Http::assertSent(fn(Request $request): bool => str_ends_with($request->url(), '/send') && mb_strlen(json_encode($request->data(), JSON_THROW_ON_ERROR), '8bit') <= 4096 && str_ends_with($request['body'], '...'));
+    expect($notice->refresh()->payload['message'])->toBe($message);
+});
+
+it('routes push fanout and receipt checks onto the configured push queue', function (): void {
+    config(['sharing.push_queue' => 'mobile-push']);
+    $notice = AccountNotification::factory()->create();
+    PushSubscription::query()->create(['user_id' => $notice->recipient_id, 'kind' => 'expo', 'token_hash' => hash('sha256', 'queue-device'), 'credentials' => ['token' => 'ExponentPushToken[queue_device]']]);
+    $job = new DeliverAccountPush($notice->id);
+    expect($job->queue)->toBe('mobile-push');
+    $job->handle();
+    Queue::assertPushed(DeliverPushSubscription::class, fn(DeliverPushSubscription $delivery): bool => 'mobile-push' === $delivery->queue);
+    expect(new CheckExpoPushReceipt('subscription', 'receipt')->queue)->toBe('mobile-push');
+});
+
+it('records safe Expo credential diagnostics without logging provider messages or tokens', function (string $providerError, string $expected): void {
+    $owner = User::factory()->create();
+    $subscription = PushSubscription::query()->create(['user_id' => $owner->id, 'kind' => 'expo', 'token_hash' => hash('sha256', 'receipt-device'), 'credentials' => ['token' => 'ExponentPushToken[private_device]']]);
+    Log::spy();
+    Http::preventStrayRequests();
+    Http::fake(['exp.host/--/api/v2/push/getReceipts' => Http::response(['data' => ['receipt' => ['status' => 'error', 'message' => 'private provider detail', 'details' => ['error' => $providerError]]]])]);
+    new CheckExpoPushReceipt($subscription->id, 'receipt')->handle();
+    Log::shouldHaveReceived('info')->with('security.audit', Mockery::on(fn(array $context): bool => 'push.receipt.failed' === $context['event'] && $expected === $context['provider_error'] && ! str_contains(json_encode($context, JSON_THROW_ON_ERROR), 'private')))->once();
+})->with([['InvalidCredentials', 'InvalidCredentials'], ['MismatchSenderId', 'MismatchSenderId'], ['private-unknown-error', 'Unknown']]);
 
 it('encrypts and signs browser push through the real library and disables gone subscriptions', function (): void {
     $keys = VAPID::createVapidKeys();

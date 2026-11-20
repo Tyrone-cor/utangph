@@ -36,7 +36,7 @@ $env:OPENSSL_CONF = 'C:\Users\User\.config\herd\bin\php85\extras\ssl\openssl.cnf
 
 ```powershell
 & 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan migrate --force
-& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work --tries=4
+& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work --queue=push,default --tries=4
 ```
 
 ### Browser push
@@ -48,6 +48,11 @@ Serve the web client over HTTPS (localhost is usable for development) and includ
 The backend permits HTTPS endpoints on the configured push-provider host allowlist. It rechecks public DNS addresses and pins the verified address on every send; redirects are disabled. Browser keys and Expo tokens are encrypted at rest. Successful delivery records prevent repeated queue processing from resending an already accepted notification, and browser tags use the notification ID. As with push providers generally, a connection lost after provider acceptance can make the outcome uncertain; transport delivery cannot guarantee exactly once display.
 
 ### Expo mobile push
+
+The mobile app's [push setup guide](../clients/mobile/PUSH_SETUP.md) covers Firebase client
+configuration, EAS FCM v1/APNs credentials, build checks, device permissions and local workers.
+New push jobs use the `push` queue (`PUSH_QUEUE`); workers must consume it as well as the default
+queue used for mail and webhooks.
 
 Set `EXPO_PUBLIC_EAS_PROJECT_ID` in the mobile build environment, configure Android FCM v1 and iOS APNs credentials for that EAS project, and build with the included `expo-notifications` plugin. Follow Expo's [push setup guide](https://docs.expo.dev/push-notifications/push-notifications-setup/). Remote push requires a compatible development or production build; Expo Go is not a remote-push test target for this SDK.
 

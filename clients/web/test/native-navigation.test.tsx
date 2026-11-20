@@ -17,6 +17,24 @@ import { WorkspaceApp } from "../../mobile/src/WorkspaceApp";
 import { AuthScreen } from "../../mobile/src/AuthScreen";
 
 const state = vi.hoisted(() => ({
+    notificationResponse: undefined as
+        | undefined
+        | ((event: {
+              notification: {
+                  request: {
+                      identifier: string;
+                      content: { data: Record<string, unknown> };
+                  };
+              };
+          }) => void),
+    lastResponse: null as null | {
+        notification: {
+            request: {
+                identifier: string;
+                content: { data: Record<string, unknown> };
+            };
+        };
+    },
     workspace: null as unknown as Workspace,
     session: {
         api: {
@@ -48,13 +66,32 @@ vi.mock("../../mobile/src/notifications", () => ({
     disableNativePush: vi.fn(),
     registerNativePush: vi.fn(),
 }));
+vi.mock("../../mobile/src/useDevicePush", () => ({
+    useDevicePush: () => ({
+        status: "enabled",
+        message: "Push notifications are enabled on this device.",
+        busy: false,
+        enable: vi.fn(),
+        disable: vi.fn(),
+        refresh: vi.fn(),
+    }),
+}));
 vi.mock("../../mobile/src/Avatar", () => ({ Avatar: () => null }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
 vi.mock("expo-notifications", () => ({
     addNotificationReceivedListener: () => ({ remove() {} }),
-    addNotificationResponseReceivedListener: () => ({ remove() {} }),
+    addNotificationResponseReceivedListener: (
+        callback: typeof state.notificationResponse,
+    ) => {
+        state.notificationResponse = callback;
+        return {
+            remove() {
+                state.notificationResponse = undefined;
+            },
+        };
+    },
     addPushTokenListener: () => ({ remove() {} }),
-    getLastNotificationResponseAsync: async () => null,
+    getLastNotificationResponseAsync: async () => state.lastResponse,
     clearLastNotificationResponseAsync: async () => {},
 }));
 vi.mock("react-native-safe-area-context", async () => {
@@ -172,6 +209,7 @@ vi.mock("react-native", async () => {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    state.lastResponse = null;
     const record = addGroup(
         addDebt(
             createEmptyState({
@@ -216,6 +254,55 @@ beforeEach(() => {
 afterEach(() => cleanup());
 const renderApp = () =>
     render(<WorkspaceApp link={null} clearLink={vi.fn()} />);
+
+it("opens a cold-start push in the authenticated debt and marks that notification read once", async () => {
+    const debtId = "01KAXQ6PH4B7MYFWKXJPT6KEK5";
+    const noticeId = "01KAXQ6PH4B7MYFWKXJPT6KEK7";
+    state.workspace.state.debts[0].id = `linked-${debtId}`;
+    const response = {
+        notification: {
+            request: {
+                identifier: "push-1",
+                content: {
+                    data: {
+                        recipient_id: "owner",
+                        debt_id: debtId,
+                        notification_id: noticeId,
+                    },
+                },
+            },
+        },
+    };
+    state.lastResponse = response;
+    renderApp();
+    await screen.findByText("Payment history");
+    expect(state.workspace.readNotifications).toHaveBeenCalledWith([
+        `account-${noticeId}`,
+    ]);
+    state.notificationResponse?.(response);
+    expect(state.workspace.readNotifications).toHaveBeenCalledOnce();
+    expect(state.workspace.refresh).toHaveBeenCalledOnce();
+});
+
+it("ignores a stored push for an account that is no longer signed in", async () => {
+    state.lastResponse = {
+        notification: {
+            request: {
+                identifier: "previous-account",
+                content: {
+                    data: {
+                        recipient_id: "other",
+                        debt_id: "01KAXQ6PH4B7MYFWKXJPT6KEK5",
+                    },
+                },
+            },
+        },
+    };
+    renderApp();
+    await waitFor(() => expect(state.notificationResponse).toBeDefined());
+    expect(screen.queryByText("Payment history")).toBeNull();
+    expect(state.workspace.readNotifications).not.toHaveBeenCalled();
+});
 
 it("navigates all five tabs and the report page with real native screen components", () => {
     renderApp();

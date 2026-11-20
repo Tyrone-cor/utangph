@@ -1,3 +1,5 @@
+import { useDevicePush } from "./useDevicePush";
+import { DeviceNotifications } from "./DeviceNotifications";
 import { Icon } from "./Icons";
 import { Search, Plus } from "./parity";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -45,7 +47,7 @@ import {
 } from "./screens";
 import type { Page, Workflow } from "./screens";
 import { Invitation } from "./Invitation";
-import { disableNativePush, registerNativePush } from "./notifications";
+import { disableNativePush } from "./notifications";
 import { Button, Card, Empty, Notice, Sheet, colors, s } from "./ui";
 
 const tabs: { id: Page; label: string; icon: string }[] = [
@@ -83,12 +85,14 @@ export function WorkspaceApp({
 }) {
     const { session, user } = useAuth();
     const workspace = useWorkspace();
+    const push = useDevicePush(user!.id);
     const [page, setPage] = useState<Page>("home");
     const [groupId, setGroupId] = useState<string | null>(null);
     const [trackerDirection, setTrackerDirection] = useState("all");
     const [stack, setStack] = useState<Workflow[]>([]);
     const [submitting, setSubmitting] = useState(false);
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+    const handledPush = useRef<string | null>(null);
     const workflow = stack.at(-1);
     const open = useCallback(
         (next: Workflow) => setStack((history) => [...history, next]),
@@ -146,15 +150,26 @@ export function WorkspaceApp({
         const openNotification = (
             event: NotificationsApi.NotificationResponse,
         ) => {
+            const request = event.notification.request;
+            const recipientId: unknown = request.content.data?.recipient_id;
+            if (recipientId && recipientId !== user?.id) return;
+            if (handledPush.current === request.identifier) return;
             const debtId: unknown =
                 event.notification.request.content.data?.debt_id;
             if (
                 typeof debtId === "string" &&
                 /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(debtId)
             ) {
+                handledPush.current = request.identifier;
                 setPage("tracker");
                 setStack([{ type: "debt", id: `linked-${debtId}` }]);
                 void workspace.refresh();
+                const noticeId: unknown = request.content.data?.notification_id;
+                if (
+                    typeof noticeId === "string" &&
+                    /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(noticeId)
+                )
+                    void workspace.readNotifications([`account-${noticeId}`]);
             }
         };
         const received = NotificationsApi.addNotificationReceivedListener(
@@ -174,25 +189,16 @@ export function WorkspaceApp({
                 }
             })
             .catch(() => {});
-        const tokens = NotificationsApi.addPushTokenListener(() => {
-            if (user)
-                void registerNativePush(user.id, false).catch(() =>
-                    workspace.setMessage(
-                        "Device notifications need attention. Enable them again in Account.",
-                    ),
-                );
-        });
         return () => {
             alive = false;
             received.remove();
             responses.remove();
-            tokens.remove();
         };
     }, [workspace.refresh, open, user?.id]);
 
     async function signOut() {
         try {
-            if (user) await disableNativePush(user.id);
+            if (user) await disableNativePush(user.id, false);
         } catch {
             /* Revoking the session still takes priority when a device cannot unregister. */
         }
@@ -336,7 +342,10 @@ export function WorkspaceApp({
                 ) : (
                     <>
                         {page === "home" && (
-                            <Dashboard {...props} navigate={navigate} />
+                            <>
+                                <DeviceNotifications push={push} prompt />
+                                <Dashboard {...props} navigate={navigate} />
+                            </>
                         )}
                         {page === "tracker" && (
                             <Tracker
@@ -360,7 +369,7 @@ export function WorkspaceApp({
                             <Reports workspace={workspace} open={open} />
                         )}
                         {page === "settings" && (
-                            <Settings {...props} logout={logout} />
+                            <Settings {...props} logout={logout} push={push} />
                         )}
                         {page === "more" && (
                             <>

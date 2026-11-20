@@ -22,7 +22,7 @@ Kit needs two processes locally, and a third once you use webhooks:
 
 ```bash
 php artisan serve         # the API, on http://127.0.0.1:8000
-php artisan queue:work    # emails and webhook deliveries are queued
+php artisan queue:work --queue=push,default --tries=4    # push alerts, emails and webhooks are queued
 php artisan schedule:work # prunes old webhook events daily
 ```
 
