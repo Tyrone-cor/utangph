@@ -73,6 +73,7 @@ export interface ApiClientOptions {
   getToken?: () => string | null | undefined | Promise<string | null | undefined>;
   getLocale?: () => string | undefined | Promise<string | undefined>;
   fetch?: typeof globalThis.fetch;
+  timeoutMs?: number;
 }
 
 export interface ApiClient {
@@ -98,6 +99,11 @@ export class ApiError extends Error {
 export class ApiProtocolError extends Error {
   constructor(response: Response);
   readonly response: Response;
+}
+
+export class ApiTimeoutError extends Error {
+  constructor(timeoutMs: number);
+  readonly timeoutMs: number;
 }
 
 export function createApiClient(options: ApiClientOptions): ApiClient;

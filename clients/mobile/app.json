@@ -1,18 +1,43 @@
 {
-    "expo": {
-        "name": "UntangPH",
-        "slug": "untangph",
-        "scheme": "untangph",
-        "version": "0.1.0",
-        "orientation": "portrait",
-        "userInterfaceStyle": "light",
-        "backgroundColor": "#f8f9f5",
-        "ios": {
-            "supportsTablet": true,
-            "bundleIdentifier": "com.untangph.app",
-            "config": { "usesNonExemptEncryption": false }
-        },
-        "android": { "package": "com.untangph.app" },
-        "plugins": ["expo-secure-store", "expo-notifications"]
+  "expo": {
+    "name": "UntangPH",
+    "slug": "untangph",
+    "scheme": "untangph",
+    "version": "0.1.0",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f5f8f6",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.untangph.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.untangph.app",
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#e4f4ec"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-sharing",
+      ["expo-image-picker", {
+        "photosPermission": "Choose a profile or group photo for UtangPH.",
+        "cameraPermission": "Take a profile or group photo for UtangPH.",
+        "microphonePermission": false
+      }],
+      "expo-document-picker"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9134f6ba-64ca-4f73-aee5-032ecc3d0622"
+      }
     }
+  }
 }

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { AuthProvider } from "@untangph/auth/react";
 import { Session, createMemoryStorage } from "@untangph/auth";
 import { Avatar, AvatarProvider } from "../../mobile/src/Avatar";
+import { notifyAvatar } from "../../mobile/src/avatarEvents";
 
 const native = vi.hoisted(() => ({
     foreground: undefined as undefined | ((state: string) => void),
@@ -107,6 +108,14 @@ it("uses the private owner photo throughout native avatars and refreshes it on r
         ),
     ).toEqual([photo, photo, otherPhoto]);
     expect(container.textContent).toContain("NP");
+    await act(async () =>
+        notifyAvatar(user.id, "data:image/png;base64,aW1tZWRpYXRl"),
+    );
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+        "data:image/png;base64,aW1tZWRpYXRl",
+    );
+    await act(async () => notifyAvatar(user.id, null));
+    expect(container.querySelectorAll("img")).toHaveLength(1);
     avatar = "data:image/png;base64,cmVwbGFjZW1lbnQ=";
     await act(async () => native.foreground?.("active"));
     await waitFor(() =>

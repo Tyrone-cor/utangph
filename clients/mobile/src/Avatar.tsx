@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { AppState, Image, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@untangph/auth/react";
+import { subscribeAvatar } from "./avatarEvents";
 
 const ProfileContext = createContext<{
     userId?: string;
@@ -39,18 +40,25 @@ export function AvatarProvider({ children }: { children: ReactNode }) {
                     // Continue displaying the public photo when the workspace is unavailable.
                 });
         };
+        const unsubscribe = subscribeAvatar((id, avatar) => {
+            if (id === userId) {
+                controller?.abort();
+                setSaved({ userId: id, avatar });
+            }
+        });
         refresh();
         const subscription = AppState.addEventListener("change", (next) => {
             if (next === "active") refresh();
         });
         return () => {
             controller?.abort();
+            unsubscribe();
             subscription.remove();
         };
     }, [session, userId]);
+    const privateAvatar = saved?.userId === userId ? saved?.avatar : undefined;
     const avatar =
-        (saved?.userId === userId ? saved?.avatar : undefined) ??
-        user?.public_avatar;
+        privateAvatar === undefined ? user?.public_avatar : privateAvatar;
     return (
         <ProfileContext.Provider value={{ userId, avatar }}>
             {children}

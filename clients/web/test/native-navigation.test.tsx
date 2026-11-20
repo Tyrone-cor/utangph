@@ -1,0 +1,544 @@
+// @vitest-environment jsdom
+import { device } from "./native-platform";
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ApiTimeoutError } from "@untangph/api-client";
+import type { ReactNode } from "react";
+import { addDebt, addGroup, createEmptyState } from "../../shared/finance";
+import type { Workspace } from "../../mobile/src/useWorkspace";
+import { WorkspaceApp } from "../../mobile/src/WorkspaceApp";
+import { AuthScreen } from "../../mobile/src/AuthScreen";
+
+const state = vi.hoisted(() => ({
+    workspace: null as unknown as Workspace,
+    session: {
+        api: {
+            request: vi.fn(),
+            auth: { resetPassword: vi.fn(), forgotPassword: vi.fn() },
+        },
+        refresh: vi.fn(),
+        sendVerification: vi.fn(),
+        login: vi.fn(),
+        register: vi.fn(),
+    },
+    user: {
+        id: "owner",
+        name: "Ana Cruz",
+        public_display_name: "Ana",
+        email: "ana@example.test",
+        username: "ana_cruz",
+        email_verified_at: "2026-11-01",
+        public_avatar: "data:image/png;base64,cGhvdG8=",
+    },
+}));
+vi.mock("@untangph/auth/react", () => ({
+    useAuth: () => ({ user: state.user, session: state.session }),
+}));
+vi.mock("../../mobile/src/useWorkspace", () => ({
+    useWorkspace: () => state.workspace,
+}));
+vi.mock("../../mobile/src/notifications", () => ({
+    disableNativePush: vi.fn(),
+    registerNativePush: vi.fn(),
+}));
+vi.mock("../../mobile/src/Avatar", () => ({ Avatar: () => null }));
+vi.mock("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
+vi.mock("expo-notifications", () => ({
+    addNotificationReceivedListener: () => ({ remove() {} }),
+    addNotificationResponseReceivedListener: () => ({ remove() {} }),
+    addPushTokenListener: () => ({ remove() {} }),
+    getLastNotificationResponseAsync: async () => null,
+    clearLastNotificationResponseAsync: async () => {},
+}));
+vi.mock("react-native-safe-area-context", async () => {
+    const { createElement } = await import("react");
+    return {
+        SafeAreaView: ({ children }: { children: ReactNode }) =>
+            createElement("div", null, children),
+    };
+});
+vi.mock("react-native", async () => {
+    const { createElement, forwardRef, useImperativeHandle } =
+        await import("react");
+    const View = ({
+        children,
+        accessibilityRole,
+        accessibilityLabel,
+    }: {
+        children: ReactNode;
+        accessibilityRole?: string;
+        accessibilityLabel?: string;
+    }) =>
+        createElement(
+            "div",
+            { role: accessibilityRole, "aria-label": accessibilityLabel },
+            children,
+        );
+    return {
+        View,
+        Text: ({
+            children,
+            accessibilityRole,
+        }: {
+            children: ReactNode;
+            accessibilityRole?: string;
+        }) =>
+            createElement(
+                "span",
+                {
+                    role:
+                        accessibilityRole === "header"
+                            ? "heading"
+                            : accessibilityRole,
+                },
+                children,
+            ),
+        Pressable: ({
+            children,
+            onPress,
+            disabled,
+            accessibilityRole,
+            accessibilityLabel,
+            accessibilityState,
+        }: {
+            children: ReactNode;
+            onPress: () => void;
+            disabled?: boolean;
+            accessibilityRole?: string;
+            accessibilityLabel?: string;
+            accessibilityState?: { selected?: boolean; checked?: boolean };
+        }) =>
+            createElement(
+                "button",
+                {
+                    role: accessibilityRole,
+                    "aria-label": accessibilityLabel,
+                    "aria-selected": accessibilityState?.selected,
+                    "aria-checked": accessibilityState?.checked,
+                    disabled,
+                    onClick: onPress,
+                },
+                children,
+            ),
+        TextInput: ({
+            accessibilityLabel,
+            value,
+            onChangeText,
+            editable,
+            secureTextEntry,
+        }: {
+            accessibilityLabel: string;
+            value: string;
+            onChangeText: (value: string) => void;
+            editable?: boolean;
+            secureTextEntry?: boolean;
+        }) =>
+            createElement("input", {
+                "aria-label": accessibilityLabel,
+                value,
+                disabled: editable === false,
+                type: secureTextEntry ? "password" : "text",
+                onChange: (event: { target: { value: string } }) =>
+                    onChangeText(event.target.value),
+            }),
+        ScrollView: forwardRef(function Scroll(
+            { children }: { children: ReactNode },
+            ref,
+        ) {
+            useImperativeHandle(ref, () => ({ scrollTo() {} }));
+            return createElement("div", null, children);
+        }),
+        Modal: ({ children }: { children: ReactNode }) =>
+            createElement("div", { role: "dialog" }, children),
+        KeyboardAvoidingView: View,
+        RefreshControl: () => null,
+        ActivityIndicator: () => createElement("span", null, "Loading"),
+        Image: () => null,
+        Switch: () => null,
+        StyleSheet: { create: (styles: unknown) => styles, hairlineWidth: 1 },
+        Platform: { OS: "android" },
+        BackHandler: { addEventListener: () => ({ remove() {} }) },
+        Alert: { alert: vi.fn() },
+        Share: { share: vi.fn(async () => {}) },
+    };
+});
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    const record = addGroup(
+        addDebt(
+            createEmptyState({
+                name: "Ana Cruz",
+                displayName: "Ana",
+                email: "ana@example.test",
+            }),
+            {
+                person: "Bea",
+                description: "Lunch",
+                amount: 10000,
+                direction: "lent",
+            },
+        ),
+        {
+            name: "Weekend crew",
+            category: "Friends",
+            description: "Good days",
+            members: ["You", "Bea"],
+        },
+    );
+    state.workspace = {
+        state: record,
+        debts: [],
+        ready: true,
+        loading: false,
+        busy: false,
+        error: "",
+        message: "",
+        sharingAvailable: true,
+        conflict: false,
+        refresh: vi.fn(async () => {}),
+        save: vi.fn(async () => true),
+        mutate: vi.fn(async () => null),
+        readNotifications: vi.fn(async () => {}),
+        setError: vi.fn(),
+        setMessage: vi.fn(),
+    };
+    state.session.api.request.mockResolvedValue({ body: {} });
+    state.session.refresh.mockResolvedValue(undefined);
+});
+afterEach(() => cleanup());
+const renderApp = () =>
+    render(<WorkspaceApp link={null} clearLink={vi.fn()} />);
+
+it("navigates all five tabs and the report page with real native screen components", () => {
+    renderApp();
+    expect(screen.getByRole("heading", { name: "Hello, Ana." })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Utang" }));
+    expect(screen.getByText("Utang tracker")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Groups" }));
+    expect(screen.getByText("Your groups")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Reminders" }));
+    expect(screen.getByText("Friendly reminders")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: /Reports & insights/ }));
+    expect(screen.getByText("Your money, clearer.")).toBeTruthy();
+});
+
+it("opens a debt, saves a payment, and returns to its details", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: /Bea, Lunch/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Record a payment" }));
+    fireEvent.change(screen.getByLabelText("Payment amount (PHP)"), {
+        target: { value: "25" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Record payment" }));
+    await waitFor(() => expect(state.workspace.save).toHaveBeenCalledOnce());
+    expect(screen.queryByLabelText("Payment amount (PHP)")).toBeNull();
+    expect(screen.getByText("Payment history")).toBeTruthy();
+});
+
+it("retains a debt deep link until the workspace is ready", () => {
+    state.workspace.ready = false;
+    const clear = vi.fn();
+    const link = {
+        type: "debt" as const,
+        id: state.workspace.state.debts[0].id,
+    };
+    const view = render(<WorkspaceApp link={link} clearLink={clear} />);
+    expect(clear).not.toHaveBeenCalled();
+    state.workspace.ready = true;
+    view.rerender(<WorkspaceApp link={link} clearLink={clear} />);
+    expect(clear).toHaveBeenCalledOnce();
+    expect(screen.getByText("Payment history")).toBeTruthy();
+});
+
+it("searches payment references and opens a group directly from global search", async () => {
+    state.workspace.state.debts[0].payments = [
+        {
+            id: "payment",
+            amount: 100,
+            method: "GCash",
+            date: "2026-11-01",
+            status: "submitted",
+            reference: "GCASH-8427",
+        },
+    ];
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.change(
+        screen.getByLabelText("Search people, expenses, payments, and groups"),
+        { target: { value: "GCASH-8427" } },
+    );
+    expect(
+        within(screen.getByRole("dialog")).getByRole("button", {
+            name: /Bea, Lunch/,
+        }),
+    ).toBeTruthy();
+    fireEvent.change(
+        screen.getByLabelText("Search people, expenses, payments, and groups"),
+        { target: { value: "Weekend crew" } },
+    );
+    fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+            name: "Weekend crew · 2 members",
+        }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("Group members")).toBeTruthy();
+    expect(screen.getByText("Your group settlement plan")).toBeTruthy();
+});
+
+it("prevents removing a group member with a balance and adds unique members", async () => {
+    const group = state.workspace.state.groups[0];
+    state.workspace.state.debts[0].groupId = group.id;
+    renderApp();
+    fireEvent.click(screen.getByRole("tab", { name: "Groups" }));
+    fireEvent.click(
+        screen.getByRole("button", { name: /Weekend crew Friends/ }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Remove Bea" }));
+    expect(
+        screen.getByText(/Settle this member’s outstanding balance/),
+    ).toBeTruthy();
+    expect(state.workspace.save).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("New member name"), {
+        target: { value: "Miguel" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add member" }));
+    await waitFor(() => expect(state.workspace.save).toHaveBeenCalledOnce());
+    expect(
+        vi.mocked(state.workspace.save).mock.calls[0][0].groups[0].members,
+    ).toEqual(["You", "Bea", "Miguel"]);
+});
+
+it("removes the public photo and keeps account security and JSON export available", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Your account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove photo" }));
+    fireEvent.click(
+        screen.getByRole("button", { name: "Save account identity" }),
+    );
+    await waitFor(() =>
+        expect(state.session.api.request).toHaveBeenCalledWith(
+            "/account/profile",
+            expect.objectContaining({
+                body: expect.objectContaining({ avatar: null }),
+            }),
+        ),
+    );
+    await waitFor(() =>
+        expect(
+            screen
+                .getByRole("button", { name: "Change password" })
+                .hasAttribute("disabled"),
+        ).toBe(false),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    await waitFor(() =>
+        expect(state.session.api.auth.forgotPassword).toHaveBeenCalledWith(
+            state.user.email,
+        ),
+    );
+    let exported = "";
+    device.share.mockImplementationOnce(async () => {
+        exported = [...device.files.values()][0].contents;
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Download complete workspace" }),
+    );
+    await waitFor(() => expect(exported).toContain("Weekend crew"));
+    expect(JSON.parse(exported).debts[0].description).toBe("Lunch");
+});
+
+it("sends a saved account reminder once and retries saving its delivery history", async () => {
+    state.workspace.state.reminders = [
+        {
+            id: "draft",
+            title: "Lunch follow-up",
+            person: "Bea",
+            message: "Friendly follow-up",
+            date: "2026-11-20",
+            status: "scheduled",
+            channel: "in-app",
+            account: {
+                recipientId: "other",
+                sharedDebtId: "shared",
+                requestId: "stable-id",
+            },
+        },
+    ];
+    state.workspace.debts = [
+        {
+            id: "shared",
+            creditor: { id: "owner" },
+            debtor: { id: "other" },
+            status: "acknowledged",
+            outstanding: 10000,
+        },
+    ] as Workspace["debts"];
+    state.session.api.request.mockResolvedValue({
+        body: {
+            data: {
+                id: "notice",
+                kind: "reminder",
+                debt_id: "shared",
+                sender_id: "owner",
+                message: "Friendly follow-up",
+                created_at: "2026-11-20T01:00:00Z",
+            },
+        },
+    });
+    state.workspace.save = vi
+        .fn()
+        .mockResolvedValueOnce(false)
+        .mockResolvedValueOnce(true);
+    renderApp();
+    fireEvent.click(screen.getByRole("tab", { name: "Reminders" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send to account" }));
+    await screen.findByText(/Retry to save its history safely/);
+    fireEvent.click(
+        screen.getByRole("button", { name: "Save delivery history" }),
+    );
+    await waitFor(() => expect(state.workspace.save).toHaveBeenCalledTimes(2));
+    expect(state.session.api.request).toHaveBeenCalledOnce();
+    expect(state.session.api.request).toHaveBeenCalledWith(
+        "/debts/shared/reminders",
+        expect.objectContaining({
+            idempotencyKey: "stable-id",
+            body: {
+                message: "Friendly follow-up",
+                client_id: "stable-id",
+                recipient_id: "other",
+            },
+        }),
+    );
+    expect(
+        vi.mocked(state.workspace.save).mock.calls[1][0].reminders[0].account
+            ?.notificationId,
+    ).toBe("notice");
+});
+
+it("preserves the required avatar field when changing public identity", async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Your account" }));
+    fireEvent.change(screen.getByLabelText("Public display name"), {
+        target: { value: "Ana C." },
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Save account identity" }),
+    );
+    await waitFor(() =>
+        expect(state.session.api.request).toHaveBeenCalledWith(
+            "/account/profile",
+            {
+                method: "PUT",
+                body: {
+                    username: "ana_cruz",
+                    display_name: "Ana C.",
+                    avatar: state.user.public_avatar,
+                },
+            },
+        ),
+    );
+});
+
+it("keeps an unsuccessful form open with its entered values", async () => {
+    state.workspace.save = vi.fn(async () => false);
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Add utang" }));
+    fireEvent.change(screen.getByLabelText("Person"), {
+        target: { value: "Miguel" },
+    });
+    fireEvent.change(screen.getByLabelText("Description"), {
+        target: { value: "Coffee" },
+    });
+    fireEvent.change(screen.getByLabelText("Amount (PHP)"), {
+        target: { value: "125" },
+    });
+    fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+            name: "Add utang",
+        }),
+    );
+    await waitFor(() => expect(state.workspace.save).toHaveBeenCalledOnce());
+    expect((screen.getByLabelText("Person") as HTMLInputElement).value).toBe(
+        "Miguel",
+    );
+});
+
+it("re-enables sign in and preserves credentials after a request times out", async () => {
+    state.session.login
+        .mockRejectedValueOnce(new ApiTimeoutError(15000))
+        .mockResolvedValueOnce(undefined);
+    render(<AuthScreen clearReset={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Email address"), {
+        target: { value: "ana@example.test" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+        target: { value: "example-password" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in →" }));
+    await waitFor(() =>
+        expect(
+            screen.getByText(/API did not respond within 15 seconds/),
+        ).toBeTruthy(),
+    );
+    const button = screen.getByRole("button", {
+        name: "Sign in →",
+    }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(
+        (screen.getByLabelText("Email address") as HTMLInputElement).value,
+    ).toBe("ana@example.test");
+    fireEvent.click(button);
+    await waitFor(() => expect(state.session.login).toHaveBeenCalledTimes(2));
+});
+
+it("submits a native password reset link only after matching confirmation", async () => {
+    const clear = vi.fn();
+    state.session.api.auth.resetPassword.mockResolvedValue({
+        message: "Password changed.",
+    });
+    render(
+        <AuthScreen
+            reset={{
+                type: "reset",
+                email: "ana@example.test",
+                token: "reset-token",
+            }}
+            clearReset={clear}
+        />,
+    );
+    fireEvent.change(screen.getByLabelText("New password"), {
+        target: { value: "new-password" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), {
+        target: { value: "different-password" },
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Save new password →" }),
+    );
+    expect(state.session.api.auth.resetPassword).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Confirm new password"), {
+        target: { value: "new-password" },
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Save new password →" }),
+    );
+    await waitFor(() =>
+        expect(state.session.api.auth.resetPassword).toHaveBeenCalledWith({
+            email: "ana@example.test",
+            token: "reset-token",
+            password: "new-password",
+            password_confirmation: "new-password",
+        }),
+    );
+    expect(clear).toHaveBeenCalledOnce();
+});

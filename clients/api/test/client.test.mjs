@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
-import { ApiError, ApiProtocolError, createApiClient } from '../src/index.mjs';
+import { ApiError, ApiProtocolError, ApiTimeoutError, createApiClient } from '../src/index.mjs';
 
 let server;
 let baseUrl;
@@ -171,5 +171,58 @@ test('passes cancellation and network failures through to callers', async () => 
 test('rejects unsafe base URL configuration', () => {
   for (const url of ['file:///v1', 'https://user:secret@example.test/v1', 'https://example.test/v1?token=secret', 'https://example.test/v1#fragment', 'https://example.test/v1#']) {
     assert.throws(() => createApiClient({ baseUrl: url }), TypeError);
+  }
+});
+
+test('times out an unresponsive native transport even if it ignores abort', async () => {
+  let signal;
+  const client = createApiClient({ baseUrl, timeoutMs: 30, fetch: async (_url, options) => {
+    signal = options.signal;
+    return new Promise(() => {});
+  } });
+  await assert.rejects(client.auth.login({ email: 'jane@example.test', password: 'example-password', device_name: 'phone' }), (error) => {
+    assert.ok(error instanceof ApiTimeoutError);
+    assert.equal(error.timeoutMs, 30);
+    assert.match(error.message, /Check your connection/);
+    return true;
+  });
+  assert.equal(signal.aborted, true);
+});
+
+test('keeps the timeout active until the response body finishes', async () => {
+  const client = createApiClient({ baseUrl, timeoutMs: 30, fetch: async () => ({
+    status: 200, ok: true, headers: new Headers({ 'Content-Type': 'application/json' }),
+    text: () => new Promise(() => {}),
+  }) });
+  await assert.rejects(client.auth.me(), ApiTimeoutError);
+});
+
+test('does not issue a late write after an asynchronous token lookup times out', async () => {
+  let provideToken;
+  let requested = false;
+  const client = createApiClient({ baseUrl, timeoutMs: 30,
+    getToken: () => new Promise((resolve) => { provideToken = resolve; }),
+    fetch: async () => { requested = true; return new Response(null, { status: 204 }); },
+  });
+  await assert.rejects(client.request('/example', { method: 'POST', body: { example: true } }), ApiTimeoutError);
+  provideToken('token');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(requested, false);
+});
+
+test('settles caller cancellation promptly even if the transport ignores abort', async () => {
+  const controller = new AbortController();
+  let started;
+  const fetching = new Promise((resolve) => { started = resolve; });
+  const client = createApiClient({ baseUrl, fetch: async () => { started(); return new Promise(() => {}); } });
+  const result = client.request('/auth/me', { signal: controller.signal });
+  await fetching;
+  controller.abort();
+  await assert.rejects(result, { name: 'AbortError' });
+});
+
+test('validates request deadline configuration', () => {
+  for (const timeoutMs of [0, -1, NaN, Infinity, 1.5, 2147483648]) {
+    assert.throws(() => createApiClient({ baseUrl, timeoutMs }), RangeError);
   }
 });

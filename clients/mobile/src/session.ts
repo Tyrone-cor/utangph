@@ -1,4 +1,5 @@
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import { Session, parseStoredSession } from "@untangph/auth";
 import type { SessionStorage } from "@untangph/auth";
 
@@ -21,5 +22,8 @@ const storage: SessionStorage = {
 
 export const session = new Session(
     storage,
-    process.env.EXPO_PUBLIC_API_URL || "http://10.0.2.2:8000/v1",
+    process.env.EXPO_PUBLIC_API_URL ||
+        (Platform.OS === "android"
+            ? "http://10.0.2.2:8081/v1"
+            : "http://127.0.0.1:8081/v1"),
 );

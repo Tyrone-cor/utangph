@@ -67,6 +67,12 @@ Paths begin with a single slash and are relative to the configured base, so `/au
 the token. Requests omit browser cookies and use `redirect: 'error'` with the supplied fetch
 implementation. Public auth helpers omit any previous session's bearer token.
 
+Requests have a 15-second deadline covering token/locale lookup, the connection, and the complete
+response body. A stalled transport is aborted and rejects with `ApiTimeoutError`, even if the
+native fetch implementation does not settle after cancellation. Configure `timeoutMs` when
+creating a client if your deployment needs a different deadline. Requests are never retried
+automatically, so idempotency keys remain essential when retrying a write.
+
 ```typescript
 import type { Resource, User } from '@untangph/api-client';
 
@@ -107,6 +113,7 @@ links to paths under the configured API base before calling this client.
 - `ApiError` is an HTTP error. Read `status`, `problem`, `requestId` and `response.headers`.
   Validation field messages are in `problem?.errors`. A non-JSON gateway error has a null problem.
 - `ApiProtocolError` means a successful response had an unexpected or malformed JSON body.
+- `ApiTimeoutError` means the request exceeded its deadline; the user can retry when connectivity returns.
 - Fetch network errors, redirect failures and abort errors pass through to the caller unchanged.
 
 The application decides what to display, whether to clear its session on `401`, and when to

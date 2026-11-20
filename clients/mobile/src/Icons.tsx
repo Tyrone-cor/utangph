@@ -1,0 +1,84 @@
+import { useId } from "react";
+import Svg, {
+    Circle,
+    Defs,
+    LinearGradient,
+    Path,
+    Rect,
+    Stop,
+} from "react-native-svg";
+import { paths } from "../../shared/icons";
+
+export function Icon({
+    name,
+    size = 20,
+    color = "#087f72",
+}: {
+    name: string;
+    size?: number;
+    color?: string;
+}) {
+    return (
+        <Svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={color}
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            accessible={false}
+        >
+            <Path d={paths[name] || paths.circle} />
+        </Svg>
+    );
+}
+
+export function WalletLogo({ size = 38 }: { size?: number }) {
+    const id = useId();
+    return (
+        <Svg width={size} height={size} viewBox="0 0 48 48" accessible={false}>
+            <Defs>
+                <LinearGradient id={id} x2="1" y2="1">
+                    <Stop stopColor="#00a18b" />
+                    <Stop offset="1" stopColor="#007c72" />
+                </LinearGradient>
+            </Defs>
+            <Path
+                d="m10 14 24-9 5 11"
+                fill="#ffd356"
+                stroke="#186657"
+                strokeWidth={1.5}
+            />
+            <Path
+                d="m14 14 20-5 3 7"
+                fill="#ffea92"
+                stroke="#186657"
+                strokeWidth={1.2}
+            />
+            <Rect
+                x={5}
+                y={13}
+                width={36}
+                height={31}
+                rx={7}
+                fill={`url(#${id})`}
+                stroke="#00625d"
+                strokeWidth={1.4}
+            />
+            <Path d="M5 20h36" stroke="#5dd5ba" strokeWidth={1.5} />
+            <Rect
+                x={29}
+                y={25}
+                width={15}
+                height={10}
+                rx={4}
+                fill="#10bba0"
+                stroke="#00625d"
+                strokeWidth={1.4}
+            />
+            <Circle cx={35} cy={30} r={2} fill="#ffe16b" />
+        </Svg>
+    );
+}

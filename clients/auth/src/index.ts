@@ -1,4 +1,8 @@
-import { ApiError, createApiClient } from "@untangph/api-client";
+import {
+    ApiError,
+    ApiTimeoutError,
+    createApiClient,
+} from "@untangph/api-client";
 import type {
     ApiClient,
     AuthSession,
@@ -63,6 +67,7 @@ export function parseStoredSession(value: string | null): StoredSession | null {
 }
 
 export function describeError(error: unknown): string {
+    if (error instanceof ApiTimeoutError) return error.message;
     if (error instanceof ApiError) {
         const fieldMessage = Object.values(
             error.problem?.errors ?? {},

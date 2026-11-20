@@ -35,6 +35,35 @@ function store(initial: StoredSession | null = null) {
 }
 
 describe("client sessions", () => {
+    it("releases a stalled session restore after the deadline and keeps saved credentials for retry", async () => {
+        vi.useFakeTimers();
+        try {
+            const { storage, current } = store(saved);
+            const transport = vi
+                .fn<typeof fetch>()
+                .mockImplementationOnce(() => new Promise(() => {}))
+                .mockResolvedValueOnce(json({ data: user }));
+            const session = new Session(
+                storage,
+                "https://api.example.test/v1",
+                transport,
+            );
+            const restoring = session.restore();
+            await vi.advanceTimersByTimeAsync(15000);
+            await restoring;
+            expect(session.getSnapshot()).toMatchObject({
+                status: "anonymous",
+                user: null,
+            });
+            expect(session.getSnapshot().message).toContain("15 seconds");
+            expect(current()).toEqual(saved);
+            await session.restore();
+            expect(session.getSnapshot().status).toBe("authenticated");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("restores a securely saved token and validates it with the API", async () => {
         const { storage } = store(saved);
         const transport = vi.fn<typeof fetch>(async () => json({ data: user }));

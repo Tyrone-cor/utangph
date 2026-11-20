@@ -17,19 +17,30 @@ export class ApiProtocolError extends Error {
   }
 }
 
+export class ApiTimeoutError extends Error {
+  constructor(timeoutMs) {
+    super(`The API did not respond within ${timeoutMs / 1000} seconds. Check your connection and try again.`);
+    this.name = 'ApiTimeoutError';
+    this.timeoutMs = timeoutMs;
+  }
+}
+
 function problemDetails(body) {
   return body !== null && typeof body === 'object' && !Array.isArray(body)
     && typeof body.type === 'string' && typeof body.title === 'string'
     && typeof body.status === 'number' ? body : null;
 }
 
-export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl = globalThis.fetch }) {
+export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl = globalThis.fetch, timeoutMs = 15000 }) {
   const base = new URL(baseUrl);
   if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || base.search || base.href.includes('#')) {
     throw new TypeError('baseUrl must be an HTTP(S) URL without credentials, query data or a fragment.');
   }
   if (typeof fetchImpl !== 'function') {
     throw new TypeError('A fetch implementation is required.');
+  }
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2147483647) {
+    throw new RangeError('timeoutMs must be a positive integer no greater than 2147483647.');
   }
   const basePath = base.pathname.replace(/\/+$/, '');
 
@@ -42,46 +53,76 @@ export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl
       throw new TypeError('Request paths must stay within the configured API base URL.');
     }
 
-    const headers = new Headers(options.headers);
-    headers.set('Accept', 'application/json');
-    const token = options.authenticated === false ? null : await getToken?.();
-    if (options.authenticated === false) {
-      headers.delete('Authorization');
-    } else if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    const locale = await getLocale?.();
-    if (locale) headers.set('Accept-Language', locale);
-    if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey);
-    if (options.body !== undefined && !headers.has('Content-Type')) {
-      headers.set('Content-Type', 'application/json');
-    }
-
-    const method = (options.method ?? 'GET').toUpperCase();
-    const response = await fetchImpl(url.href, {
-      method,
-      headers,
-      credentials: 'omit',
-      redirect: 'error',
-      signal: options.signal,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    const controller = new AbortController();
+    let timer;
+    let cancel;
+    const interrupted = new Promise((_resolve, reject) => {
+      cancel = () => {
+        const reason = options.signal?.reason ?? Object.assign(new Error('The request was cancelled.'), { name: 'AbortError' });
+        reject(reason);
+        controller.abort();
+      };
+      timer = setTimeout(() => {
+        reject(new ApiTimeoutError(timeoutMs));
+        controller.abort();
+      }, timeoutMs);
+      if (options.signal?.aborted) cancel();
+      else options.signal?.addEventListener('abort', cancel, { once: true });
     });
 
-    if ([204, 205, 304].includes(response.status) || (method === 'HEAD' && response.ok)) {
-      return { body: null, response };
+    async function send() {
+      const headers = new Headers(options.headers);
+      headers.set('Accept', 'application/json');
+      const token = options.authenticated === false ? null : await getToken?.();
+      if (options.authenticated === false) {
+        headers.delete('Authorization');
+      } else if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      const locale = await getLocale?.();
+      if (locale) headers.set('Accept-Language', locale);
+      if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey);
+      if (options.body !== undefined && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+
+      const method = (options.method ?? 'GET').toUpperCase();
+      // A cancelled token/locale lookup must never issue a late write.
+      if (controller.signal.aborted) throw Object.assign(new Error('The request was cancelled.'), { name: 'AbortError' });
+      const response = await fetchImpl(url.href, {
+        method,
+        headers,
+        credentials: 'omit',
+        redirect: 'error',
+        signal: controller.signal,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      });
+
+      if ([204, 205, 304].includes(response.status) || (method === 'HEAD' && response.ok)) {
+        return { body: null, response };
+      }
+
+      const mediaType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+      const isJson = mediaType === 'application/json' || mediaType?.endsWith('+json');
+      const text = await response.text();
+      let body;
+      if (isJson && text) {
+        try { body = JSON.parse(text); } catch { /* Report malformed bodies through the response error below. */ }
+      }
+
+      if (!response.ok) throw new ApiError(response, problemDetails(body));
+      if (body === undefined) throw new ApiProtocolError(response);
+      return { body, response };
     }
 
-    const mediaType = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
-    const isJson = mediaType === 'application/json' || mediaType?.endsWith('+json');
-    const text = await response.text();
-    let body;
-    if (isJson && text) {
-      try { body = JSON.parse(text); } catch { /* Report malformed bodies through the response error below. */ }
+    try {
+      // The deadline includes the response body, even on transports that ignore abort.
+      if (controller.signal.aborted) return await interrupted;
+      return await Promise.race([send(), interrupted]);
+    } finally {
+      clearTimeout(timer);
+      options.signal?.removeEventListener('abort', cancel);
     }
-
-    if (!response.ok) throw new ApiError(response, problemDetails(body));
-    if (body === undefined) throw new ApiProtocolError(response);
-    return { body, response };
   }
 
   async function json(path, options) {

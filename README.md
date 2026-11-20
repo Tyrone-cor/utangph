@@ -15,8 +15,10 @@ device networking. From the root, `npm install` installs all client dependencies
 `npm run dev:web` starts the web app and `npm run dev:mobile` starts Expo in a second terminal.
 Run the Laravel API and queue worker alongside them. Node.js 22.13+ and PHP 8.5 are required.
 
-The apps include sign-in, registration, password recovery, email verification actions, and an
-account screen. Add product features to the API and clients as the application grows.
+The web and Expo apps share account authentication, the saved finance workspace, and
+[finance calculations](clients/shared). Mobile includes a dashboard, utang tracker, shared debts,
+bill splitting, groups and contributions, reminders, reports, and account settings. See the
+[mobile guide](clients/mobile/README.md) for device setup, supported workflows, and build checks.
 
 ## API foundation
 
