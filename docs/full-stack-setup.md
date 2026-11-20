@@ -135,6 +135,66 @@ means the phone itself. A tunnel for Expo's development server does not expose t
 Release builds must point to an HTTPS API. Local HTTP access in custom native debug builds may
 need Android/iOS transport exceptions; keep any exceptions limited to development builds.
 
+## Automatic startup in VS Code on Windows
+
+Open the repository root (`C:\mobile-dev\untangph`) in VS Code. These files configure the
+development terminals:
+
+- [`.vscode/tasks.json`](../.vscode/tasks.json): four independent tasks that run on folder open,
+  each with its own dedicated terminal and a single running instance per VS Code window.
+- [`.vscode/start-dev-service.ps1`](../.vscode/start-dev-service.ps1): Windows PowerShell 5.1
+  launcher with the Herd PHP 8.5 path and a lock for each service in this checkout.
+- [`.vscode/settings.json`](../.vscode/settings.json): reconnect tasks on window reload and
+  disable terminal process revival on a fresh VS Code launch, when automatic tasks start them.
+
+The tasks launch concurrently, with these working directories and commands:
+
+| Terminal | Working directory | Command |
+| --- | --- | --- |
+| Dev: Laravel server | Repository root | `& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan serve` |
+| Dev: Web server | `clients/web` | `npm.cmd run dev` |
+| Dev: Laravel queue worker | Repository root | `& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work --tries=3` |
+| Dev: Expo mobile server | `clients/mobile` | `npx.cmd expo start --dev-client` |
+
+### One-time setup
+
+1. Complete the backend and client dependency/environment setup above. Ensure PostgreSQL is
+   running and Node/npm are on Windows `PATH`. The launcher uses the exact Herd PHP 8.5 path
+   above; edit `$projectPhp` in the launcher if that installation moves.
+2. Stop any copies of these commands you already started manually. The launcher's locks cover
+   processes started through this launcher; they cannot detect an independently launched server
+   or queue worker.
+3. Trust this project if VS Code opens it in Restricted Mode. Open the Command Palette
+   (`Ctrl+Shift+P`), run **Tasks: Manage Automatic Tasks**, and select **Allow Automatic Tasks**.
+   You can also select **Allow** when VS Code first prompts about this folder's automatic tasks.
+4. Close and reopen the project folder. The four `Dev:` terminal tabs start automatically.
+
+VS Code requires a trusted workspace and automatic-task permission, as described in its
+[automatic tasks documentation](https://code.visualstudio.com/docs/debugtest/tasks#_control-automatic-task-execution).
+No extension or global PowerShell execution-policy change is required: tasks launch Windows
+PowerShell directly with `-NoProfile -ExecutionPolicy Bypass`, scoped to each task process.
+
+### Monitoring, stopping, and restarting
+
+Use **View > Terminal** (`Ctrl+backtick`) and select a `Dev:` terminal tab to view its logs. The
+processes remain in their task terminals while the folder is open. Reloading the VS Code window
+reconnects running background tasks. Closing the project/window terminates its tasks; opening
+the folder again starts them afresh. A task that exits or crashes can be restarted with
+**Tasks: Run Task** and its `Dev:` label. There is no automatic crash-restart loop.
+
+Use **Tasks: Terminate Task** to stop a service, or focus its terminal and press `Ctrl+C`.
+Rerunning the task reuses its dedicated terminal. A second launch for the same service and
+checkout exits with an "already running" message, including from another VS Code window.
+Locks are held under `.tmp/vscode-dev`; Windows releases each lock when its launcher exits,
+so leftover `.lock` files do not need to be deleted.
+
+Expo starts in development-client mode: install a compatible development build on your device
+or emulator (see the [mobile guide](../clients/mobile/README.md)). The automated Laravel server
+uses the requested default loopback address; use the LAN binding described above when connecting
+a physical phone. The automated queue command consumes Laravel's configured default queue with
+three tries. To consume the project's separate `push` queue too, add `--queue=push,default` to
+the launcher's queue arguments.
+
 ## Shared code and checks
 
 The npm workspace links `@untangph/api-client` and `@untangph/auth` directly into both apps.

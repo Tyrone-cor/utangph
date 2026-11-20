@@ -9,7 +9,10 @@
 /.idea
 /.nova
 /.phpunit.cache
-/.vscode
+/.vscode/*
+!/.vscode/tasks.json
+!/.vscode/settings.json
+!/.vscode/start-dev-service.ps1
 /.zed
 /auth.json
 node_modules/

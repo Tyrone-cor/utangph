@@ -14,6 +14,8 @@ See [full stack setup](docs/full-stack-setup.md) for PostgreSQL, Windows/Herd co
 device networking. From the root, `npm install` installs all client dependencies;
 `npm run dev:web` starts the web app and `npm run dev:mobile` starts Expo in a second terminal.
 Run the Laravel API and queue worker alongside them. Node.js 22.13+ and PHP 8.5 are required.
+For four automatic development terminals on Windows, follow the
+[VS Code startup setup](docs/full-stack-setup.md#automatic-startup-in-vs-code-on-windows).
 
 The web and Expo apps share account authentication, the saved finance workspace, and
 [finance calculations](clients/shared). Mobile includes a dashboard, utang tracker, shared debts,
