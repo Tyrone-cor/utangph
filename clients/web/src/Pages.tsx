@@ -960,15 +960,15 @@ export function RemindersPage({
                         item.id === reminder.id ? sent : item,
                     ),
                 },
-                "Reminder sent to @" + reminder.account.username,
+                "Reminder sent to " + reminder.person,
             );
             if (saved === false)
                 throw new Error(
                     "The account received your reminder, but its history could not be saved. Retry this action to save the receipt safely.",
                 );
             setNotice(
-                "Reminder sent to @" +
-                    reminder.account.username +
+                "Reminder sent to " +
+                    reminder.person +
                     " in their in-app notifications.",
             );
         } catch (failure) {
@@ -1062,8 +1062,7 @@ export function RemindersPage({
                                     <small>{r.title}</small>
                                     <small>
                                         {r.account
-                                            ? "Registered account · @" +
-                                              r.account.username
+                                            ? "Registered account"
                                             : "Private follow-up"}
                                     </small>
                                 </div>

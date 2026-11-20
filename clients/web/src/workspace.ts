@@ -39,7 +39,17 @@ function translate(
     return Object.fromEntries(
         Object.entries(value).map(([key, item]) => [
             preserveKeys ? key : (names[key] ?? key),
-            translate(item, names, participantMaps.has(key)),
+            translate(
+                key === "account" && typeof item === "object" && item !== null
+                    ? Object.fromEntries(
+                          Object.entries(item).filter(
+                              ([field]) => field !== "username",
+                          ),
+                      )
+                    : item,
+                names,
+                participantMaps.has(key),
+            ),
         ]),
     );
 }

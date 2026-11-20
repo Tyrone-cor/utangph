@@ -348,7 +348,7 @@ it("keeps both profile forms, navigation and workspace revisions synchronized ac
     });
     await screen.findByAltText("Public avatar preview");
     fireEvent.click(
-        screen.getByRole("button", { name: "Save public identity" }),
+        screen.getByRole("button", { name: "Save account identity" }),
     );
     await screen.findByText("Public account identity saved.");
     expect(
@@ -390,7 +390,7 @@ it("keeps both profile forms, navigation and workspace revisions synchronized ac
         ).toBe(replacement),
     );
     fireEvent.click(
-        screen.getByRole("button", { name: "Save public identity" }),
+        screen.getByRole("button", { name: "Save account identity" }),
     );
     await waitFor(() =>
         expect(

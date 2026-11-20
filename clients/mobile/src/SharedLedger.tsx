@@ -19,7 +19,6 @@ import { Avatar } from "./Avatar";
 
 interface Account {
     id: string;
-    username: string;
     display_name: string;
     avatar: string | null;
     email_verified?: boolean;
@@ -157,7 +156,6 @@ function Identity({ account }: { account: Account }) {
             />
             <View>
                 <Text style={styles.bold}>{account.display_name}</Text>
-                <Text style={styles.small}>@{account.username}</Text>
             </View>
         </View>
     );
@@ -280,7 +278,7 @@ export function SharedLedger() {
     }, [refresh, user]);
     useEffect(() => {
         setAccounts([]);
-        if (query.trim().replace(/^@/, "").length < 3 || counterparty) return;
+        if (query.trim().length < 3 || counterparty) return;
         const controller = new AbortController();
         const timer = setTimeout(() => {
             session.api
@@ -569,7 +567,7 @@ export function SharedLedger() {
                             />
                             {creditor && (
                                 <Button
-                                    title={`Remind @${debt.debtor.username}`}
+                                    title={`Remind ${debt.debtor.display_name}`}
                                     disabled={busy}
                                     onPress={() =>
                                         void run(
@@ -634,7 +632,7 @@ export function SharedLedger() {
             <TextInput
                 accessibilityLabel="Find a registered account"
                 style={styles.input}
-                placeholder="Name, @username or exact email"
+                placeholder="Display name or exact email"
                 value={query}
                 onChangeText={(text) => {
                     setQuery(text);
@@ -644,7 +642,7 @@ export function SharedLedger() {
                 autoCapitalize="none"
             />
             <Text style={styles.small}>
-                Search by at least 3 name or username characters, or an exact
+                Search by at least 3 display name characters, or an exact
                 verified email. Your own account is excluded. Both accounts must
                 verify email before linking a debt.
             </Text>

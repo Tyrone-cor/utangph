@@ -493,7 +493,7 @@ it('validates the runtime account-linking operations against their published sch
     config(['sharing.expo_push.enabled' => true]);
     $spec = generateOpenApiSpec(forceGenerate: true);
     $owner = User::factory()->create(['username' => 'contract_owner']);
-    $other = User::factory()->create(['username' => 'contract_other']);
+    $other = User::factory()->create(['username' => 'contract_other', 'public_name' => 'Contract Other']);
     $checks = [];
     $run = function (User $actor, string $method, string $documented, string $uri, array $input = []) use (&$checks): TestResponse {
         app('auth')->forgetGuards();
@@ -503,7 +503,7 @@ it('validates the runtime account-linking operations against their published sch
         $checks[] = [$method, $documented, $response];
         return $response;
     };
-    $run($owner, 'GET', '/v1/users/search', '/v1/users/search?q=contract_other');
+    $run($owner, 'GET', '/v1/users/search', '/v1/users/search?q=Contract%20Other')->assertJsonPath('0.id', $other->id)->assertJsonMissingPath('0.username');
     $run($owner, 'PUT', '/v1/account/profile', '/v1/account/profile', ['username' => 'contract_owner', 'display_name' => 'Contract Owner', 'avatar' => null]);
     $input = ['client_id' => (string) Str::uuid(), 'counterparty_id' => $other->id, 'description' => 'Contract dinner', 'amount' => 50000, 'direction' => 'lent', 'date' => now('Asia/Manila')->toDateString()];
     $id = $run($owner, 'POST', '/v1/debts', '/v1/debts', $input)->json('data.id');

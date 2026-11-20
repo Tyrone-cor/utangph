@@ -1305,7 +1305,7 @@ function reminderText(debt: Debt | undefined, person: string, tone: string) {
 }
 export interface ReminderAccountDelivery {
     picker: ReactNode;
-    recipient: { id: string; username: string; name: string } | null;
+    recipient: { id: string; name: string } | null;
     debts: Debt[];
     verified: boolean;
     initialDebtId?: string;
@@ -1388,9 +1388,6 @@ export function ReminderForm({
                                         ? {
                                               recipientId:
                                                   accountDelivery.recipient.id,
-                                              username:
-                                                  accountDelivery.recipient
-                                                      .username,
                                               sharedDebtId: debt.shared.id,
                                               requestId: crypto.randomUUID(),
                                           }

@@ -47,11 +47,11 @@ function linkingWorkspace(): array
 it('uses public identity and exact verified email without exposing workspace contacts or email', function (): void {
     $actor = User::factory()->create();
     $juan = User::factory()->create(['username' => 'juan_cruz', 'public_name' => 'Juan Public', 'email' => 'juan@example.test']);
-    User::factory()->unverified()->create(['username' => 'juan_unverified']);
+    User::factory()->unverified()->create(['username' => 'juan_unverified', 'public_name' => 'Juan Waiting']);
     app(WorkspaceLedger::class)->write($juan, 0, linkingWorkspace());
     $this->withToken(linkingToken($actor))->getJson('/v1/users/search?q=juan')->assertOk()->assertJsonCount(2)->assertJsonPath('0.id', $juan->id)->assertJsonPath('0.display_name', 'Juan Public')->assertJsonMissingPath('0.email')->assertJsonPath('0.avatar', null)->assertJsonPath('0.email_verified', true)->assertJsonPath('1.email_verified', false);
     $this->getJson('/v1/users/search?q=juan%40example.test')->assertJsonPath('0.id', $juan->id);
-    $this->getJson('/v1/users/search?q=juan_cr')->assertJsonPath('0.id', $juan->id);
+    $this->getJson('/v1/users/search?q=juan_cr')->assertJsonCount(0);
     $this->getJson('/v1/users/search?q=juan%40example')->assertJsonCount(0);
     $this->getJson('/v1/users/search?q=ju')->assertProblem(422);
     $this->getJson('/v1/users/search?q=private')->assertJsonCount(0);
@@ -63,6 +63,7 @@ it('requires explicit public profile changes and protects unique usernames and i
     $this->withToken(linkingToken($owner))->putJson('/v1/account/profile', ['username' => $taken->username, 'display_name' => 'New Name', 'avatar' => null])->assertProblem(422);
     $this->putJson('/v1/account/profile', ['username' => 'new_name', 'display_name' => 'New Name', 'avatar' => 'data:image/png;base64,' . base64_encode('not an image')])->assertProblem(422);
     $this->putJson('/v1/account/profile', ['username' => 'new_name', 'display_name' => 'New Name', 'avatar' => null])->assertOk()->assertJsonPath('data.username', 'new_name');
+    $this->getJson('/v1/auth/me')->assertOk()->assertJsonPath('data.username', 'new_name');
     expect($owner->refresh()->name)->not->toBe('New Name');
 });
 
@@ -72,13 +73,14 @@ it('shares pending proposals only with the counterparty and activates both balan
     $stranger = User::factory()->create();
     $input = [...linkingProposal($recipient), 'direction' => $direction];
     $created = $this->withToken(linkingToken($sender))->postJson('/v1/debts', $input)->assertCreated()->assertJsonPath('data.status', 'pending')->assertJsonPath('data.outstanding', 0);
+    $created->assertJsonMissingPath('data.creditor.username')->assertJsonMissingPath('data.debtor.username');
     $id = $created->json('data.id');
     $this->postJson('/v1/debts/' . $id . '/response', ['action' => 'accept'])->assertProblem(403);
     $this->postJson('/v1/debts/' . $id . '/reminders')->assertProblem('lent' === $direction ? 409 : 403);
     $this->withToken(linkingToken($stranger))->getJson('/v1/debts/' . $id)->assertProblem(404);
     $this->getJson('/v1/debts')->assertJsonCount(0);
     $this->getJson('/v1/notifications')->assertJsonCount(0);
-    $this->withToken(linkingToken($recipient))->getJson('/v1/debts')->assertJsonPath('0.id', $id)->assertJsonPath('0.outstanding', 0);
+    $this->withToken(linkingToken($recipient))->getJson('/v1/debts')->assertJsonPath('0.id', $id)->assertJsonPath('0.outstanding', 0)->assertJsonMissingPath('0.creditor.username')->assertJsonMissingPath('0.debtor.username');
     $this->getJson('/v1/notifications')->assertJsonCount(1)->assertJsonPath('0.sender_id', $sender->id);
     $accepted = $this->postJson('/v1/debts/' . $id . '/response', ['action' => 'accept'])->assertOk()->assertJsonPath('data.outstanding', 50000)->json('data');
     $this->postJson('/v1/debts/' . $id . '/response', ['action' => 'accept'])->assertOk();
@@ -220,7 +222,7 @@ it('binds invitations to a verified email, hashes tokens and accepts only once',
     $other->forceFill(['email_verified_at' => null])->save();
     $this->withToken(linkingToken($other))->getJson($path)->assertProblem(403);
     $other->forceFill(['email_verified_at' => now()])->save();
-    $this->withToken(linkingToken($other))->getJson($path)->assertOk()->assertJsonPath('data.amount', 40000)->assertJsonMissingPath('data.notes');
+    $this->withToken(linkingToken($other))->getJson($path)->assertOk()->assertJsonPath('data.amount', 40000)->assertJsonMissingPath('data.notes')->assertJsonMissingPath('data.sender.username');
     $id = $this->postJson($path . '/claim')->assertOk()->assertJsonPath('data.status', 'acknowledged')->assertJsonPath('data.outstanding', 40000)->json('data.id');
     $this->postJson($path . '/claim')->assertOk()->assertJsonPath('data.id', $id);
     expect(SharedDebt::query()->count())->toBe(1)->and(AccountNotification::query()->count())->toBe(1);

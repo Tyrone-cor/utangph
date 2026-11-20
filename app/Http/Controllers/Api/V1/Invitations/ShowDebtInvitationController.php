@@ -21,7 +21,7 @@ use Knuckles\Scribe\Attributes\UrlParam;
 #[Endpoint(title: 'Show Debt Invitation', description: 'Preview a manual debt invitation as its intended verified email recipient. Call this after signing in through the invitation URL and before agreeing to its terms. Returns only the inviter identity, financial proposal and expiry; the private source notes and earlier payment evidence remain private.')]
 #[Authenticated]
 #[UrlParam('token', type: 'string', description: 'The opaque 64-character invitation token from the privately shared claim URL.', example: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')]
-#[Response(content: ['data' => ['sender' => ['id' => '01KAXQ6PH4B7MYFWKXJPT6KEK4', 'username' => 'juan_cruz', 'display_name' => 'Juan Cruz', 'avatar' => null], 'description' => 'Dinner', 'amount' => 50000, 'direction' => 'borrowed', 'date' => '2026-11-15', 'due_date' => null, 'expires_at' => '2026-11-22T00:00:00+00:00', 'debt_id' => null]], status: 200, description: 'Successful account-scoped operation.')]
+#[Response(content: ['data' => ['sender' => ['id' => '01KAXQ6PH4B7MYFWKXJPT6KEK4', 'display_name' => 'Juan Cruz', 'avatar' => null], 'description' => 'Dinner', 'amount' => 50000, 'direction' => 'borrowed', 'date' => '2026-11-15', 'due_date' => null, 'expires_at' => '2026-11-22T00:00:00+00:00', 'debt_id' => null]], status: 200, description: 'Successful account-scoped operation.')]
 #[ResponseField('data.sender.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.due_date', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.debt_id', 'string', 'Optional value; null while unavailable.', nullable: true)]

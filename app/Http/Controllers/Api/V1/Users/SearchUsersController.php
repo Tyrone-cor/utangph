@@ -9,7 +9,6 @@ use App\Http\Requests\Users\SearchUsersRequest;
 use App\Http\Resources\AccountSearchResource;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use JustSteveKing\Toolbox\Pagination\CursorPage;
 use Knuckles\Scribe\Attributes\Authenticated;
@@ -19,9 +18,9 @@ use Knuckles\Scribe\Attributes\Response;
 use Knuckles\Scribe\Attributes\ResponseField;
 
 #[Group(name: 'Users')]
-#[Endpoint(title: 'Search Users', description: 'Find registered accounts by public display name or username prefix, or by exact verified email. Prefix a username with @ to search handles only and confirm the unique username with the person before proposing a shared debt. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.')]
+#[Endpoint(title: 'Search Users', description: 'Find registered accounts by public display name or by exact verified email. Usernames are private to their owners and cannot be searched or returned in results. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.')]
 #[Authenticated]
-#[Response(content: [['id' => '01KAXQ6PH4B7MYFWKXJPT6KEK4', 'username' => 'juan_cruz', 'display_name' => 'Juan Cruz', 'avatar' => null, 'email_verified' => true]], status: 200, description: 'Public identities matching the account search, including verification status.')]
+#[Response(content: [['id' => '01KAXQ6PH4B7MYFWKXJPT6KEK4', 'display_name' => 'Juan Cruz', 'avatar' => null, 'email_verified' => true]], status: 200, description: 'Public identities matching the account search, including verification status.')]
 #[ResponseField('[].avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('[].email_verified', 'boolean', 'Whether this account has verified its email and can receive a debt proposal.')]
 #[Response(content: ['type' => 'https://apiguide.dev/errors/unauthorized', 'title' => 'Unauthorized', 'status' => 401, 'detail' => 'Authentication is required.'], status: 401, description: 'Authentication is required.')]
@@ -39,20 +38,11 @@ final class SearchUsersController
         $payload = SearchUsersPayload::fromRequest($request);
         $query = User::query()->where('id', '!=', $user->id);
         $term = mb_strtolower(Arr::string($payload->data, 'q'));
-        $usernameOnly = str_starts_with($term, '@');
-        if ($usernameOnly) {
-            $term = mb_substr($term, 1);
-        }
-        if ( ! $usernameOnly && str_contains($term, '@')) {
+        if (str_contains($term, '@')) {
             $query->whereNotNull('email_verified_at')->whereRaw('lower(email) = ?', [$term]);
         } else {
             $prefix = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term) . '%';
-            $query->where(function (Builder $identities) use ($prefix, $usernameOnly): void {
-                $identities->whereRaw("lower(username) like ? escape '!'", [$prefix]);
-                if ( ! $usernameOnly) {
-                    $identities->orWhereRaw("lower(coalesce(public_name, name)) like ? escape '!'", [$prefix]);
-                }
-            });
+            $query->whereRaw("lower(coalesce(public_name, name)) like ? escape '!'", [$prefix]);
         }
         return CursorPage::of($query->orderBy('id')->cursorPaginate(min(10, $request->integer('per_page', 10))), AccountSearchResource::class);
     }

@@ -163,7 +163,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"sender":{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","username":"juan_cruz","display_name":"Juan Cruz","avatar":null},"description":"Dinner","amount":50000,"direction":"borrowed","date":"2026-11-15","due_date":null,"expires_at":"2026-11-22T00:00:00+00:00","debt_id":null}}'
+        content: '{"data":{"sender":{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","display_name":"Juan Cruz","avatar":null},"description":"Dinner","amount":50000,"direction":"borrowed","date":"2026-11-15","due_date":null,"expires_at":"2026-11-22T00:00:00+00:00","debt_id":null}}'
         headers: []
         description: 'Successful account-scoped operation.'
       -
@@ -292,7 +292,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7SH2E9NW1SGMBYY33Y8QM2M","creator_id":"01m7sh2e9nw1sgmbyy33y8qm2n","creditor":{"id":"01m7sh2e9nw1sgmbyy33y8qm2n","username":"u_01m7sh2e9pns3vjpmh7j2qq6vw","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7sh2e9pns3vjpmh7j2qq6vx","username":"u_01m7sh2e9qrc486t7075ardp9e","display_name":"Prof. Annabelle Kshlerin","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-19","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-19T09:09:14+00:00","updated_at":"2026-11-19T09:09:14+00:00"}}'
+        content: '{"data":{"id":"01M7VPHV58RXYTX766Y87FRT1K","creator_id":"01m7vphv58rxytx766y87frt1m","creditor":{"id":"01m7vphv58rxytx766y87frt1m","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphvdx5tqngfyz6yzvxh2z","display_name":"Prof. Annabelle Kshlerin","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:31+00:00","updated_at":"2026-11-20T05:23:31+00:00"}}'
         headers: []
         description: ''
       -

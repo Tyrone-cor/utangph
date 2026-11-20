@@ -48,7 +48,7 @@ paths:
     put:
       summary: 'Update Account Profile'
       operationId: updateAccountProfile
-      description: 'Update the public identity shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns the public identity while other workspace profile and contact fields remain private.'
+      description: 'Update your private username and the display name shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns your account identity including your username, which is accessible only through your own account.'
       parameters: []
       responses:
         200:
@@ -59,8 +59,8 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7sh2e6skxd0yz0kebkbvtny
-                    username: u_01m7sh2e6skxd0yz0kebkbvtny
+                    id: 01m7vphqa2qv02kxqb78x01bgv
+                    username: u_01m7vphqa2qv02kxqb78x01bgv
                     display_name: 'Ms. Elisabeth Okuneva'
                     avatar: null
                 properties:
@@ -69,10 +69,10 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7sh2e6skxd0yz0kebkbvtny
+                        example: 01m7vphqa2qv02kxqb78x01bgv
                       username:
                         type: string
-                        example: u_01m7sh2e6skxd0yz0kebkbvtny
+                        example: u_01m7vphqa2qv02kxqb78x01bgv
                       display_name:
                         type: string
                         example: 'Ms. Elisabeth Okuneva'
@@ -274,7 +274,7 @@ paths:
               properties:
                 username:
                   type: string
-                  description: 'Validated username for this operation.'
+                  description: 'Private username visible only to the account owner.'
                   example: juan_cruz
                 display_name:
                   type: string
@@ -310,13 +310,13 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7sh2dnb4sk0rtfjzde84j10
+                    id: 01m7vphnqa34wx5veqw5djj1a6
                     name: 'Justina Gaylord'
-                    username: u_01m7sh2dnb4sk0rtfjzde84j10
+                    username: u_01m7vphnqa34wx5veqw5djj1a6
                     public_display_name: 'Justina Gaylord'
                     public_avatar: null
                     email: lafayette.considine@example.com
-                    email_verified_at: '2026-11-19T09:09:14+00:00'
+                    email_verified_at: '2026-11-20T05:23:25+00:00'
                     created_at: null
                     updated_at: null
                   meta:
@@ -329,13 +329,13 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7sh2dnb4sk0rtfjzde84j10
+                        example: 01m7vphnqa34wx5veqw5djj1a6
                       name:
                         type: string
                         example: 'Justina Gaylord'
                       username:
                         type: string
-                        example: u_01m7sh2dnb4sk0rtfjzde84j10
+                        example: u_01m7vphnqa34wx5veqw5djj1a6
                       public_display_name:
                         type: string
                         example: 'Justina Gaylord'
@@ -348,7 +348,7 @@ paths:
                         example: lafayette.considine@example.com
                       email_verified_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:25+00:00'
                       created_at:
                         type: string
                         example: null
@@ -451,13 +451,13 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7sh2dsfcgs5h3qh4etq8e7y
+                    id: 01m7vphp5v47esbez3hawak9sr
                     name: 'Justina Gaylord'
-                    username: u_01m7sh2dsfcgs5h3qh4etq8e7y
+                    username: u_01m7vphp5v47esbez3hawak9sr
                     public_display_name: 'Justina Gaylord'
                     public_avatar: null
                     email: cormier.nick@example.com
-                    email_verified_at: '2026-11-19T09:09:14+00:00'
+                    email_verified_at: '2026-11-20T05:23:26+00:00'
                     created_at: null
                     updated_at: null
                   meta:
@@ -470,13 +470,13 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7sh2dsfcgs5h3qh4etq8e7y
+                        example: 01m7vphp5v47esbez3hawak9sr
                       name:
                         type: string
                         example: 'Justina Gaylord'
                       username:
                         type: string
-                        example: u_01m7sh2dsfcgs5h3qh4etq8e7y
+                        example: u_01m7vphp5v47esbez3hawak9sr
                       public_display_name:
                         type: string
                         example: 'Justina Gaylord'
@@ -489,7 +489,7 @@ paths:
                         example: cormier.nick@example.com
                       email_verified_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:26+00:00'
                       created_at:
                         type: string
                         example: null
@@ -927,13 +927,13 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7sh2dwdg1yk9tecdzn17sf0
+                    id: 01m7vphpma29hkqtxp6kw5vx6d
                     name: 'Morgan Hirthe'
-                    username: u_01m7sh2dwdg1yk9tecdzn17sf0
+                    username: u_01m7vphpma29hkqtxp6kw5vx6d
                     public_display_name: 'Morgan Hirthe'
                     public_avatar: null
                     email: dare.emelie@example.com
-                    email_verified_at: '2026-11-19T09:09:14+00:00'
+                    email_verified_at: '2026-11-20T05:23:26+00:00'
                     created_at: null
                     updated_at: null
                 properties:
@@ -942,13 +942,13 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7sh2dwdg1yk9tecdzn17sf0
+                        example: 01m7vphpma29hkqtxp6kw5vx6d
                       name:
                         type: string
                         example: 'Morgan Hirthe'
                       username:
                         type: string
-                        example: u_01m7sh2dwdg1yk9tecdzn17sf0
+                        example: u_01m7vphpma29hkqtxp6kw5vx6d
                       public_display_name:
                         type: string
                         example: 'Morgan Hirthe'
@@ -961,7 +961,7 @@ paths:
                         example: dare.emelie@example.com
                       email_verified_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:26+00:00'
                       created_at:
                         type: string
                         example: null
@@ -1592,9 +1592,6 @@ paths:
                         id:
                           type: string
                           example: 01KAXQ6PH4B7MYFWKXJPT6KEK4
-                        username:
-                          type: string
-                          example: juan_cruz
                         display_name:
                           type: string
                           example: 'Juan Cruz'
@@ -1608,9 +1605,6 @@ paths:
                         id:
                           type: string
                           example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
-                        username:
-                          type: string
-                          example: maria
                         display_name:
                           type: string
                           example: 'Juan Cruz'
@@ -1664,12 +1658,10 @@ paths:
                     creator_id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
                     creditor:
                       id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
-                      username: juan_cruz
                       display_name: 'Juan Cruz'
                       avatar: null
                     debtor:
                       id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
-                      username: maria
                       display_name: 'Juan Cruz'
                       avatar: null
                     description: Dinner
@@ -1887,49 +1879,44 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7SH2E7E58ST3JND6XR0220G
-                    creator_id: 01m7sh2e7e58st3jnd6xr0220h
+                    id: 01M7VPHRFCYBRE3HT7D1XY0AWA
+                    creator_id: 01m7vphrfcybre3ht7d1xy0awb
                     creditor:
-                      id: 01m7sh2e7e58st3jnd6xr0220h
-                      username: u_01m7sh2e7gf6q72fpsszxv83f3
+                      id: 01m7vphrfcybre3ht7d1xy0awb
                       display_name: 'Macey Rempel PhD'
                       avatar: null
                     debtor:
-                      id: 01m7sh2e7gf6q72fpsszxv83f4
-                      username: u_01m7sh2e7ha2pppty46dnqwmka
+                      id: 01m7vphrrpc3d8963rhmxaz7j8
                       display_name: 'Mittie Considine'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-19'
+                    date: '2026-11-20'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-19T09:09:14+00:00'
-                    updated_at: '2026-11-19T09:09:14+00:00'
+                    created_at: '2026-11-20T05:23:28+00:00'
+                    updated_at: '2026-11-20T05:23:28+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7SH2E7E58ST3JND6XR0220G
+                        example: 01M7VPHRFCYBRE3HT7D1XY0AWA
                       creator_id:
                         type: string
-                        example: 01m7sh2e7e58st3jnd6xr0220h
+                        example: 01m7vphrfcybre3ht7d1xy0awb
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e7e58st3jnd6xr0220h
-                          username:
-                            type: string
-                            example: u_01m7sh2e7gf6q72fpsszxv83f3
+                            example: 01m7vphrfcybre3ht7d1xy0awb
                           display_name:
                             type: string
                             example: 'Macey Rempel PhD'
@@ -1945,10 +1932,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e7gf6q72fpsszxv83f4
-                          username:
-                            type: string
-                            example: u_01m7sh2e7ha2pppty46dnqwmka
+                            example: 01m7vphrrpc3d8963rhmxaz7j8
                           display_name:
                             type: string
                             example: 'Mittie Considine'
@@ -1973,7 +1957,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-19'
+                        example: '2026-11-20'
                       due_date:
                         type: string
                         example: null
@@ -1999,10 +1983,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:28+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:28+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -2251,49 +2235,44 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7SH2E75F5CS71E6YYK4RW97
-                    creator_id: 01m7sh2e75f5cs71e6yyk4rw98
+                    id: 01M7VPHQMRJZ3PHV12EBD8PQ1N
+                    creator_id: 01m7vphqmrjz3phv12ebd8pq1p
                     creditor:
-                      id: 01m7sh2e75f5cs71e6yyk4rw98
-                      username: u_01m7sh2e76wkzjgkqwvf1fne99
+                      id: 01m7vphqmrjz3phv12ebd8pq1p
                       display_name: 'Miss Pearl Hauck'
                       avatar: null
                     debtor:
-                      id: 01m7sh2e76wkzjgkqwvf1fne9a
-                      username: u_01m7sh2e775jc502vwq5a0ak1y
+                      id: 01m7vphr3nygxbg0zz7ht0sx2z
                       display_name: 'Miss Marianna Predovic'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-19'
+                    date: '2026-11-20'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-19T09:09:14+00:00'
-                    updated_at: '2026-11-19T09:09:14+00:00'
+                    created_at: '2026-11-20T05:23:27+00:00'
+                    updated_at: '2026-11-20T05:23:27+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7SH2E75F5CS71E6YYK4RW97
+                        example: 01M7VPHQMRJZ3PHV12EBD8PQ1N
                       creator_id:
                         type: string
-                        example: 01m7sh2e75f5cs71e6yyk4rw98
+                        example: 01m7vphqmrjz3phv12ebd8pq1p
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e75f5cs71e6yyk4rw98
-                          username:
-                            type: string
-                            example: u_01m7sh2e76wkzjgkqwvf1fne99
+                            example: 01m7vphqmrjz3phv12ebd8pq1p
                           display_name:
                             type: string
                             example: 'Miss Pearl Hauck'
@@ -2309,10 +2288,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e76wkzjgkqwvf1fne9a
-                          username:
-                            type: string
-                            example: u_01m7sh2e775jc502vwq5a0ak1y
+                            example: 01m7vphr3nygxbg0zz7ht0sx2z
                           display_name:
                             type: string
                             example: 'Miss Marianna Predovic'
@@ -2337,7 +2313,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-19'
+                        example: '2026-11-20'
                       due_date:
                         type: string
                         example: null
@@ -2363,10 +2339,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:27+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:27+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -2585,49 +2561,44 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7SH2E7Q7VBQVVSWX96M5QBZ
-                    creator_id: 01m7sh2e7q7vbqvvswx96m5qc0
+                    id: 01M7VPHS7KNC2EKTRYSK8123A7
+                    creator_id: 01m7vphs7knc2ektrysk8123a8
                     creditor:
-                      id: 01m7sh2e7q7vbqvvswx96m5qc0
-                      username: u_01m7sh2e7rfyh4qbtcmhdep1by
+                      id: 01m7vphs7knc2ektrysk8123a8
                       display_name: 'Miss Pearl Hauck'
                       avatar: null
                     debtor:
-                      id: 01m7sh2e7rfyh4qbtcmhdep1bz
-                      username: u_01m7sh2e7sy0amr4j55j9qxn51
+                      id: 01m7vphshazbnd5re94jrgt3pj
                       display_name: 'Carey Smitham'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-19'
+                    date: '2026-11-20'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-19T09:09:14+00:00'
-                    updated_at: '2026-11-19T09:09:14+00:00'
+                    created_at: '2026-11-20T05:23:29+00:00'
+                    updated_at: '2026-11-20T05:23:29+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7SH2E7Q7VBQVVSWX96M5QBZ
+                        example: 01M7VPHS7KNC2EKTRYSK8123A7
                       creator_id:
                         type: string
-                        example: 01m7sh2e7q7vbqvvswx96m5qc0
+                        example: 01m7vphs7knc2ektrysk8123a8
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e7q7vbqvvswx96m5qc0
-                          username:
-                            type: string
-                            example: u_01m7sh2e7rfyh4qbtcmhdep1by
+                            example: 01m7vphs7knc2ektrysk8123a8
                           display_name:
                             type: string
                             example: 'Miss Pearl Hauck'
@@ -2643,10 +2614,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e7rfyh4qbtcmhdep1bz
-                          username:
-                            type: string
-                            example: u_01m7sh2e7sy0amr4j55j9qxn51
+                            example: 01m7vphshazbnd5re94jrgt3pj
                           display_name:
                             type: string
                             example: 'Carey Smitham'
@@ -2671,7 +2639,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-19'
+                        example: '2026-11-20'
                       due_date:
                         type: string
                         example: null
@@ -2697,10 +2665,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:29+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:29+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -2932,49 +2900,44 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7SH2E8M3DB697EFQ3ES6QE4
-                    creator_id: 01m7sh2e8m3db697efq3es6qe5
+                    id: 01M7VPHSVWCFHH3B2SH14Z8EVK
+                    creator_id: 01m7vphsvwcfhh3b2sh14z8evm
                     creditor:
-                      id: 01m7sh2e8m3db697efq3es6qe5
-                      username: u_01m7sh2e8ndkx7typ971fdf53p
+                      id: 01m7vphsvwcfhh3b2sh14z8evm
                       display_name: 'Ramiro Okuneva'
                       avatar: null
                     debtor:
-                      id: 01m7sh2e8pcv353eq32va1p55a
-                      username: u_01m7sh2e8qqewkpyc2t462rezw
+                      id: 01m7vpht58p27s8ygtq7sr0qfs
                       display_name: 'Mya DuBuque'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-19'
+                    date: '2026-11-20'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-19T09:09:14+00:00'
-                    updated_at: '2026-11-19T09:09:14+00:00'
+                    created_at: '2026-11-20T05:23:29+00:00'
+                    updated_at: '2026-11-20T05:23:29+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7SH2E8M3DB697EFQ3ES6QE4
+                        example: 01M7VPHSVWCFHH3B2SH14Z8EVK
                       creator_id:
                         type: string
-                        example: 01m7sh2e8m3db697efq3es6qe5
+                        example: 01m7vphsvwcfhh3b2sh14z8evm
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e8m3db697efq3es6qe5
-                          username:
-                            type: string
-                            example: u_01m7sh2e8ndkx7typ971fdf53p
+                            example: 01m7vphsvwcfhh3b2sh14z8evm
                           display_name:
                             type: string
                             example: 'Ramiro Okuneva'
@@ -2990,10 +2953,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e8pcv353eq32va1p55a
-                          username:
-                            type: string
-                            example: u_01m7sh2e8qqewkpyc2t462rezw
+                            example: 01m7vpht58p27s8ygtq7sr0qfs
                           display_name:
                             type: string
                             example: 'Mya DuBuque'
@@ -3018,7 +2978,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-19'
+                        example: '2026-11-20'
                       due_date:
                         type: string
                         example: null
@@ -3044,10 +3004,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:29+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:29+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -3311,49 +3271,44 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7SH2E8Y88EV4VKX8Z5JYBWX
-                    creator_id: 01m7sh2e8y88ev4vkx8z5jybwy
+                    id: 01M7VPHTFRYEW9E3RRQ6N3ZFKJ
+                    creator_id: 01m7vphtfryew9e3rrq6n3zfkk
                     creditor:
-                      id: 01m7sh2e8y88ev4vkx8z5jybwy
-                      username: u_01m7sh2e8zmek3h5hyctnrrhyx
+                      id: 01m7vphtfryew9e3rrq6n3zfkk
                       display_name: 'Miss Pearl Hauck'
                       avatar: null
                     debtor:
-                      id: 01m7sh2e8zmek3h5hyctnrrhyy
-                      username: u_01m7sh2e90jyz40qtths266ftq
+                      id: 01m7vphtsnwfz0bjnqq4w0fdt0
                       display_name: 'Shayna Raynor Jr.'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-19'
+                    date: '2026-11-20'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-19T09:09:14+00:00'
-                    updated_at: '2026-11-19T09:09:14+00:00'
+                    created_at: '2026-11-20T05:23:30+00:00'
+                    updated_at: '2026-11-20T05:23:30+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7SH2E8Y88EV4VKX8Z5JYBWX
+                        example: 01M7VPHTFRYEW9E3RRQ6N3ZFKJ
                       creator_id:
                         type: string
-                        example: 01m7sh2e8y88ev4vkx8z5jybwy
+                        example: 01m7vphtfryew9e3rrq6n3zfkk
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e8y88ev4vkx8z5jybwy
-                          username:
-                            type: string
-                            example: u_01m7sh2e8zmek3h5hyctnrrhyx
+                            example: 01m7vphtfryew9e3rrq6n3zfkk
                           display_name:
                             type: string
                             example: 'Miss Pearl Hauck'
@@ -3369,10 +3324,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e8zmek3h5hyctnrrhyy
-                          username:
-                            type: string
-                            example: u_01m7sh2e90jyz40qtths266ftq
+                            example: 01m7vphtsnwfz0bjnqq4w0fdt0
                           display_name:
                             type: string
                             example: 'Shayna Raynor Jr.'
@@ -3397,7 +3349,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-19'
+                        example: '2026-11-20'
                       due_date:
                         type: string
                         example: null
@@ -3423,10 +3375,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:30+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:30+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -4191,7 +4143,6 @@ paths:
                   data:
                     sender:
                       id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
-                      username: juan_cruz
                       display_name: 'Juan Cruz'
                       avatar: null
                     description: Dinner
@@ -4211,9 +4162,6 @@ paths:
                           id:
                             type: string
                             example: 01KAXQ6PH4B7MYFWKXJPT6KEK4
-                          username:
-                            type: string
-                            example: juan_cruz
                           display_name:
                             type: string
                             example: 'Juan Cruz'
@@ -4465,49 +4413,44 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7SH2E9NW1SGMBYY33Y8QM2M
-                    creator_id: 01m7sh2e9nw1sgmbyy33y8qm2n
+                    id: 01M7VPHV58RXYTX766Y87FRT1K
+                    creator_id: 01m7vphv58rxytx766y87frt1m
                     creditor:
-                      id: 01m7sh2e9nw1sgmbyy33y8qm2n
-                      username: u_01m7sh2e9pns3vjpmh7j2qq6vw
+                      id: 01m7vphv58rxytx766y87frt1m
                       display_name: 'Miss Pearl Hauck'
                       avatar: null
                     debtor:
-                      id: 01m7sh2e9pns3vjpmh7j2qq6vx
-                      username: u_01m7sh2e9qrc486t7075ardp9e
+                      id: 01m7vphvdx5tqngfyz6yzvxh2z
                       display_name: 'Prof. Annabelle Kshlerin'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-19'
+                    date: '2026-11-20'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-19T09:09:14+00:00'
-                    updated_at: '2026-11-19T09:09:14+00:00'
+                    created_at: '2026-11-20T05:23:31+00:00'
+                    updated_at: '2026-11-20T05:23:31+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7SH2E9NW1SGMBYY33Y8QM2M
+                        example: 01M7VPHV58RXYTX766Y87FRT1K
                       creator_id:
                         type: string
-                        example: 01m7sh2e9nw1sgmbyy33y8qm2n
+                        example: 01m7vphv58rxytx766y87frt1m
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e9nw1sgmbyy33y8qm2n
-                          username:
-                            type: string
-                            example: u_01m7sh2e9pns3vjpmh7j2qq6vw
+                            example: 01m7vphv58rxytx766y87frt1m
                           display_name:
                             type: string
                             example: 'Miss Pearl Hauck'
@@ -4523,10 +4466,7 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7sh2e9pns3vjpmh7j2qq6vx
-                          username:
-                            type: string
-                            example: u_01m7sh2e9qrc486t7075ardp9e
+                            example: 01m7vphvdx5tqngfyz6yzvxh2z
                           display_name:
                             type: string
                             example: 'Prof. Annabelle Kshlerin'
@@ -4551,7 +4491,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-19'
+                        example: '2026-11-20'
                       due_date:
                         type: string
                         example: null
@@ -4577,10 +4517,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:31+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-19T09:09:14+00:00'
+                        example: '2026-11-20T05:23:31+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -5952,17 +5892,17 @@ paths:
     get:
       summary: 'Search Users'
       operationId: searchUsers
-      description: 'Find registered accounts by public display name or username prefix, or by exact verified email. Prefix a username with @ to search handles only and confirm the unique username with the person before proposing a shared debt. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.'
+      description: 'Find registered accounts by public display name or by exact verified email. Usernames are private to their owners and cannot be searched or returned in results. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.'
       parameters:
         -
           in: query
           name: q
-          description: 'Public display name or username prefix (at least three characters, excluding an optional leading @), or exact verified email. Leading @ searches usernames only. Must be at least 3 characters. Must not be greater than 255 characters.'
+          description: 'Public display name prefix (at least three characters), or exact verified email. Private usernames are not searchable. Must be at least 3 characters. Must not be greater than 255 characters.'
           example: juan
           required: true
           schema:
             type: string
-            description: 'Public display name or username prefix (at least three characters, excluding an optional leading @), or exact verified email. Leading @ searches usernames only. Must be at least 3 characters. Must not be greater than 255 characters.'
+            description: 'Public display name prefix (at least three characters), or exact verified email. Private usernames are not searchable. Must be at least 3 characters. Must not be greater than 255 characters.'
             example: juan
         -
           in: query
@@ -5998,9 +5938,6 @@ paths:
                     id:
                       type: string
                       example: 01KAXQ6PH4B7MYFWKXJPT6KEK4
-                    username:
-                      type: string
-                      example: juan_cruz
                     display_name:
                       type: string
                       example: 'Juan Cruz'
@@ -6014,7 +5951,6 @@ paths:
                 example:
                   -
                     id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
-                    username: juan_cruz
                     display_name: 'Juan Cruz'
                     avatar: null
                     email_verified: true

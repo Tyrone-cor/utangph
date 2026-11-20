@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\AccountNotification;
 use App\Models\User;
 use App\Support\WorkspaceBillValidation;
+use App\Support\WorkspaceLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -67,11 +68,23 @@ it('round trips private and account reminder drafts without granting notificatio
     $state = emptyWorkspace();
     $state['reminders'] = [
         ['id' => 'legacy', 'person' => 'Manual friend', 'title' => 'Private follow-up', 'message' => 'Keep this private', 'date' => now()->toDateString(), 'status' => 'scheduled', 'channel' => 'in-app'],
-        ['id' => 'account-draft', 'person' => 'Registered friend', 'title' => 'Dinner', 'message' => 'Personalized draft', 'date' => now()->addDays(5)->toDateString(), 'status' => 'scheduled', 'channel' => 'in-app', 'account' => ['recipient_id' => (string) Str::ulid(), 'username' => 'registered_friend', 'shared_debt_id' => (string) Str::ulid(), 'request_id' => (string) Str::uuid()]],
+        ['id' => 'account-draft', 'person' => 'Registered friend', 'title' => 'Dinner', 'message' => 'Personalized draft', 'date' => now()->addDays(5)->toDateString(), 'status' => 'scheduled', 'channel' => 'in-app', 'account' => ['recipient_id' => (string) Str::ulid(), 'shared_debt_id' => (string) Str::ulid(), 'request_id' => (string) Str::uuid()]],
     ];
     $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state', $state);
     $this->getJson('/v1/workspace')->assertJsonPath('data.state', $state);
     expect(AccountNotification::query()->count())->toBe(0);
+});
+
+it('removes previously stored recipient usernames when reading a workspace', function (): void {
+    $user = User::factory()->create();
+    $token = $user->createToken('workspace', ['workspace:read'])->plainTextToken;
+    $state = emptyWorkspace();
+    $state['reminders'] = [['id' => 'old-account-draft', 'person' => 'Registered friend', 'account' => ['recipient_id' => (string) Str::ulid(), 'username' => 'private_handle']]];
+    app(WorkspaceLedger::class)->write($user, 0, $state);
+
+    $this->withToken($token)->getJson('/v1/workspace')->assertOk()
+        ->assertJsonMissingPath('data.state.reminders.0.account.username')
+        ->assertJsonPath('data.state.reminders.0.person', 'Registered friend');
 });
 
 it('rejects incomplete account reminder metadata', function (): void {

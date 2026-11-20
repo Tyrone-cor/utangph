@@ -78,7 +78,7 @@ async function mount(kind: string) {
         save,
         container: view.container,
         button: screen.getByRole<HTMLButtonElement>("button", {
-            name: "Save public identity",
+            name: "Save account identity",
         }),
     };
 }
@@ -88,6 +88,16 @@ afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+});
+
+it("shows the signed-in user's own username as private in account settings", async () => {
+    await mount("public");
+    expect(
+        screen.getByLabelText<HTMLInputElement>("Private username").value,
+    ).toBe(user.username);
+    expect(
+        screen.getByText(/username is private and visible only to you/),
+    ).toBeTruthy();
 });
 
 it.each(["private", "public"])(

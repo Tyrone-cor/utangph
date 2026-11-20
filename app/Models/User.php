@@ -46,7 +46,7 @@ final class User extends Authenticatable implements MustVerifyEmail
      * @var list<string>
      */
     #[Override]
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'username'];
 
     public function accountName(): string
     {

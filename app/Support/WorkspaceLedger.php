@@ -37,6 +37,9 @@ final class WorkspaceLedger
         if ( ! is_array($decoded)) {
             throw new LogicException('Invalid workspace document.');
         }
+        foreach (array_keys(Arr::array($decoded, 'reminders', [])) as $index) {
+            Arr::forget($decoded, 'reminders.' . $index . '.account.username');
+        }
         /** @var array<string, mixed> $decoded */
         return ['revision' => $revision, 'state' => $decoded];
     }

@@ -46,14 +46,13 @@ async function mount(
 ) {
     const self = {
         id: user.id,
-        username: user.username,
         display_name: user.name,
         avatar: null,
     };
     const other = {
         id: "other-id",
-        username: "other_account",
         display_name: "Other Person",
+        ...{ username: "legacy_private_handle" },
         avatar,
     };
     const debt: SharedDebt = {
@@ -90,7 +89,6 @@ async function mount(
             channel: "in-app",
             account: {
                 recipientId: other.id,
-                username: other.username,
                 sharedDebtId: debt.id,
                 requestId: "reminder-request",
             },
@@ -164,6 +162,8 @@ it.each(["creditor", "debtor"] as const)(
         );
         expect(otherCard.querySelector("img")).toBeNull();
         expect(otherCard.textContent).toContain("Other Person");
+        expect(otherCard.textContent).not.toContain("@");
+        expect(document.body.textContent).not.toContain("legacy_private_handle");
         expect(debt[role].avatar).toBeNull();
     },
 );

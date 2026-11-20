@@ -32,7 +32,6 @@ it("round trips account recipient and delivery metadata with legacy private remi
         channel: "in-app",
         account: {
             recipientId: "01KAXQ6PH4B7MYFWKXJPT6KEK4",
-            username: "juan_cruz",
             sharedDebtId: "01KAXQ6PH4B7MYFWKXJPT6KEK5",
             requestId: "24b9ff08-2b6b-4345-9e60-7adc5c50b5dd",
         },
@@ -55,4 +54,45 @@ it("rejects malformed and unsupported responses before displaying them", () => {
     ]) {
         expect(() => decodeWorkspace(value)).toThrow();
     }
+});
+
+it("discards legacy recipient usernames when reading or saving reminders", () => {
+    const state = createEmptyState();
+    state.reminders.push({
+        id: "legacy-account-reminder",
+        person: "Juan",
+        title: "Dinner",
+        date: "2026-11-20",
+        status: "scheduled",
+        channel: "in-app",
+        account: {
+            recipientId: "recipient-id",
+            sharedDebtId: "shared-debt-id",
+            requestId: "request-id",
+            ...{ username: "private_handle" },
+        },
+    });
+    const wire = encodeWorkspace(state);
+    expect(wire).not.toHaveProperty("reminders.0.account.username");
+    const legacy = {
+        ...(wire as object),
+        reminders: [
+            {
+                ...state.reminders[0],
+                account: {
+                    recipient_id: "recipient-id",
+                    shared_debt_id: "shared-debt-id",
+                    request_id: "request-id",
+                    username: "private_handle",
+                },
+            },
+        ],
+    };
+    const decoded = decodeWorkspace(legacy);
+    expect(decoded.reminders[0].account).toEqual({
+        recipientId: "recipient-id",
+        sharedDebtId: "shared-debt-id",
+        requestId: "request-id",
+    });
+    expect(decoded.reminders[0].person).toBe("Juan");
 });

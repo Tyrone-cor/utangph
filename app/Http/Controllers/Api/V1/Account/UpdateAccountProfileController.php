@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1\Account;
 
 use App\Http\Payloads\V1\UpdateAccountProfilePayload;
 use App\Http\Requests\Account\UpdateAccountProfileRequest;
-use App\Http\Resources\AccountResource;
+use App\Http\Resources\AccountProfileResource;
 use App\Models\User;
 use App\Support\SecurityAudit;
 use App\Support\WorkspaceLedger;
@@ -23,12 +23,12 @@ use Knuckles\Scribe\Attributes\ResponseField;
 use Knuckles\Scribe\Attributes\ResponseFromApiResource;
 
 #[Group(name: 'Account')]
-#[Endpoint(title: 'Update Account Profile', description: 'Update the public identity shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns the public identity while other workspace profile and contact fields remain private.')]
+#[Endpoint(title: 'Update Account Profile', description: 'Update your private username and the display name shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns your account identity including your username, which is accessible only through your own account.')]
 #[Authenticated]
-#[BodyParam('username', type: 'string', description: 'Validated username for this operation.', required: true, example: 'juan_cruz')]
+#[BodyParam('username', type: 'string', description: 'Private username visible only to the account owner.', required: true, example: 'juan_cruz')]
 #[BodyParam('display_name', type: 'string', description: 'Validated display name for this operation.', required: true, example: 'Juan Cruz')]
 #[BodyParam('avatar', type: 'string', description: 'Account photo as a JPEG, PNG or WebP data URL with decoded image content up to 5 MB (5,242,880 bytes), or null to remove the photo throughout the application.', required: true, example: null)]
-#[ResponseFromApiResource(AccountResource::class, model: User::class, status: 200)]
+#[ResponseFromApiResource(AccountProfileResource::class, model: User::class, status: 200)]
 #[ResponseField('data.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[Response(content: ['type' => 'https://apiguide.dev/errors/unauthorized', 'title' => 'Unauthorized', 'status' => 401, 'detail' => 'Authentication is required.'], status: 401, description: 'Authentication is required.')]
 #[Response(content: ['type' => 'https://apiguide.dev/errors/forbidden', 'title' => 'Forbidden', 'status' => 403, 'detail' => 'The token ability or account role does not permit this action.'], status: 403, description: 'The token ability or account role does not permit this action.')]
@@ -48,6 +48,6 @@ final class UpdateAccountProfileController
             $user->update(['username' => Arr::string($payload->data, 'username'), 'public_name' => Arr::string($payload->data, 'display_name')]);
         });
         SecurityAudit::log('account.public_identity.updated', ['user_id' => $user->id]);
-        return AccountResource::make($user)->response();
+        return AccountProfileResource::make($user)->response();
     }
 }

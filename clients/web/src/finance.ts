@@ -115,7 +115,6 @@ export interface Reminder {
     sentAt?: string;
     account?: {
         recipientId: string;
-        username: string;
         sharedDebtId: string;
         requestId: string;
         notificationId?: string;

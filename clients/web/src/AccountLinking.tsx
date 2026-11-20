@@ -18,7 +18,6 @@ import { Avatar } from "./Avatar";
 
 export interface Account {
     id: string;
-    username: string;
     display_name: string;
     avatar: string | null;
     email_verified?: boolean;
@@ -121,7 +120,7 @@ export function projectSharing(
             id: `linked-${d.id}`,
             groupId: source?.groupId,
             billId: source?.billId,
-            person: `${other.display_name} (@${other.username})`,
+            person: other.display_name,
             description: d.description,
             amount: d.amount,
             direction: d.creditor.id === userId ? "lent" : "borrowed",
@@ -380,13 +379,12 @@ export function UnifiedReminderForm({
                         selected={selected}
                         onSelect={setSelected}
                         label="Find a reminder recipient"
-                        hint="Search by name, @username or exact verified email. Select the verified account, then choose an accepted shared debt where they owe you money."
+                        hint="Search by display name or exact verified email. Select the verified account, then choose an accepted shared debt where they owe you money."
                     />
                 ),
                 recipient: selected
                     ? {
                           id: selected.id,
-                          username: selected.username,
                           name: selected.display_name,
                       }
                     : null,
@@ -419,7 +417,6 @@ export function AccountIdentity({ account }: { account: Account }) {
             />
             <span>
                 <b>{account.display_name}</b>
-                <small>@{account.username}</small>
             </span>
         </span>
     );
@@ -447,7 +444,7 @@ export function AccountPicker({
         setError("");
         setSearching(false);
         setCompletedQuery("");
-        if (query.trim().replace(/^@/, "").length < 3 || selected) return;
+        if (query.trim().length < 3 || selected) return;
         const controller = new AbortController();
         setSearching(true);
         const timer = setTimeout(() => {
@@ -478,7 +475,7 @@ export function AccountPicker({
             <Label title={label}>
                 <input
                     className="field"
-                    placeholder="Name, @username or exact email"
+                    placeholder="Display name or exact email"
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value);
@@ -489,7 +486,7 @@ export function AccountPicker({
             </Label>
             <small>
                 {hint ??
-                    "Type at least 3 name or username characters, or the full verified email. Your own account is excluded. Both accounts must verify their email before linking a debt."}
+                    "Type at least 3 display name characters, or the full verified email. Your own account is excluded. Both accounts must verify their email before linking a debt."}
             </small>
             {selected ? (
                 <div className="selected-account">
@@ -527,10 +524,10 @@ export function AccountPicker({
                     {!searching &&
                         !error &&
                         completedQuery === query &&
-                        query.trim().replace(/^@/, "").length >= 3 &&
+                        query.trim().length >= 3 &&
                         !accounts.length && (
                             <p>
-                                No matching account. Check the name or username,
+                                No matching account. Check the display name or email,
                                 or use a manual contact.
                             </p>
                         )}
@@ -721,7 +718,7 @@ export function AccountDebtForm({
                             checked={confirmed}
                             onChange={(e) => setConfirmed(e.target.checked)}
                         />
-                        I confirm @{selected.username} is the intended person
+                        I confirm {selected.display_name} is the intended person
                         and agree to share these terms.
                     </label>
                 )}
@@ -1030,7 +1027,7 @@ export function LinkedDebtDetail({
                                     : window.location.assign("/reminders")
                             }
                         >
-                            Compose reminder to @{debt.debtor.username}
+                            Compose reminder to {debt.debtor.display_name}
                         </button>
                     )}
                 </>
@@ -1482,10 +1479,10 @@ export function PublicAccountSettings({
     }
     return (
         <section className="panel public-account-settings">
-            <h2>Your public account</h2>
+            <h2>Your account identity</h2>
             <p>
-                This identity appears in account search. Your private profile
-                and contact information stay private.
+                Your display name and photo appear in account search. Your
+                username is private and visible only to you.
             </p>
             {!user?.email_verified_at && (
                 <div className="notice verification-notice">
@@ -1513,7 +1510,7 @@ export function PublicAccountSettings({
             )}
             <form onSubmit={(e) => void save(e)}>
                 <div className="form-grid">
-                    <Label title="Unique username">
+                    <Label title="Private username">
                         <input
                             className="field"
                             name="username"
@@ -1566,7 +1563,7 @@ export function PublicAccountSettings({
                     className="button primary"
                     disabled={busy || photo.reading || !!photo.error}
                 >
-                    Save public identity
+                    Save account identity
                 </button>
             </form>
             <h3>Device notifications</h3>

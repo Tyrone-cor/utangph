@@ -54,7 +54,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '[{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK5","creator_id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","creditor":{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","username":"juan_cruz","display_name":"Juan Cruz","avatar":null},"debtor":{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK6","username":"maria","display_name":"Juan Cruz","avatar":null},"description":"Dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-15","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-15T00:00:00+00:00","updated_at":"2026-11-15T00:00:00+00:00"}]'
+        content: '[{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK5","creator_id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","creditor":{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","display_name":"Juan Cruz","avatar":null},"debtor":{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK6","display_name":"Juan Cruz","avatar":null},"description":"Dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-15","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-15T00:00:00+00:00","updated_at":"2026-11-15T00:00:00+00:00"}]'
         headers: []
         description: 'Successful account-scoped operation.'
       -
@@ -215,7 +215,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7SH2E75F5CS71E6YYK4RW97","creator_id":"01m7sh2e75f5cs71e6yyk4rw98","creditor":{"id":"01m7sh2e75f5cs71e6yyk4rw98","username":"u_01m7sh2e76wkzjgkqwvf1fne99","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7sh2e76wkzjgkqwvf1fne9a","username":"u_01m7sh2e775jc502vwq5a0ak1y","display_name":"Miss Marianna Predovic","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-19","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-19T09:09:14+00:00","updated_at":"2026-11-19T09:09:14+00:00"}}'
+        content: '{"data":{"id":"01M7VPHQMRJZ3PHV12EBD8PQ1N","creator_id":"01m7vphqmrjz3phv12ebd8pq1p","creditor":{"id":"01m7vphqmrjz3phv12ebd8pq1p","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphr3nygxbg0zz7ht0sx2z","display_name":"Miss Marianna Predovic","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:27+00:00","updated_at":"2026-11-20T05:23:27+00:00"}}'
         headers: []
         description: ''
       -
@@ -461,7 +461,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"data":{"id":"01M7SH2E7E58ST3JND6XR0220G","creator_id":"01m7sh2e7e58st3jnd6xr0220h","creditor":{"id":"01m7sh2e7e58st3jnd6xr0220h","username":"u_01m7sh2e7gf6q72fpsszxv83f3","display_name":"Macey Rempel PhD","avatar":null},"debtor":{"id":"01m7sh2e7gf6q72fpsszxv83f4","username":"u_01m7sh2e7ha2pppty46dnqwmka","display_name":"Mittie Considine","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-19","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-19T09:09:14+00:00","updated_at":"2026-11-19T09:09:14+00:00"}}'
+        content: '{"data":{"id":"01M7VPHRFCYBRE3HT7D1XY0AWA","creator_id":"01m7vphrfcybre3ht7d1xy0awb","creditor":{"id":"01m7vphrfcybre3ht7d1xy0awb","display_name":"Macey Rempel PhD","avatar":null},"debtor":{"id":"01m7vphrrpc3d8963rhmxaz7j8","display_name":"Mittie Considine","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:28+00:00","updated_at":"2026-11-20T05:23:28+00:00"}}'
         headers: []
         description: ''
       -
@@ -635,7 +635,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7SH2E7Q7VBQVVSWX96M5QBZ","creator_id":"01m7sh2e7q7vbqvvswx96m5qc0","creditor":{"id":"01m7sh2e7q7vbqvvswx96m5qc0","username":"u_01m7sh2e7rfyh4qbtcmhdep1by","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7sh2e7rfyh4qbtcmhdep1bz","username":"u_01m7sh2e7sy0amr4j55j9qxn51","display_name":"Carey Smitham","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-19","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-19T09:09:14+00:00","updated_at":"2026-11-19T09:09:14+00:00"}}'
+        content: '{"data":{"id":"01M7VPHS7KNC2EKTRYSK8123A7","creator_id":"01m7vphs7knc2ektrysk8123a8","creditor":{"id":"01m7vphs7knc2ektrysk8123a8","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphshazbnd5re94jrgt3pj","display_name":"Carey Smitham","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:29+00:00","updated_at":"2026-11-20T05:23:29+00:00"}}'
         headers: []
         description: ''
       -
@@ -893,7 +893,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7SH2E8M3DB697EFQ3ES6QE4","creator_id":"01m7sh2e8m3db697efq3es6qe5","creditor":{"id":"01m7sh2e8m3db697efq3es6qe5","username":"u_01m7sh2e8ndkx7typ971fdf53p","display_name":"Ramiro Okuneva","avatar":null},"debtor":{"id":"01m7sh2e8pcv353eq32va1p55a","username":"u_01m7sh2e8qqewkpyc2t462rezw","display_name":"Mya DuBuque","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-19","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-19T09:09:14+00:00","updated_at":"2026-11-19T09:09:14+00:00"}}'
+        content: '{"data":{"id":"01M7VPHSVWCFHH3B2SH14Z8EVK","creator_id":"01m7vphsvwcfhh3b2sh14z8evm","creditor":{"id":"01m7vphsvwcfhh3b2sh14z8evm","display_name":"Ramiro Okuneva","avatar":null},"debtor":{"id":"01m7vpht58p27s8ygtq7sr0qfs","display_name":"Mya DuBuque","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:29+00:00","updated_at":"2026-11-20T05:23:29+00:00"}}'
         headers: []
         description: ''
       -
@@ -1079,7 +1079,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7SH2E8Y88EV4VKX8Z5JYBWX","creator_id":"01m7sh2e8y88ev4vkx8z5jybwy","creditor":{"id":"01m7sh2e8y88ev4vkx8z5jybwy","username":"u_01m7sh2e8zmek3h5hyctnrrhyx","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7sh2e8zmek3h5hyctnrrhyy","username":"u_01m7sh2e90jyz40qtths266ftq","display_name":"Shayna Raynor Jr.","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-19","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-19T09:09:14+00:00","updated_at":"2026-11-19T09:09:14+00:00"}}'
+        content: '{"data":{"id":"01M7VPHTFRYEW9E3RRQ6N3ZFKJ","creator_id":"01m7vphtfryew9e3rrq6n3zfkk","creditor":{"id":"01m7vphtfryew9e3rrq6n3zfkk","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphtsnwfz0bjnqq4w0fdt0","display_name":"Shayna Raynor Jr.","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:30+00:00","updated_at":"2026-11-20T05:23:30+00:00"}}'
         headers: []
         description: ''
       -

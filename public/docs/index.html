@@ -285,7 +285,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: November 19, 2026</li>
+        <li>Last updated: November 20, 2026</li>
     </ul>
 </div>
 
@@ -316,7 +316,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Update the public identity shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns the public identity while other workspace profile and contact fields remain private.</p>
+<p>Update your private username and the display name shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns your account identity including your username, which is accessible only through your own account.</p>
 
 <span id="example-requests-PUTv1-account-profile">
 <blockquote>Example request:</blockquote>
@@ -369,8 +369,8 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01m7sh2e6skxd0yz0kebkbvtny&quot;,
-        &quot;username&quot;: &quot;u_01m7sh2e6skxd0yz0kebkbvtny&quot;,
+        &quot;id&quot;: &quot;01m7vphqa2qv02kxqb78x01bgv&quot;,
+        &quot;username&quot;: &quot;u_01m7vphqa2qv02kxqb78x01bgv&quot;,
         &quot;display_name&quot;: &quot;Ms. Elisabeth Okuneva&quot;,
         &quot;avatar&quot;: null
     }
@@ -560,7 +560,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="juan_cruz"
                data-component="body">
     <br>
-<p>Validated username for this operation. Example: <code>juan_cruz</code></p>
+<p>Private username visible only to the account owner. Example: <code>juan_cruz</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>display_name</code></b>&nbsp;&nbsp;
@@ -675,13 +675,13 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01m7sh2dnb4sk0rtfjzde84j10&quot;,
+        &quot;id&quot;: &quot;01m7vphnqa34wx5veqw5djj1a6&quot;,
         &quot;name&quot;: &quot;Justina Gaylord&quot;,
-        &quot;username&quot;: &quot;u_01m7sh2dnb4sk0rtfjzde84j10&quot;,
+        &quot;username&quot;: &quot;u_01m7vphnqa34wx5veqw5djj1a6&quot;,
         &quot;public_display_name&quot;: &quot;Justina Gaylord&quot;,
         &quot;public_avatar&quot;: null,
         &quot;email&quot;: &quot;lafayette.considine@example.com&quot;,
-        &quot;email_verified_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
+        &quot;email_verified_at&quot;: &quot;2026-11-20T05:23:25+00:00&quot;,
         &quot;created_at&quot;: null,
         &quot;updated_at&quot;: null
     },
@@ -900,13 +900,13 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01m7sh2dsfcgs5h3qh4etq8e7y&quot;,
+        &quot;id&quot;: &quot;01m7vphp5v47esbez3hawak9sr&quot;,
         &quot;name&quot;: &quot;Justina Gaylord&quot;,
-        &quot;username&quot;: &quot;u_01m7sh2dsfcgs5h3qh4etq8e7y&quot;,
+        &quot;username&quot;: &quot;u_01m7vphp5v47esbez3hawak9sr&quot;,
         &quot;public_display_name&quot;: &quot;Justina Gaylord&quot;,
         &quot;public_avatar&quot;: null,
         &quot;email&quot;: &quot;cormier.nick@example.com&quot;,
-        &quot;email_verified_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
+        &quot;email_verified_at&quot;: &quot;2026-11-20T05:23:26+00:00&quot;,
         &quot;created_at&quot;: null,
         &quot;updated_at&quot;: null
     },
@@ -1093,13 +1093,13 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01m7sh2dwdg1yk9tecdzn17sf0&quot;,
+        &quot;id&quot;: &quot;01m7vphpma29hkqtxp6kw5vx6d&quot;,
         &quot;name&quot;: &quot;Morgan Hirthe&quot;,
-        &quot;username&quot;: &quot;u_01m7sh2dwdg1yk9tecdzn17sf0&quot;,
+        &quot;username&quot;: &quot;u_01m7vphpma29hkqtxp6kw5vx6d&quot;,
         &quot;public_display_name&quot;: &quot;Morgan Hirthe&quot;,
         &quot;public_avatar&quot;: null,
         &quot;email&quot;: &quot;dare.emelie@example.com&quot;,
-        &quot;email_verified_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
+        &quot;email_verified_at&quot;: &quot;2026-11-20T05:23:26+00:00&quot;,
         &quot;created_at&quot;: null,
         &quot;updated_at&quot;: null
     }
@@ -3071,13 +3071,11 @@ fetch(url, {
         &quot;creator_id&quot;: &quot;01KAXQ6PH4B7MYFWKXJPT6KEK4&quot;,
         &quot;creditor&quot;: {
             &quot;id&quot;: &quot;01KAXQ6PH4B7MYFWKXJPT6KEK4&quot;,
-            &quot;username&quot;: &quot;juan_cruz&quot;,
             &quot;display_name&quot;: &quot;Juan Cruz&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
             &quot;id&quot;: &quot;01KAXQ6PH4B7MYFWKXJPT6KEK6&quot;,
-            &quot;username&quot;: &quot;maria&quot;,
             &quot;display_name&quot;: &quot;Juan Cruz&quot;,
             &quot;avatar&quot;: null
         },
@@ -3378,17 +3376,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01M7SH2E75F5CS71E6YYK4RW97&quot;,
-        &quot;creator_id&quot;: &quot;01m7sh2e75f5cs71e6yyk4rw98&quot;,
+        &quot;id&quot;: &quot;01M7VPHQMRJZ3PHV12EBD8PQ1N&quot;,
+        &quot;creator_id&quot;: &quot;01m7vphqmrjz3phv12ebd8pq1p&quot;,
         &quot;creditor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e75f5cs71e6yyk4rw98&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e76wkzjgkqwvf1fne99&quot;,
+            &quot;id&quot;: &quot;01m7vphqmrjz3phv12ebd8pq1p&quot;,
             &quot;display_name&quot;: &quot;Miss Pearl Hauck&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e76wkzjgkqwvf1fne9a&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e775jc502vwq5a0ak1y&quot;,
+            &quot;id&quot;: &quot;01m7vphr3nygxbg0zz7ht0sx2z&quot;,
             &quot;display_name&quot;: &quot;Miss Marianna Predovic&quot;,
             &quot;avatar&quot;: null
         },
@@ -3396,14 +3392,14 @@ fetch(url, {
         &quot;amount&quot;: 50000,
         &quot;outstanding&quot;: 0,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;date&quot;: &quot;2026-11-19&quot;,
+        &quot;date&quot;: &quot;2026-11-20&quot;,
         &quot;due_date&quot;: null,
         &quot;acknowledged_at&quot;: null,
         &quot;source_record_id&quot;: null,
         &quot;source_linked_at&quot;: null,
         &quot;payments&quot;: [],
-        &quot;created_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
-        &quot;updated_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;
+        &quot;created_at&quot;: &quot;2026-11-20T05:23:27+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-20T05:23:27+00:00&quot;
     }
 }</code>
  </pre>
@@ -3752,17 +3748,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01M7SH2E7E58ST3JND6XR0220G&quot;,
-        &quot;creator_id&quot;: &quot;01m7sh2e7e58st3jnd6xr0220h&quot;,
+        &quot;id&quot;: &quot;01M7VPHRFCYBRE3HT7D1XY0AWA&quot;,
+        &quot;creator_id&quot;: &quot;01m7vphrfcybre3ht7d1xy0awb&quot;,
         &quot;creditor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e7e58st3jnd6xr0220h&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e7gf6q72fpsszxv83f3&quot;,
+            &quot;id&quot;: &quot;01m7vphrfcybre3ht7d1xy0awb&quot;,
             &quot;display_name&quot;: &quot;Macey Rempel PhD&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e7gf6q72fpsszxv83f4&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e7ha2pppty46dnqwmka&quot;,
+            &quot;id&quot;: &quot;01m7vphrrpc3d8963rhmxaz7j8&quot;,
             &quot;display_name&quot;: &quot;Mittie Considine&quot;,
             &quot;avatar&quot;: null
         },
@@ -3770,14 +3764,14 @@ fetch(url, {
         &quot;amount&quot;: 50000,
         &quot;outstanding&quot;: 0,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;date&quot;: &quot;2026-11-19&quot;,
+        &quot;date&quot;: &quot;2026-11-20&quot;,
         &quot;due_date&quot;: null,
         &quot;acknowledged_at&quot;: null,
         &quot;source_record_id&quot;: null,
         &quot;source_linked_at&quot;: null,
         &quot;payments&quot;: [],
-        &quot;created_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
-        &quot;updated_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;
+        &quot;created_at&quot;: &quot;2026-11-20T05:23:28+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-20T05:23:28+00:00&quot;
     }
 }</code>
  </pre>
@@ -4208,17 +4202,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01M7SH2E7Q7VBQVVSWX96M5QBZ&quot;,
-        &quot;creator_id&quot;: &quot;01m7sh2e7q7vbqvvswx96m5qc0&quot;,
+        &quot;id&quot;: &quot;01M7VPHS7KNC2EKTRYSK8123A7&quot;,
+        &quot;creator_id&quot;: &quot;01m7vphs7knc2ektrysk8123a8&quot;,
         &quot;creditor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e7q7vbqvvswx96m5qc0&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e7rfyh4qbtcmhdep1by&quot;,
+            &quot;id&quot;: &quot;01m7vphs7knc2ektrysk8123a8&quot;,
             &quot;display_name&quot;: &quot;Miss Pearl Hauck&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e7rfyh4qbtcmhdep1bz&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e7sy0amr4j55j9qxn51&quot;,
+            &quot;id&quot;: &quot;01m7vphshazbnd5re94jrgt3pj&quot;,
             &quot;display_name&quot;: &quot;Carey Smitham&quot;,
             &quot;avatar&quot;: null
         },
@@ -4226,14 +4218,14 @@ fetch(url, {
         &quot;amount&quot;: 50000,
         &quot;outstanding&quot;: 0,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;date&quot;: &quot;2026-11-19&quot;,
+        &quot;date&quot;: &quot;2026-11-20&quot;,
         &quot;due_date&quot;: null,
         &quot;acknowledged_at&quot;: null,
         &quot;source_record_id&quot;: null,
         &quot;source_linked_at&quot;: null,
         &quot;payments&quot;: [],
-        &quot;created_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
-        &quot;updated_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;
+        &quot;created_at&quot;: &quot;2026-11-20T05:23:29+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-20T05:23:29+00:00&quot;
     }
 }</code>
  </pre>
@@ -4609,17 +4601,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01M7SH2E8M3DB697EFQ3ES6QE4&quot;,
-        &quot;creator_id&quot;: &quot;01m7sh2e8m3db697efq3es6qe5&quot;,
+        &quot;id&quot;: &quot;01M7VPHSVWCFHH3B2SH14Z8EVK&quot;,
+        &quot;creator_id&quot;: &quot;01m7vphsvwcfhh3b2sh14z8evm&quot;,
         &quot;creditor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e8m3db697efq3es6qe5&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e8ndkx7typ971fdf53p&quot;,
+            &quot;id&quot;: &quot;01m7vphsvwcfhh3b2sh14z8evm&quot;,
             &quot;display_name&quot;: &quot;Ramiro Okuneva&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e8pcv353eq32va1p55a&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e8qqewkpyc2t462rezw&quot;,
+            &quot;id&quot;: &quot;01m7vpht58p27s8ygtq7sr0qfs&quot;,
             &quot;display_name&quot;: &quot;Mya DuBuque&quot;,
             &quot;avatar&quot;: null
         },
@@ -4627,14 +4617,14 @@ fetch(url, {
         &quot;amount&quot;: 50000,
         &quot;outstanding&quot;: 0,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;date&quot;: &quot;2026-11-19&quot;,
+        &quot;date&quot;: &quot;2026-11-20&quot;,
         &quot;due_date&quot;: null,
         &quot;acknowledged_at&quot;: null,
         &quot;source_record_id&quot;: null,
         &quot;source_linked_at&quot;: null,
         &quot;payments&quot;: [],
-        &quot;created_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
-        &quot;updated_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;
+        &quot;created_at&quot;: &quot;2026-11-20T05:23:29+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-20T05:23:29+00:00&quot;
     }
 }</code>
  </pre>
@@ -5078,17 +5068,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01M7SH2E8Y88EV4VKX8Z5JYBWX&quot;,
-        &quot;creator_id&quot;: &quot;01m7sh2e8y88ev4vkx8z5jybwy&quot;,
+        &quot;id&quot;: &quot;01M7VPHTFRYEW9E3RRQ6N3ZFKJ&quot;,
+        &quot;creator_id&quot;: &quot;01m7vphtfryew9e3rrq6n3zfkk&quot;,
         &quot;creditor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e8y88ev4vkx8z5jybwy&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e8zmek3h5hyctnrrhyx&quot;,
+            &quot;id&quot;: &quot;01m7vphtfryew9e3rrq6n3zfkk&quot;,
             &quot;display_name&quot;: &quot;Miss Pearl Hauck&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e8zmek3h5hyctnrrhyy&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e90jyz40qtths266ftq&quot;,
+            &quot;id&quot;: &quot;01m7vphtsnwfz0bjnqq4w0fdt0&quot;,
             &quot;display_name&quot;: &quot;Shayna Raynor Jr.&quot;,
             &quot;avatar&quot;: null
         },
@@ -5096,14 +5084,14 @@ fetch(url, {
         &quot;amount&quot;: 50000,
         &quot;outstanding&quot;: 0,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;date&quot;: &quot;2026-11-19&quot;,
+        &quot;date&quot;: &quot;2026-11-20&quot;,
         &quot;due_date&quot;: null,
         &quot;acknowledged_at&quot;: null,
         &quot;source_record_id&quot;: null,
         &quot;source_linked_at&quot;: null,
         &quot;payments&quot;: [],
-        &quot;created_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
-        &quot;updated_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;
+        &quot;created_at&quot;: &quot;2026-11-20T05:23:30+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-20T05:23:30+00:00&quot;
     }
 }</code>
  </pre>
@@ -6096,7 +6084,6 @@ fetch(url, {
     &quot;data&quot;: {
         &quot;sender&quot;: {
             &quot;id&quot;: &quot;01KAXQ6PH4B7MYFWKXJPT6KEK4&quot;,
-            &quot;username&quot;: &quot;juan_cruz&quot;,
             &quot;display_name&quot;: &quot;Juan Cruz&quot;,
             &quot;avatar&quot;: null
         },
@@ -6396,17 +6383,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: {
-        &quot;id&quot;: &quot;01M7SH2E9NW1SGMBYY33Y8QM2M&quot;,
-        &quot;creator_id&quot;: &quot;01m7sh2e9nw1sgmbyy33y8qm2n&quot;,
+        &quot;id&quot;: &quot;01M7VPHV58RXYTX766Y87FRT1K&quot;,
+        &quot;creator_id&quot;: &quot;01m7vphv58rxytx766y87frt1m&quot;,
         &quot;creditor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e9nw1sgmbyy33y8qm2n&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e9pns3vjpmh7j2qq6vw&quot;,
+            &quot;id&quot;: &quot;01m7vphv58rxytx766y87frt1m&quot;,
             &quot;display_name&quot;: &quot;Miss Pearl Hauck&quot;,
             &quot;avatar&quot;: null
         },
         &quot;debtor&quot;: {
-            &quot;id&quot;: &quot;01m7sh2e9pns3vjpmh7j2qq6vx&quot;,
-            &quot;username&quot;: &quot;u_01m7sh2e9qrc486t7075ardp9e&quot;,
+            &quot;id&quot;: &quot;01m7vphvdx5tqngfyz6yzvxh2z&quot;,
             &quot;display_name&quot;: &quot;Prof. Annabelle Kshlerin&quot;,
             &quot;avatar&quot;: null
         },
@@ -6414,14 +6399,14 @@ fetch(url, {
         &quot;amount&quot;: 50000,
         &quot;outstanding&quot;: 0,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;date&quot;: &quot;2026-11-19&quot;,
+        &quot;date&quot;: &quot;2026-11-20&quot;,
         &quot;due_date&quot;: null,
         &quot;acknowledged_at&quot;: null,
         &quot;source_record_id&quot;: null,
         &quot;source_linked_at&quot;: null,
         &quot;payments&quot;: [],
-        &quot;created_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;,
-        &quot;updated_at&quot;: &quot;2026-11-19T09:09:14+00:00&quot;
+        &quot;created_at&quot;: &quot;2026-11-20T05:23:31+00:00&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-20T05:23:31+00:00&quot;
     }
 }</code>
  </pre>
@@ -8092,7 +8077,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Find registered accounts by public display name or username prefix, or by exact verified email. Prefix a username with @ to search handles only and confirm the unique username with the person before proposing a shared debt. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.</p>
+<p>Find registered accounts by public display name or by exact verified email. Usernames are private to their owners and cannot be searched or returned in results. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.</p>
 
 <span id="example-requests-GETv1-users-search">
 <blockquote>Example request:</blockquote>
@@ -8140,7 +8125,6 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">[
     {
         &quot;id&quot;: &quot;01KAXQ6PH4B7MYFWKXJPT6KEK4&quot;,
-        &quot;username&quot;: &quot;juan_cruz&quot;,
         &quot;display_name&quot;: &quot;Juan Cruz&quot;,
         &quot;avatar&quot;: null,
         &quot;email_verified&quot;: true
@@ -8331,7 +8315,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="juan"
                data-component="query">
     <br>
-<p>Public display name or username prefix (at least three characters, excluding an optional leading @), or exact verified email. Leading @ searches usernames only. Must be at least 3 characters. Must not be greater than 255 characters. Example: <code>juan</code></p>
+<p>Public display name prefix (at least three characters), or exact verified email. Private usernames are not searchable. Must be at least 3 characters. Must not be greater than 255 characters. Example: <code>juan</code></p>
             </div>
                                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;

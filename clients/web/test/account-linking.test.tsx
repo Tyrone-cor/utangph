@@ -52,14 +52,12 @@ const actor = {
 };
 const other: Account = {
     id: "01KAXQ6PH4B7MYFWKXJPT6KEK5",
-    username: "juan_cruz",
     display_name: "Juan Cruz",
     avatar: null,
     email_verified: true,
 };
 const identity: Account = {
     id: actor.id,
-    username: actor.username,
     display_name: actor.name,
     avatar: null,
 };
@@ -264,24 +262,25 @@ it("follows only cursor values from server pagination links", async () => {
     );
 });
 
-it("requires a real account selection and shows its unique identity", async () => {
+it("requires a real account selection and displays its public name without a username", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json([other]));
     const api = createApiClient({ baseUrl, fetch: fetcher });
     const selected = vi.fn();
     render(<AccountPicker api={api} selected={null} onSelect={selected} />);
     fireEvent.change(
-        screen.getByPlaceholderText("Name, @username or exact email"),
+        screen.getByPlaceholderText("Display name or exact email"),
         {
             target: { value: "juan" },
         },
     );
     fireEvent.click(
         await screen.findByRole("button", {
-            name: /Juan Cruz.*@juan_cruz.*Select/,
+            name: /Juan Cruz.*Select/,
         }),
     );
     expect(selected).toHaveBeenCalledWith(other);
     expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/@juan_cruz/)).toBeNull();
 });
 
 it("shows unverified accounts by name with an explanation and prevents their selection", async () => {
@@ -356,7 +355,6 @@ it("ignores an old search response after the query changes", async () => {
                 {
                     ...other,
                     id: "new-account",
-                    username: "maria_cruz",
                     display_name: "Maria Cruz",
                 },
             ]),
@@ -470,7 +468,7 @@ it("creates a proposal using the selected account ID only after identity confirm
         ).disabled,
     ).toBe(true);
     fireEvent.change(
-        within(dialog).getByPlaceholderText("Name, @username or exact email"),
+        within(dialog).getByPlaceholderText("Display name or exact email"),
         { target: { value: "juan" } },
     );
     fireEvent.click(
@@ -609,7 +607,6 @@ function accountDraft(): Reminder {
         channel: "in-app",
         account: {
             recipientId: other.id,
-            username: other.username,
             sharedDebtId: record().id,
             requestId: "24b9ff08-2b6b-4345-9e60-7adc5c50b5dd",
         },
@@ -881,7 +878,7 @@ it("keeps private and account follow-ups in the same list and preserves private 
     fireEvent.click(dialog.getByRole("button", { name: "Schedule reminder" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByText("Manual friend")).toBeTruthy();
-    expect(screen.getByText("Registered account · @juan_cruz")).toBeTruthy();
+    expect(screen.getByText("Registered account")).toBeTruthy();
     expect(screen.getByText("Private follow-up")).toBeTruthy();
     expect(api.saves[0].reminders).toHaveLength(2);
     expect(api.saves[0].reminders[0].account).toBeUndefined();

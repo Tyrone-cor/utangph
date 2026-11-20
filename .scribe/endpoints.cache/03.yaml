@@ -15,7 +15,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Search Users'
-      description: 'Find registered accounts by public display name or username prefix, or by exact verified email. Prefix a username with @ to search handles only and confirm the unique username with the person before proposing a shared debt. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.'
+      description: 'Find registered accounts by public display name or by exact verified email. Usernames are private to their owners and cannot be searched or returned in results. Results include email verification status so clients can explain why an account cannot yet be linked; private contact details and the signed-in account are excluded.'
       authenticated: true
       deprecated: false
     headers:
@@ -28,7 +28,7 @@ endpoints:
       q:
         custom: []
         name: q
-        description: 'Public display name or username prefix (at least three characters, excluding an optional leading @), or exact verified email. Leading @ searches usernames only. Must be at least 3 characters. Must not be greater than 255 characters.'
+        description: 'Public display name prefix (at least three characters), or exact verified email. Private usernames are not searchable. Must be at least 3 characters. Must not be greater than 255 characters.'
         required: true
         example: juan
         type: string
@@ -68,7 +68,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '[{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","username":"juan_cruz","display_name":"Juan Cruz","avatar":null,"email_verified":true}]'
+        content: '[{"id":"01KAXQ6PH4B7MYFWKXJPT6KEK4","display_name":"Juan Cruz","avatar":null,"email_verified":true}]'
         headers: []
         description: 'Public identities matching the account search, including verification status.'
       -
