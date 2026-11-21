@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@untangph/auth/react";
 import { errorMessage as describeError } from "./errors";
@@ -15,6 +7,7 @@ import * as Crypto from "expo-crypto";
 import type { AppLink } from "./links";
 import { Button, Field, Notice, colors, s } from "./ui";
 import { WalletLogo } from "./Icons";
+import { KeyboardScrollView } from "./KeyboardScrollView";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
     return (
@@ -143,183 +136,174 @@ export function AuthScreen({
                 : "A little clarity.\nA lighter mind.";
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }}>
-            <KeyboardAvoidingView
-                style={s.flex}
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
-            >
-                <ScrollView
-                    contentContainerStyle={a.page}
-                    keyboardShouldPersistTaps="handled"
-                    automaticallyAdjustKeyboardInsets
-                >
-                    <Brand />
-                    <View style={a.intro}>
-                        <Text style={s.eyebrow}>
-                            {mode === "register"
-                                ? "WELCOME TO YOUR CIRCLE"
-                                : mode === "forgot" || mode === "reset"
-                                  ? "ACCOUNT RECOVERY"
-                                  : "THE LITTLE THINGS, UNTANGLED"}
-                        </Text>
-                        <Text accessibilityRole="header" style={a.title}>
-                            {title}
-                        </Text>
-                        <Text style={s.body}>
-                            {mode === "register"
-                                ? "Keep track of what you share, and keep the good connections."
-                                : mode === "forgot"
-                                  ? "We’ll send you a link to reset your password."
-                                  : mode === "reset"
-                                    ? "Choose a new password for your account."
-                                    : "Sign in to your everyday space for utang, shared bills, and a little peace of mind."}
-                        </Text>
-                    </View>
-                    <View style={s.stack}>
-                        <Notice>{message}</Notice>
-                        <Notice error>{error}</Notice>
-                        <Notice>{notice}</Notice>
-                        {mode === "register" && (
-                            <Field
-                                label="Your name"
-                                value={name}
-                                onChangeText={setName}
-                                placeholder="Juan Dela Cruz"
-                                textContentType="name"
-                                autoComplete="name"
-                                maxLength={255}
-                                editable={!busy}
-                            />
-                        )}
+            <KeyboardScrollView contentContainerStyle={a.page}>
+                <Brand />
+                <View style={a.intro}>
+                    <Text style={s.eyebrow}>
+                        {mode === "register"
+                            ? "WELCOME TO YOUR CIRCLE"
+                            : mode === "forgot" || mode === "reset"
+                              ? "ACCOUNT RECOVERY"
+                              : "THE LITTLE THINGS, UNTANGLED"}
+                    </Text>
+                    <Text accessibilityRole="header" style={a.title}>
+                        {title}
+                    </Text>
+                    <Text style={s.body}>
+                        {mode === "register"
+                            ? "Keep track of what you share, and keep the good connections."
+                            : mode === "forgot"
+                              ? "We’ll send you a link to reset your password."
+                              : mode === "reset"
+                                ? "Choose a new password for your account."
+                                : "Sign in to your everyday space for utang, shared bills, and a little peace of mind."}
+                    </Text>
+                </View>
+                <View style={s.stack}>
+                    <Notice>{message}</Notice>
+                    <Notice error>{error}</Notice>
+                    <Notice>{notice}</Notice>
+                    {mode === "register" && (
                         <Field
-                            label="Email address"
-                            value={email}
-                            onChangeText={setEmail}
-                            placeholder="you@example.com"
-                            keyboardType="email-address"
-                            autoCapitalize="none"
-                            autoCorrect={false}
-                            autoComplete="email"
-                            textContentType="emailAddress"
+                            label="Your name"
+                            value={name}
+                            onChangeText={setName}
+                            placeholder="Juan Dela Cruz"
+                            textContentType="name"
+                            autoComplete="name"
                             maxLength={255}
-                            editable={!busy && mode !== "reset"}
+                            editable={!busy}
                         />
-                        {mode !== "forgot" && (
-                            <>
-                                <Field
-                                    label={
-                                        mode === "reset"
-                                            ? "New password"
-                                            : "Password"
-                                    }
-                                    value={password}
-                                    onChangeText={setPassword}
-                                    placeholder={
-                                        mode === "register" || mode === "reset"
-                                            ? "At least 8 characters"
-                                            : "Your password"
-                                    }
-                                    secureTextEntry={!visible}
-                                    autoCapitalize="none"
-                                    autoCorrect={false}
-                                    autoComplete={
-                                        mode === "login"
-                                            ? "current-password"
-                                            : "new-password"
-                                    }
-                                    textContentType={
-                                        mode === "login"
-                                            ? "password"
-                                            : "newPassword"
-                                    }
-                                    editable={!busy}
-                                    onSubmitEditing={() => void submit()}
-                                    returnKeyType="go"
-                                />
-                                <View style={s.between}>
-                                    <Pressable
-                                        accessibilityRole="button"
-                                        accessibilityLabel={
-                                            visible
-                                                ? "Hide password"
-                                                : "Show password"
-                                        }
-                                        onPress={() => setVisible(!visible)}
-                                        style={s.textButton}
-                                    >
-                                        <Text style={s.caption}>
-                                            {visible
-                                                ? "Hide password"
-                                                : "Show password"}
-                                        </Text>
-                                    </Pressable>
-                                    {mode === "login" && (
-                                        <Pressable
-                                            accessibilityRole="button"
-                                            disabled={busy}
-                                            onPress={() => change("forgot")}
-                                            style={s.textButton}
-                                        >
-                                            <Text style={s.link}>
-                                                Forgot password?
-                                            </Text>
-                                        </Pressable>
-                                    )}
-                                </View>
-                            </>
-                        )}
-                        {mode === "reset" && (
+                    )}
+                    <Field
+                        label="Email address"
+                        value={email}
+                        onChangeText={setEmail}
+                        placeholder="you@example.com"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="email"
+                        textContentType="emailAddress"
+                        maxLength={255}
+                        editable={!busy && mode !== "reset"}
+                    />
+                    {mode !== "forgot" && (
+                        <>
                             <Field
-                                label="Confirm new password"
-                                value={confirmation}
-                                onChangeText={setConfirmation}
+                                label={
+                                    mode === "reset"
+                                        ? "New password"
+                                        : "Password"
+                                }
+                                value={password}
+                                onChangeText={setPassword}
+                                placeholder={
+                                    mode === "register" || mode === "reset"
+                                        ? "At least 8 characters"
+                                        : "Your password"
+                                }
                                 secureTextEntry={!visible}
                                 autoCapitalize="none"
-                                autoComplete="new-password"
+                                autoCorrect={false}
+                                autoComplete={
+                                    mode === "login"
+                                        ? "current-password"
+                                        : "new-password"
+                                }
+                                textContentType={
+                                    mode === "login"
+                                        ? "password"
+                                        : "newPassword"
+                                }
                                 editable={!busy}
+                                onSubmitEditing={() => void submit()}
+                                returnKeyType="go"
                             />
-                        )}
-                        <Button
-                            title={
-                                mode === "register"
-                                    ? "Create your account  →"
-                                    : mode === "forgot"
-                                      ? "Send reset link  →"
-                                      : mode === "reset"
-                                        ? "Save new password  →"
-                                        : "Sign in  →"
-                            }
-                            busy={busy}
-                            onPress={() => void submit()}
+                            <View style={s.between}>
+                                <Pressable
+                                    accessibilityRole="button"
+                                    accessibilityLabel={
+                                        visible
+                                            ? "Hide password"
+                                            : "Show password"
+                                    }
+                                    onPress={() => setVisible(!visible)}
+                                    style={s.textButton}
+                                >
+                                    <Text style={s.caption}>
+                                        {visible
+                                            ? "Hide password"
+                                            : "Show password"}
+                                    </Text>
+                                </Pressable>
+                                {mode === "login" && (
+                                    <Pressable
+                                        accessibilityRole="button"
+                                        disabled={busy}
+                                        onPress={() => change("forgot")}
+                                        style={s.textButton}
+                                    >
+                                        <Text style={s.link}>
+                                            Forgot password?
+                                        </Text>
+                                    </Pressable>
+                                )}
+                            </View>
+                        </>
+                    )}
+                    {mode === "reset" && (
+                        <Field
+                            label="Confirm new password"
+                            value={confirmation}
+                            onChangeText={setConfirmation}
+                            secureTextEntry={!visible}
+                            autoCapitalize="none"
+                            autoComplete="new-password"
+                            editable={!busy}
                         />
-                        <Button
-                            title={
-                                mode === "login"
-                                    ? "New here? Create an account"
-                                    : "Back to sign in"
-                            }
-                            secondary
-                            disabled={busy}
-                            onPress={() =>
-                                change(mode === "login" ? "register" : "login")
-                            }
-                        />
-                    </View>
-                    <View style={a.footer}>
-                        <View style={s.line} />
-                        <Text style={[s.caption, { textAlign: "center" }]}>
-                            Less awkward math. More good moments.
-                        </Text>
-                        <Text
-                            style={[
-                                s.caption,
-                                { textAlign: "center", color: colors.teal },
-                            ]}
-                        >
-                            Made for the way we share.
-                        </Text>
-                    </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
+                    )}
+                    <Button
+                        title={
+                            mode === "register"
+                                ? "Create your account  →"
+                                : mode === "forgot"
+                                  ? "Send reset link  →"
+                                  : mode === "reset"
+                                    ? "Save new password  →"
+                                    : "Sign in  →"
+                        }
+                        busy={busy}
+                        onPress={() => void submit()}
+                    />
+                    <Button
+                        title={
+                            mode === "login"
+                                ? "New here? Create an account"
+                                : "Back to sign in"
+                        }
+                        secondary
+                        disabled={busy}
+                        onPress={() =>
+                            change(mode === "login" ? "register" : "login")
+                        }
+                    />
+                </View>
+                <View style={a.footer}>
+                    <View style={s.line} />
+                    <Text style={[s.caption, { textAlign: "center" }]}>
+                        Less awkward math. More good moments.
+                    </Text>
+                    <Text
+                        style={[
+                            s.caption,
+                            { textAlign: "center", color: colors.teal },
+                        ]}
+                    >
+                        Made for the way we share.
+                    </Text>
+                </View>
+            </KeyboardScrollView>
         </SafeAreaView>
     );
 }

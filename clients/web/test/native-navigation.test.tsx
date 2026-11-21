@@ -195,6 +195,11 @@ vi.mock("react-native", async () => {
         Modal: ({ children }: { children: ReactNode }) =>
             createElement("div", { role: "dialog" }, children),
         KeyboardAvoidingView: View,
+        Keyboard: {
+            addListener: () => ({ remove() {} }),
+            metrics: () => undefined,
+            isVisible: () => false,
+        },
         RefreshControl: () => null,
         ActivityIndicator: () => createElement("span", null, "Loading"),
         Image: () => null,

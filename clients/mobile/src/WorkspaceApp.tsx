@@ -10,11 +10,11 @@ import {
     BackHandler,
     Pressable,
     RefreshControl,
-    ScrollView,
     StyleSheet,
     Text,
     View,
 } from "react-native";
+import type { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as NotificationsApi from "expo-notifications";
 import { useAuth } from "@untangph/auth/react";
@@ -49,6 +49,7 @@ import type { Page, Workflow } from "./screens";
 import { Invitation } from "./Invitation";
 import { disableNativePush } from "./notifications";
 import { Button, Card, Empty, Notice, Sheet, colors, s } from "./ui";
+import { KeyboardScrollView } from "./KeyboardScrollView";
 
 const tabs: { id: Page; label: string; icon: string }[] = [
     { id: "home", label: "Home", icon: "home" },
@@ -289,9 +290,8 @@ export function WorkspaceApp({
                     </Pressable>
                 </View>
             </View>
-            <ScrollView
+            <KeyboardScrollView
                 ref={scroll}
-                keyboardShouldPersistTaps="handled"
                 contentContainerStyle={s.page}
                 refreshControl={
                     <RefreshControl
@@ -442,7 +442,7 @@ export function WorkspaceApp({
                         )}
                     </>
                 )}
-            </ScrollView>
+            </KeyboardScrollView>
             <View accessibilityRole="tablist" style={w.tabs}>
                 {tabs.map((tab) => (
                     <Pressable

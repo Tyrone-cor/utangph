@@ -1,11 +1,9 @@
-import type { ReactNode } from "react";
+import { useContext, useEffect, useRef } from "react";
+import type { ComponentRef, ReactNode } from "react";
 import {
     ActivityIndicator,
-    KeyboardAvoidingView,
     Modal,
-    Platform,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -14,6 +12,7 @@ import {
 import type { TextInputProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "./Icons";
+import { KeyboardFocusContext, KeyboardScrollView } from "./KeyboardScrollView";
 
 export const colors = {
     paper: "#f5f8f6",
@@ -107,8 +106,16 @@ export function Field({
     label,
     hint,
     icon,
+    onFocus,
+    onBlur,
     ...props
 }: TextInputProps & { label: string; hint?: string; icon?: string }) {
+    const input = useRef<ComponentRef<typeof TextInput>>(null);
+    const keyboardFocus = useContext(KeyboardFocusContext);
+    useEffect(() => {
+        const field = input.current;
+        return () => keyboardFocus?.blur(field);
+    }, [keyboardFocus]);
     return (
         <View style={s.field}>
             <Text style={s.label}>{label}</Text>
@@ -119,6 +126,7 @@ export function Field({
                     </View>
                 )}
                 <TextInput
+                    ref={input}
                     accessibilityLabel={label}
                     placeholderTextColor="#8b9a92"
                     style={[
@@ -127,6 +135,14 @@ export function Field({
                         icon ? { paddingLeft: 42 } : undefined,
                     ]}
                     {...props}
+                    onFocus={(event) => {
+                        keyboardFocus?.focus(input.current);
+                        onFocus?.(event);
+                    }}
+                    onBlur={(event) => {
+                        keyboardFocus?.blur(input.current);
+                        onBlur?.(event);
+                    }}
                 />
             </View>
             {hint && <Text style={s.caption}>{hint}</Text>}
@@ -365,18 +381,9 @@ export function Sheet({
                         <Icon name="close" size={24} color={colors.muted} />
                     </Pressable>
                 </View>
-                <KeyboardAvoidingView
-                    style={{ flex: 1 }}
-                    behavior={Platform.OS === "ios" ? "padding" : undefined}
-                >
-                    <ScrollView
-                        keyboardShouldPersistTaps="handled"
-                        automaticallyAdjustKeyboardInsets
-                        contentContainerStyle={s.sheetContent}
-                    >
-                        {children}
-                    </ScrollView>
-                </KeyboardAvoidingView>
+                <KeyboardScrollView contentContainerStyle={s.sheetContent}>
+                    {children}
+                </KeyboardScrollView>
             </SafeAreaView>
         </Modal>
     );

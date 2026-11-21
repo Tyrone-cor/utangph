@@ -115,6 +115,17 @@ adapters. They cover save concurrency, stale refreshes, conflicts, shared-source
 retry keys, exact splits, payment limits, and reminder delivery recovery. They complement device
 testing; they do not emulate iOS/Android layout or permissions.
 
+Authentication, workspace pages, and modal forms share `KeyboardScrollView`. It uses Android
+keyboard avoidance with a measured screen offset and native keyboard insets on iOS. Shared
+`Field` inputs scroll into view when focused, when the keyboard opens or changes size, and when
+the form layout changes. Keep new inputs inside these shared containers to retain that behavior.
+
+On a small Android phone and an iPhone, verify the registration confirmation, Account username,
+and the last notes/reference fields in debt, split, payment, and profile forms. Switch between
+fields while the keyboard stays open, change keyboard types, dismiss it by dragging or using
+Back/Done, and reopen it. Check multiline inputs and larger text sizes, and confirm that buttons
+respond to the first tap and closing a sheet restores the normal layout.
+
 `npm run build:mobile` exports Android and iOS JavaScript bundles. It does not create signed
 installable binaries. Android emulation needs Android Studio; iOS simulation and local iOS
 builds need macOS/Xcode. Production app links and signing identities require your own domains
