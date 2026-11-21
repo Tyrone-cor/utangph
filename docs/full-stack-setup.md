@@ -153,8 +153,8 @@ The tasks launch concurrently, with these working directories and commands:
 | --- | --- | --- |
 | Dev: Laravel server | Repository root | `& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan serve` |
 | Dev: Web server | `clients/web` | `npm.cmd run dev` |
-| Dev: Laravel queue worker | Repository root | `& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work --tries=3` |
-| Dev: Expo mobile server | `clients/mobile` | `npx.cmd expo start --dev-client` |
+| Dev: Laravel queue worker | Repository root | `& 'C:\Users\User\.config\herd\bin\php85\php.exe' artisan queue:work --queue=push,default --tries=3` |
+| Dev: Expo mobile server | `clients/mobile` | `npx.cmd expo start --dev-client --port 8082` |
 
 ### One-time setup
 
@@ -191,9 +191,9 @@ so leftover `.lock` files do not need to be deleted.
 Expo starts in development-client mode: install a compatible development build on your device
 or emulator (see the [mobile guide](../clients/mobile/README.md)). The automated Laravel server
 uses the requested default loopback address; use the LAN binding described above when connecting
-a physical phone. The automated queue command consumes Laravel's configured default queue with
-three tries. To consume the project's separate `push` queue too, add `--queue=push,default` to
-the launcher's queue arguments.
+a physical phone. The automated queue command consumes both the `push` and `default` queues with
+three tries, so device notifications, email and webhooks are processed after reopening the project.
+If `PUSH_QUEUE` is customized, update the launcher's queue arguments to match.
 
 ## Shared code and checks
 

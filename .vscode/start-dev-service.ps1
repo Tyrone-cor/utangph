@@ -26,12 +26,12 @@ $services = @{
     queue = @{
         Directory = $projectRoot
         Command = $projectPhp
-        Arguments = @('artisan', 'queue:work', '--tries=3')
+        Arguments = @('artisan', 'queue:work', '--queue=push,default', '--tries=3')
     }
     mobile = @{
         Directory = Join-Path $projectRoot 'clients\mobile'
         Command = 'npx.cmd'
-        Arguments = @('expo', 'start', '--dev-client')
+        Arguments = @('expo', 'start', '--dev-client', '--port', '8082')
     }
 }
 
