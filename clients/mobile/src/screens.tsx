@@ -1,3 +1,4 @@
+import { reminderSchedule } from "../../shared/reminders";
 import { DeviceNotifications } from "./DeviceNotifications";
 import type { DevicePush } from "./useDevicePush";
 import { DebtRow } from "./RecordRow";
@@ -1167,7 +1168,11 @@ export function Reminders({ workspace, open }: Props) {
     const [deliveredDrafts, setDeliveredDrafts] = useState(new Set<string>());
     const reminders = workspace.state.reminders
         .filter((r) => filter === "all" || r.status === filter)
-        .sort((a, b) => a.date.localeCompare(b.date));
+        .sort(
+            (a, b) =>
+                Date.parse(b.sentAt ?? b.scheduledAt ?? b.date) -
+                Date.parse(a.sentAt ?? a.scheduledAt ?? a.date),
+        );
     return (
         <>
             <View style={s.stack}>
@@ -1198,8 +1203,11 @@ export function Reminders({ workspace, open }: Props) {
                             <View style={s.flex}>
                                 <Text style={s.h2}>{reminder.person}</Text>
                                 <Text style={s.caption}>
-                                    {formatDate(reminder.date)}
-                                    {reminder.status === "scheduled" &&
+                                    {reminder.serverId
+                                        ? reminderSchedule(reminder)
+                                        : formatDate(reminder.date)}
+                                    {!reminder.serverId &&
+                                    reminder.status === "scheduled" &&
                                     reminder.date <= today()
                                         ? " · Ready today"
                                         : ""}
@@ -1208,6 +1216,23 @@ export function Reminders({ workspace, open }: Props) {
                             <Badge label={reminder.status} />
                         </View>
                         <Text style={s.bold}>{reminder.title}</Text>
+                        {reminder.serverId &&
+                            reminder.status === "scheduled" && (
+                                <Text style={s.caption}>
+                                    Automatic delivery
+                                    {reminder.availableAt &&
+                                    reminder.scheduledAt &&
+                                    reminder.availableAt > reminder.scheduledAt
+                                        ? " · Waiting for the one-hour reminder limit"
+                                        : ""}
+                                </Text>
+                            )}
+                        {reminder.cancelReason === "debt_unavailable" && (
+                            <Text style={s.caption}>
+                                Cancelled because the debt is settled, inactive,
+                                or an account is no longer verified.
+                            </Text>
+                        )}
                         {!!reminder.message && (
                             <Text style={s.body}>{reminder.message}</Text>
                         )}
@@ -1254,24 +1279,26 @@ export function Reminders({ workspace, open }: Props) {
                                         }
                                     />
                                 )}
-                                <Button
-                                    title="Cancel reminder"
-                                    danger
-                                    compact
-                                    disabled={
-                                        workspace.busy ||
-                                        deliveredDrafts.has(reminder.id)
-                                    }
-                                    onPress={() => {
-                                        void workspace.save(
-                                            cancelReminder(
-                                                workspace.state,
-                                                reminder.id,
-                                            ),
-                                            "Reminder cancelled",
-                                        );
-                                    }}
-                                />
+                                {!reminder.serverId && (
+                                    <Button
+                                        title="Cancel reminder"
+                                        danger
+                                        compact
+                                        disabled={
+                                            workspace.busy ||
+                                            deliveredDrafts.has(reminder.id)
+                                        }
+                                        onPress={() => {
+                                            void workspace.save(
+                                                cancelReminder(
+                                                    workspace.state,
+                                                    reminder.id,
+                                                ),
+                                                "Reminder cancelled",
+                                            );
+                                        }}
+                                    />
+                                )}
                             </>
                         )}
                     </Card>

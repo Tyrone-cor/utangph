@@ -87,4 +87,5 @@ return [
     'sunset' => [
         'endpoint_unavailable' => 'This endpoint has been sunset and is no longer available.',
     ],
+    'reminders' => ['future' => 'Choose a future date and time.', 'closed' => 'This reminder has already been sent or cancelled.', 'conflict' => 'This reminder changed on another device. Refresh before trying again.'],
 ];

@@ -31,6 +31,9 @@ use App\Http\Controllers\Api\V1\Notifications\ReadAccountNotificationsController
 use App\Http\Controllers\Api\V1\Push\DeletePushSubscriptionController;
 use App\Http\Controllers\Api\V1\Push\ShowPushConfigurationController;
 use App\Http\Controllers\Api\V1\Push\StorePushSubscriptionController;
+use App\Http\Controllers\Api\V1\Reminders\CreateReminderController;
+use App\Http\Controllers\Api\V1\Reminders\ListRemindersController;
+use App\Http\Controllers\Api\V1\Reminders\UpdateReminderController;
 use App\Http\Controllers\Api\V1\Users\SearchUsersController;
 use App\Http\Controllers\Api\V1\Webhooks\CreateWebhookController;
 use App\Http\Controllers\Api\V1\Webhooks\DeleteWebhookController;
@@ -227,3 +230,16 @@ Route::delete('/push/subscriptions/{subscription}', DeletePushSubscriptionContro
     ->whereUlid('subscription')
     ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:push:write'])
     ->name('v1.push.destroy');
+
+Route::post('/reminders', CreateReminderController::class)
+    ->middleware(['auth:sanctum', 'throttle:debt-reminders', 'abilities:debts:remind', 'idempotent'])
+    ->name('v1.reminders.store');
+
+Route::get('/reminders', ListRemindersController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:read'])
+    ->name('v1.reminders.index');
+
+Route::put('/reminders/{reminder}', UpdateReminderController::class)
+    ->whereUlid('reminder')
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:remind'])
+    ->name('v1.reminders.update');

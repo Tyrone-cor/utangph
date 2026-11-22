@@ -87,4 +87,5 @@ return [
     'sunset' => [
         'endpoint_unavailable' => 'Este endpoint ha sido retirado y ya no esta disponible.',
     ],
+    'reminders' => ['future' => 'Elige una fecha y hora futuras.', 'closed' => 'Este recordatorio ya fue enviado o cancelado.', 'conflict' => 'Este recordatorio cambió en otro dispositivo. Actualiza antes de intentarlo de nuevo.'],
 ];

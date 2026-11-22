@@ -6,6 +6,13 @@ Android FCM / iOS APNs, so the app does not need to stay open. Tapping an alert 
 after authentication and marks the notification read. Personal workspace reminder drafts remain
 manual; this change does not send them automatically.
 
+Registered-account reminders use the same push pipeline for immediate and scheduled sends. Run
+`php artisan schedule:work` and a persistent `queue:work --queue=push,default` worker; the scheduler
+checks due reminders every minute. A recipient can be offline and the sender can close either app.
+The in-app notification remains available even when device push is disabled or unavailable.
+Expo requests omit the short one-hour expiry and use the providers' default offline retention
+instead; see [Expo's delivery and TTL documentation](https://docs.expo.dev/push-notifications/sending-notifications/).
+
 ## Android: one-time Firebase and Expo setup
 
 1. In the [Firebase console](https://console.firebase.google.com/), create or choose a project.

@@ -32,7 +32,7 @@ final readonly class ProviderPushTransport implements PushTransport
             if ('' !== $accessToken) {
                 $request = $request->withToken($accessToken);
             }
-            $response = $request->post('https://exp.host/--/api/v2/push/send', ['to' => Arr::string($subscription->credentials, 'token'), 'title' => Str::limit(Arr::string($payload, 'title'), 80), 'body' => Str::limit(Arr::string($payload, 'message'), 160), 'data' => $data, 'sound' => 'default', 'channelId' => 'debts', 'priority' => 'high', 'tag' => $notification->id, 'collapseId' => $notification->id, 'ttl' => 3600]);
+            $response = $request->post('https://exp.host/--/api/v2/push/send', ['to' => Arr::string($subscription->credentials, 'token'), 'title' => Str::limit(Arr::string($payload, 'title'), 80), 'body' => Str::limit(Arr::string($payload, 'message'), 160), 'data' => $data, 'sound' => 'default', 'channelId' => 'debts', 'priority' => 'high', 'tag' => $notification->id, 'collapseId' => $notification->id]);
             if ('DeviceNotRegistered' === $response->json('data.details.error')) {
                 return ['outcome' => 'expired', 'receipt' => null];
             }

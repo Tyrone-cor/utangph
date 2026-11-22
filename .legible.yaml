@@ -28,6 +28,9 @@ ignore:
       - POST /v1/debt-invitations
       - GET /v1/debt-invitations/*
       - POST /v1/debt-invitations/*/claim
+      - POST /v1/reminders
+      - GET /v1/reminders
+      - PUT /v1/reminders/*
       - GET /v1/notifications
       - POST /v1/notifications/read
       - GET /v1/push/config

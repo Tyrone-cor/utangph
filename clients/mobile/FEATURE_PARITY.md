@@ -24,8 +24,8 @@ The mobile app uses the same API, account identity, workspace revision, and fina
 | Group member addition/removal and outstanding-balance guard | Group details; first organizer retained, names remain private bookkeeping |
 | Expense history, settlements, goals, pledges and confirmations | Group details; contribution dates and references supported |
 | Reminder recipient, tone, message preview/copy, linked record, date | Reminder form; native clipboard and share sheet |
-| Private and account reminder scheduling | Personal schedules or future account drafts; future dates do not auto-send |
-| Scheduled/sent/cancelled history, editing, cancellation, manual delivery | Reminders; sends the saved account draft with its original request ID |
+| Private and account reminder scheduling | Private follow-ups remain manual; account reminders support Send Now or automatic delivery at a future date/time in an IANA time zone |
+| Scheduled/sent/cancelled history, editing, cancellation, immediate delivery | Reminders; shared backend records, optimistic revisions and stable creation IDs keep web and mobile synchronized |
 | Delivery receipt recovery after a failed workspace save | Retains the receipt for retry; the server also deduplicates the stable request ID |
 | Notification feed, read state, mark all read, record/group navigation | Header bell / More → Notifications; push opt-in and device status in Account |
 | Native remote push | Automatic registration on sign-in/resume/token rotation; explicit opt-out, signed-in notification taps, separate delivery queue; Firebase/APNs credentials required |

@@ -1,4 +1,8 @@
-import { deliverReminder } from "./reminderDelivery";
+import {
+    createAccountReminder,
+    scheduleParts,
+    scheduledInstant,
+} from "../../shared/reminders";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Share, Text, View } from "react-native";
 import { ApiError } from "@untangph/api-client";
@@ -1439,7 +1443,13 @@ export function ReminderForm(props: Props & { debt?: Debt }) {
             ? `Hi ${props.debt.person}! Just a friendly reminder about ${props.debt.description} (${money(debtOutstanding(props.debt))}). Thank you!`
             : "",
     );
-    const [date, setDate] = useState(today());
+    const initialTime = scheduleParts(
+        new Date(Date.now() + 3600000).toISOString(),
+        "Asia/Manila",
+    );
+    const [date, setDate] = useState(initialTime.date);
+    const [time, setTime] = useState(initialTime.time);
+    const [timezone, setTimezone] = useState("Asia/Manila");
     const deliveryId = useRef(Crypto.randomUUID());
     const [delivery, setDelivery] = useState<"personal" | "account">(
         props.debt?.shared &&
@@ -1458,101 +1468,79 @@ export function ReminderForm(props: Props & { debt?: Debt }) {
             : null,
     );
     const [tone, setTone] = useState("polite");
-    const [delivered, setDelivered] = useState(false);
+    const delivered = false;
     const [sending, setSending] = useState(false);
     const [deliveryError, setDeliveryError] = useState("");
-    const record = useRef<
-        ReturnType<typeof addReminder>["reminders"][number] | null
-    >(null);
     const eligible =
         debt?.shared &&
         debt.direction === "lent" &&
         debt.status === "acknowledged";
     async function submit() {
         await form.run(async () => {
-            if (!delivered && (date < today() || !message.trim()))
-                throw new Error(
-                    "Write a reminder message and choose today or a future date.",
-                );
-            if (
-                delivery === "account" &&
-                (!eligible ||
-                    !user?.email_verified_at ||
-                    !recipient ||
-                    !message.trim())
-            )
-                throw new Error(
-                    "Select a verified recipient, an accepted debt owed to you, and a message. Verify your email before sending account reminders.",
-                );
-            if (!record.current || !delivered) {
-                const shared = workspace.debts.find(
-                    (d) => d.id === debt?.shared?.id,
-                );
-                const input = {
-                    id: uid("reminder"),
-                    debtId: debtId || undefined,
-                    person: debt?.person ?? person,
-                    title,
-                    message: message.trim() || undefined,
-                    date,
-                    channel: "in-app" as const,
-                    ...(delivery === "account" && shared
-                        ? {
-                              account: {
-                                  recipientId: shared.debtor.id,
-                                  sharedDebtId: shared.id,
-                                  requestId: deliveryId.current,
-                              },
-                          }
-                        : {}),
-                };
-                const next = addReminder(workspace.state, input);
-                record.current = next.reminders[0];
-            }
-            if (delivery === "account" && !delivered && !scheduleAccount) {
+            if (!message.trim()) throw new Error("Write a reminder message.");
+            if (delivery === "account") {
                 const shared = workspace.debts.find(
                     (d) => d.id === debt?.shared?.id,
                 );
                 if (
                     !eligible ||
+                    !user?.email_verified_at ||
                     !shared ||
-                    shared.creditor.id !== user?.id ||
-                    date !== today()
+                    !recipient ||
+                    shared.debtor.id !== recipient.id ||
+                    shared.creditor.id !== user.id
                 )
                     throw new Error(
-                        "Sending now requires today’s date. Choose Schedule in workspace for a future date.",
+                        "Select a verified recipient and an accepted outstanding debt owed to you.",
                     );
+                const instant = scheduleAccount
+                    ? scheduledInstant(date, time, timezone)
+                    : undefined;
                 setSending(true);
                 setDeliveryError("");
                 try {
-                    record.current = await deliverReminder(
-                        workspace,
+                    await createAccountReminder(
                         session.api,
-                        user!.id,
-                        record.current!,
+                        {
+                            id: deliveryId.current,
+                            person: shared.debtor.display_name,
+                            title,
+                            message: message.trim(),
+                            date,
+                            channel: "in-app",
+                            status: "scheduled",
+                            account: {
+                                recipientId: recipient.id,
+                                sharedDebtId: shared.id,
+                                requestId: deliveryId.current,
+                            },
+                        },
+                        timezone,
+                        instant,
                     );
-                    setDelivered(true);
-                } catch (failure) {
-                    setDeliveryError(describeError(failure));
-                    return false;
+                    await workspace.refresh();
+                    workspace.setMessage(
+                        scheduleAccount
+                            ? "Reminder scheduled for automatic delivery"
+                            : "Reminder delivered",
+                    );
+                    return true;
                 } finally {
                     setSending(false);
                 }
             }
-            const reminder = record.current!;
+            if (date < today())
+                throw new Error("Choose today or a future date.");
             return workspace.save(
-                {
-                    ...workspace.state,
-                    reminders: [
-                        reminder,
-                        ...workspace.state.reminders.filter(
-                            (r) => r.id !== reminder.id,
-                        ),
-                    ],
-                },
-                delivery === "account" && !scheduleAccount
-                    ? "Reminder delivered"
-                    : "Reminder scheduled",
+                addReminder(workspace.state, {
+                    person: debt?.person ?? person,
+                    title,
+                    message: message.trim(),
+                    date,
+                    debtId: debtId || undefined,
+                    channel: "in-app",
+                }),
+                "Personal reminder saved",
             );
         });
     }
@@ -1678,14 +1666,36 @@ export function ReminderForm(props: Props & { debt?: Debt }) {
                         maxLength={2000}
                         editable={!delivered}
                     />
-                    <Field
-                        label="Reminder date"
-                        value={date}
-                        onChangeText={setDate}
-                        placeholder="YYYY-MM-DD"
-                        maxLength={10}
-                        editable={!delivered}
-                    />
+                    {(delivery !== "account" || scheduleAccount) && (
+                        <>
+                            <Field
+                                label="Reminder date"
+                                value={date}
+                                onChangeText={setDate}
+                                placeholder="YYYY-MM-DD"
+                                maxLength={10}
+                                editable={!delivered}
+                            />
+                            {delivery === "account" && (
+                                <>
+                                    <Field
+                                        label="Reminder time (24-hour)"
+                                        value={time}
+                                        onChangeText={setTime}
+                                        placeholder="HH:mm"
+                                        maxLength={5}
+                                    />
+                                    <Field
+                                        label="Time zone"
+                                        value={timezone}
+                                        onChangeText={setTimezone}
+                                        autoCapitalize="none"
+                                        hint="IANA time zone, for example Asia/Manila or America/New_York."
+                                    />
+                                </>
+                            )}
+                        </>
+                    )}
                     {delivery === "account" && (
                         <Choice
                             label="Delivery timing"
@@ -1694,10 +1704,10 @@ export function ReminderForm(props: Props & { debt?: Debt }) {
                                 setScheduleAccount(value === "later")
                             }
                             options={[
-                                { value: "now", label: "Send now" },
+                                { value: "now", label: "Send Now" },
                                 {
                                     value: "later",
-                                    label: "Schedule in workspace",
+                                    label: "Schedule for Later",
                                 },
                             ]}
                         />
@@ -1733,7 +1743,9 @@ export function ReminderForm(props: Props & { debt?: Debt }) {
                     ? "Your reminder was delivered. Save its history below; retrying will not send it again."
                     : delivery === "account" && !scheduleAccount
                       ? "This delivers your message to the other person’s in-app feed and enabled device notifications."
-                      : "This schedules a reminder in your own workspace. Open Reminders to see what is due."}
+                      : delivery === "account"
+                        ? "UtangPH delivers automatically at your chosen date and time, even when your app is closed. The recipient gets an in-app notification and enabled mobile push alerts. Reminders for the same debt are spaced at least an hour apart."
+                        : "This is a private follow-up. Copy or share the message yourself."}
             </Notice>
             <Notice error>{deliveryError}</Notice>
             <Footer

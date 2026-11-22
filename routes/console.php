@@ -13,3 +13,5 @@ Artisan::command('inspire', function (): void {
 
 // Webhook events older than webhooks.retention_days go, with their deliveries and attempts.
 Schedule::command('model:prune', ['--model' => [WebhookEvent::class]])->daily();
+
+Schedule::command('reminders:dispatch')->everyMinute()->withoutOverlapping()->onOneServer();

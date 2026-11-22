@@ -1,3 +1,4 @@
+import type { ServerReminder } from "../../shared/reminders";
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -446,6 +447,7 @@ it("creates a proposal using the selected account ID only after identity confirm
                     sharing_available: true,
                 },
             });
+        if (path === "/v1/reminders") return json([]);
         if (path === "/v1/notifications") return json([]);
         if (path === "/v1/users/search") return json([other]);
         if (path === "/v1/debts" && init?.method === "POST") {
@@ -539,6 +541,7 @@ it("gives separate intentional payments new IDs after a successful save", async 
     const sharing: Sharing = {
         debts: [debt],
         notices: [],
+        reminders: [],
         error: "",
         loading: false,
         refresh: async () => {},
@@ -576,6 +579,7 @@ it("clears a pending confirmation when another debt is opened", async () => {
     const sharing: Sharing = {
         debts: [debt],
         notices: [],
+        reminders: [],
         error: "",
         loading: false,
         refresh: async () => {},
@@ -632,6 +636,7 @@ function reminderAPI(
         failSave = options.failSave ?? false;
     const sends: { body: Record<string, unknown>; key: string | null }[] = [];
     const saves: (typeof state)[] = [];
+    const serverReminders: ServerReminder[] = [];
     const fetcher = vi.fn<typeof fetch>(async (input, init) => {
         const path = new URL(String(input)).pathname;
         if (path.endsWith("/auth/login"))
@@ -664,6 +669,8 @@ function reminderAPI(
                 },
             });
         }
+        if (path.endsWith("/reminders") && init?.method !== "POST")
+            return json(serverReminders);
         if (path.endsWith("/notifications")) return json([]);
         if (path.endsWith("/users/search")) return json([other]);
         if (path.endsWith("/debts") && options.waitForDebts)
@@ -691,6 +698,31 @@ function reminderAPI(
                     403,
                 );
             }
+            if (path === "/v1/reminders") {
+                const row: ServerReminder = {
+                    id: "01KAXQ6PH4B7MYFWKXJPT6KEK8",
+                    sender_id: actor.id,
+                    recipient_id: other.id,
+                    debt_id: record().id,
+                    client_id: body.client_id,
+                    message: body.message,
+                    status: body.delivery === "later" ? "scheduled" : "sent",
+                    revision: 1,
+                    timezone: body.timezone,
+                    scheduled_at: body.scheduled_at ?? new Date().toISOString(),
+                    available_at: body.scheduled_at ?? new Date().toISOString(),
+                    sent_at:
+                        body.delivery === "later"
+                            ? null
+                            : new Date().toISOString(),
+                    notification_id:
+                        body.delivery === "later" ? null : "notice-id",
+                    cancel_reason: null,
+                    created_at: new Date().toISOString(),
+                };
+                serverReminders.push(row);
+                return json({ data: row }, 201);
+            }
             return json({
                 data: {
                     id: "01KAXQ6PH4B7MYFWKXJPT6KEK8",
@@ -704,7 +736,7 @@ function reminderAPI(
         }
         throw new Error("Unexpected request " + path);
     });
-    return { fetcher, sends, saves };
+    return { fetcher, sends, saves, serverReminders };
 }
 async function openAccountReminder() {
     fireEvent.click(
@@ -723,48 +755,50 @@ async function openAccountReminder() {
     return dialog;
 }
 
-it("sends an account reminder from the unified reminder workflow using the shared debt ID and composed message", async () => {
+it("sends an account reminder immediately through the shared backend", async () => {
     const api = reminderAPI();
     await mount(api.fetcher, "/reminders");
-    expect(
-        screen.queryByRole("heading", { name: "Send an account reminder" }),
-    ).toBeNull();
-    expect(
-        screen.queryByRole("heading", { name: "Your private follow-ups" }),
-    ).toBeNull();
     const dialog = await openAccountReminder();
     fireEvent.change(dialog.getByLabelText("Your message"), {
-        target: {
-            value: "Hi Juan, please let me know when dinner payment works for you.",
-        },
+        target: { value: "Hi Juan, please update me about dinner." },
     });
-    fireEvent.change(dialog.getByLabelText("Remind me on"), {
-        target: { value: shiftDate(today(), 5) },
-    });
-    fireEvent.click(dialog.getByRole("button", { name: "Schedule reminder" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Send Now" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(api.sends).toHaveLength(0);
-    expect(api.saves[0].reminders[0]).toMatchObject({
-        status: "scheduled",
-        message:
-            "Hi Juan, please let me know when dinner payment works for you.",
-        account: { recipientId: other.id, sharedDebtId: record().id },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Send to account" }));
-    await screen.findByText(/in their in-app notifications/);
+    expect(api.sends).toHaveLength(1);
     expect(api.sends[0].body).toMatchObject({
-        message: api.saves[0].reminders[0].message,
+        delivery: "now",
+        debt_id: record().id,
         recipient_id: other.id,
+        message: "Hi Juan, please update me about dinner.",
         client_id: expect.any(String),
     });
     expect(api.sends[0].key).toBe(api.sends[0].body.client_id);
-    expect(api.saves.at(-1)?.reminders[0]).toMatchObject({
-        status: "sent",
-        account: { notificationId: "01KAXQ6PH4B7MYFWKXJPT6KEK8" },
-    });
+    expect(api.saves).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: /^Sent/ }));
-    expect(screen.getByText("Sent to account")).toBeTruthy();
-    expect(screen.getByText(api.sends[0].body.message as string)).toBeTruthy();
+    expect(await screen.findByText("Sent to account")).toBeTruthy();
+});
+
+it("schedules an account reminder with a precise time and zone for automatic delivery", async () => {
+    const api = reminderAPI();
+    await mount(api.fetcher, "/reminders");
+    const dialog = await openAccountReminder();
+    fireEvent.change(dialog.getByLabelText("Delivery timing"), {
+        target: { value: "later" },
+    });
+    fireEvent.change(dialog.getByLabelText("Delivery date and time"), {
+        target: { value: "2099-01-01T09:30" },
+    });
+    fireEvent.click(dialog.getByRole("button", { name: "Schedule reminder" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(api.sends).toHaveLength(1);
+    expect(api.sends[0].body).toMatchObject({
+        delivery: "later",
+        timezone: "Asia/Manila",
+        scheduled_at: "2099-01-01T01:30:00.000Z",
+    });
+    expect(api.serverReminders[0].status).toBe("scheduled");
+    expect(api.saves).toHaveLength(0);
+    expect(await screen.findByText("Automatic delivery")).toBeTruthy();
 });
 
 it("allows account reminders only for accepted outstanding debts where the viewer is creditor", async () => {
@@ -788,7 +822,7 @@ it("allows account reminders only for accepted outstanding debts where the viewe
     expect(
         (
             dialog.getByRole("button", {
-                name: "Schedule reminder",
+                name: "Send Now",
             }) as HTMLButtonElement
         ).disabled,
     ).toBe(true);

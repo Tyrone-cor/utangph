@@ -276,6 +276,7 @@ it("excludes shared projections while preserving transferred source history on p
             return response(state, 2);
         }
         if (String(input).includes("/debts?")) return Response.json([debt]);
+        if (String(input).includes("/reminders?")) return Response.json([]);
         if (String(input).includes("/notifications?")) return Response.json([]);
         return response(state, 1, true);
     });

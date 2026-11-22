@@ -1,6 +1,8 @@
 import type { ApiClient } from "@untangph/api-client";
 import type { AppState, Attachment, Debt } from "./finance";
 import { formatMoney as money } from "./finance";
+import { projectReminder } from "./reminders";
+import type { ServerReminder } from "./reminders";
 
 export interface Account {
     id: string;
@@ -91,6 +93,7 @@ export function projectSharing(
     debts: SharedDebt[],
     notices: AccountNotice[],
     userId: string,
+    reminders: ServerReminder[] = [],
 ): AppState {
     const transferred = new Set(
         debts.filter((d) => d.source_linked_at).map((d) => d.source_record_id),
@@ -124,6 +127,16 @@ export function projectSharing(
     });
     return {
         ...privateState,
+        reminders: [
+            ...reminders.map((row) => projectReminder(row, debts)),
+            ...privateState.reminders.filter(
+                (draft) =>
+                    !draft.serverId &&
+                    !reminders.some(
+                        (row) => row.client_id === draft.account?.requestId,
+                    ),
+            ),
+        ],
         debts: [
             ...projected,
             ...privateState.debts.filter((d) => !transferred.has(d.id)),
@@ -160,6 +173,7 @@ export function privateChanges(
     );
     return {
         ...next,
+        reminders: next.reminders.filter((reminder) => !reminder.serverId),
         debts: [
             ...next.debts.filter(
                 (d) => !d.shared && !protectedSources.has(d.id),

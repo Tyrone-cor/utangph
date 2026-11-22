@@ -1,3 +1,9 @@
+import {
+    reminderSchedule,
+    scheduleParts,
+    scheduledInstant,
+} from "../../shared/reminders";
+import type { ReminderChange } from "../../shared/reminders";
 import { useRef, useState } from "react";
 import { describeError } from "@untangph/auth";
 import type { FormEvent } from "react";
@@ -926,6 +932,7 @@ export function RemindersPage({
     open,
     onSave,
     sendAccount,
+    changeAccount,
 }: {
     state: AppState;
     open: (m: Modal) => void;
@@ -934,6 +941,10 @@ export function RemindersPage({
         message: string,
     ) => void | boolean | Promise<boolean>;
     sendAccount?: (reminder: Reminder) => Promise<Reminder>;
+    changeAccount?: (
+        reminder: Reminder,
+        change: ReminderChange,
+    ) => Promise<Reminder>;
 }) {
     const [tab, setTab] = useState("scheduled"),
         [error, setError] = useState(""),
@@ -953,15 +964,17 @@ export function RemindersPage({
             const sent =
                 receipts.current.get(key) ?? (await sendAccount(reminder));
             receipts.current.set(key, sent);
-            const saved = await onSave(
-                {
-                    ...state,
-                    reminders: state.reminders.map((item) =>
-                        item.id === reminder.id ? sent : item,
-                    ),
-                },
-                "Reminder sent to " + reminder.person,
-            );
+            const saved = sent.serverId
+                ? true
+                : await onSave(
+                      {
+                          ...state,
+                          reminders: state.reminders.map((item) =>
+                              item.id === reminder.id ? sent : item,
+                          ),
+                      },
+                      "Reminder sent to " + reminder.person,
+                  );
             if (saved === false)
                 throw new Error(
                     "The account received your reminder, but its history could not be saved. Retry this action to save the receipt safely.",
@@ -980,6 +993,26 @@ export function RemindersPage({
         } finally {
             setSending(null);
             inFlight.current = false;
+        }
+    }
+    async function change(reminder: Reminder, update: ReminderChange) {
+        if (!changeAccount || inFlight.current) return;
+        inFlight.current = true;
+        setSending(reminder.id);
+        setError("");
+        try {
+            await changeAccount(reminder, update);
+            setEditing(null);
+            setNotice(
+                update.action === "cancel"
+                    ? "Reminder cancelled"
+                    : "Reminder updated",
+            );
+        } catch (e) {
+            setError(describeError(e));
+        } finally {
+            inFlight.current = false;
+            setSending(null);
         }
     }
     return (
@@ -1085,6 +1118,30 @@ export function RemindersPage({
                                 </span>
                             </div>
                             <blockquote>{r.message}</blockquote>
+                            {r.serverId && r.status === "scheduled" && (
+                                <p className="caption">
+                                    Automatic delivery
+                                    {r.availableAt &&
+                                    r.scheduledAt &&
+                                    r.availableAt > r.scheduledAt
+                                        ? " · Waiting for the one-hour reminder limit"
+                                        : ""}
+                                </p>
+                            )}
+                            {r.cancelReason === "debt_unavailable" && (
+                                <p className="caption">
+                                    Cancelled because the debt is settled,
+                                    inactive, or an account is no longer
+                                    verified.
+                                </p>
+                            )}
+                            {r.account &&
+                                !r.serverId &&
+                                r.status === "scheduled" && (
+                                    <p className="caption">
+                                        Saved manual draft. Send it when ready.
+                                    </p>
+                                )}
                             {editing === r.id && tab === "scheduled" && (
                                 <form
                                     className="goal-form"
@@ -1097,6 +1154,32 @@ export function RemindersPage({
                                                 data.get("message"),
                                             ).trim(),
                                             date = String(data.get("date"));
+                                        if (r.serverId) {
+                                            try {
+                                                const local = String(
+                                                        data.get(
+                                                            "scheduled_local",
+                                                        ),
+                                                    ).split("T"),
+                                                    zone = String(
+                                                        data.get("timezone"),
+                                                    );
+                                                await change(r, {
+                                                    action: "update",
+                                                    message,
+                                                    timezone: zone,
+                                                    scheduled_at:
+                                                        scheduledInstant(
+                                                            local[0],
+                                                            local[1],
+                                                            zone,
+                                                        ),
+                                                });
+                                            } catch (e) {
+                                                setError((e as Error).message);
+                                            }
+                                            return;
+                                        }
                                         if (!message || date < today()) {
                                             setError(
                                                 "Add a message and choose today or a future date.",
@@ -1141,17 +1224,51 @@ export function RemindersPage({
                                             maxLength={2000}
                                         />
                                     </label>
-                                    <label className="field-label">
-                                        Remind me on
-                                        <input
-                                            className="field"
-                                            name="date"
-                                            type="date"
-                                            min={today()}
-                                            defaultValue={r.date}
-                                            required
-                                        />
-                                    </label>
+                                    {r.serverId ? (
+                                        <>
+                                            <label className="field-label">
+                                                Delivery date and time
+                                                <input
+                                                    className="field"
+                                                    name="scheduled_local"
+                                                    type="datetime-local"
+                                                    defaultValue={(() => {
+                                                        const p = scheduleParts(
+                                                            r.scheduledAt!,
+                                                            r.timezone!,
+                                                        );
+                                                        return (
+                                                            p.date +
+                                                            "T" +
+                                                            p.time
+                                                        );
+                                                    })()}
+                                                    required
+                                                />
+                                            </label>
+                                            <label className="field-label">
+                                                Time zone
+                                                <input
+                                                    className="field"
+                                                    name="timezone"
+                                                    defaultValue={r.timezone}
+                                                    required
+                                                />
+                                            </label>
+                                        </>
+                                    ) : (
+                                        <label className="field-label">
+                                            Remind me on
+                                            <input
+                                                className="field"
+                                                name="date"
+                                                type="date"
+                                                min={today()}
+                                                defaultValue={r.date}
+                                                required
+                                            />
+                                        </label>
+                                    )}
                                     <div className="form-actions">
                                         <button
                                             type="button"
@@ -1180,7 +1297,9 @@ export function RemindersPage({
                             <div className="reminder-card-footer">
                                 <span>
                                     <Icon name="calendar" size={15} />
-                                    {formatDate(r.date)}
+                                    {r.serverId
+                                        ? reminderSchedule(r)
+                                        : formatDate(r.date)}
                                 </span>
                                 {tab === "scheduled" && (
                                     <>
@@ -1217,10 +1336,17 @@ export function RemindersPage({
                                                 )
                                             }
                                             onClick={() =>
-                                                onSave(
-                                                    cancelReminder(state, r.id),
-                                                    "Reminder cancelled",
-                                                )
+                                                r.serverId
+                                                    ? void change(r, {
+                                                          action: "cancel",
+                                                      })
+                                                    : onSave(
+                                                          cancelReminder(
+                                                              state,
+                                                              r.id,
+                                                          ),
+                                                          "Reminder cancelled",
+                                                      )
                                             }
                                         >
                                             Cancel
@@ -1304,10 +1430,10 @@ export function RemindersPage({
             <div className="info-note">
                 <Icon name="info" size={17} />
                 <span>
-                    Reminders stay scheduled until you send them. Account
-                    reminders deliver your message to the selected user's in-app
-                    notifications; private follow-ups can be copied and shared
-                    yourself. Future dates do not trigger automatic delivery.
+                    Account reminders send now or automatically at the scheduled
+                    date and time. Recipients receive in-app notifications and
+                    enabled mobile push alerts. Private follow-ups can be copied
+                    and shared yourself.
                 </span>
             </div>
         </>

@@ -459,7 +459,7 @@ it("preserves existing profile photos, payment QR codes, and unrelated preferenc
     });
 });
 
-it("keeps an account reminder delivery receipt when its history save fails, without sending twice", async () => {
+it("stores immediate account reminders on the backend without a private history save", async () => {
     const state = workspace(
         addDebt(workspace().state, {
             id: "linked-shared",
@@ -487,7 +487,10 @@ it("keeps an account reminder delivery receipt when its history save fails, with
     api.request.mockResolvedValue({
         body: {
             data: {
-                id: "notification",
+                id: "reminder",
+                status: "sent",
+                revision: 2,
+                notification_id: "notification",
                 kind: "reminder",
                 debt_id: "shared",
                 sender_id: "owner",
@@ -505,23 +508,20 @@ it("keeps an account reminder delivery receipt when its history save fails, with
         />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Send reminder" }));
-    await waitFor(() =>
-        expect(
-            screen.getByRole("button", { name: "Save delivery history" }),
-        ).toBeTruthy(),
-    );
-    expect(done).not.toHaveBeenCalled();
-    fireEvent.click(
-        screen.getByRole("button", { name: "Save delivery history" }),
-    );
     await waitFor(() => expect(done).toHaveBeenCalledOnce());
     expect(api.request).toHaveBeenCalledOnce();
-    const saved: AppState = vi.mocked(state.save).mock.calls[1][0];
-    expect(saved.reminders[0]).toMatchObject({
-        status: "sent",
-        message: "Personal message",
-        account: { notificationId: "notification" },
-    });
+    expect(api.request).toHaveBeenCalledWith(
+        "/reminders",
+        expect.objectContaining({
+            body: expect.objectContaining({
+                delivery: "now",
+                debt_id: "shared",
+                recipient_id: "other",
+            }),
+        }),
+    );
+    expect(state.save).not.toHaveBeenCalled();
+    expect(state.refresh).toHaveBeenCalledOnce();
 });
 
 it("saves a selected profile photo without losing payment details, and supports removal", async () => {
@@ -634,6 +634,9 @@ it("schedules future account reminders without sending them immediately", async 
             outstanding: 10000,
         },
     ] as Workspace["debts"];
+    api.request.mockResolvedValue({
+        body: { data: { id: "scheduled", status: "scheduled", revision: 1 } },
+    });
     render(
         <ReminderForm
             workspace={state}
@@ -641,16 +644,23 @@ it("schedules future account reminders without sending them immediately", async 
             onDone={vi.fn()}
         />,
     );
-    fireEvent.click(
-        screen.getByRole("button", { name: "Schedule in workspace" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Schedule for Later" }));
     fill("Reminder date", "2099-01-01");
+    fill("Reminder time (24-hour)", "09:30");
     fireEvent.click(screen.getByRole("button", { name: "Schedule reminder" }));
-    await waitFor(() => expect(state.save).toHaveBeenCalledOnce());
-    expect(api.request).not.toHaveBeenCalled();
-    expect(vi.mocked(state.save).mock.calls[0][0].reminders[0]).toMatchObject({
-        status: "scheduled",
-        date: "2099-01-01",
-        account: { recipientId: "other", sharedDebtId: "shared" },
-    });
+    await waitFor(() => expect(api.request).toHaveBeenCalledOnce());
+    expect(state.save).not.toHaveBeenCalled();
+    expect(api.request).toHaveBeenCalledWith(
+        "/reminders",
+        expect.objectContaining({
+            body: expect.objectContaining({
+                delivery: "later",
+                scheduled_at: "2099-01-01T01:30:00.000Z",
+                timezone: "Asia/Manila",
+                debt_id: "shared",
+                recipient_id: "other",
+            }),
+        }),
+    );
+    await waitFor(() => expect(state.refresh).toHaveBeenCalledOnce());
 });

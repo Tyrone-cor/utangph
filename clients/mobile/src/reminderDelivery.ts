@@ -1,5 +1,9 @@
 import type { ApiClient } from "@untangph/api-client";
 import type { Reminder } from "../../shared/finance";
+import {
+    updateAccountReminder,
+    projectReminder,
+} from "../../shared/reminders";
 import type { AccountNotice, SharedDebt } from "../../shared/sharing";
 
 export async function deliverReminder(
@@ -8,6 +12,13 @@ export async function deliverReminder(
     userId: string,
     reminder: Reminder,
 ): Promise<Reminder> {
+    if (reminder.serverId) {
+        const row = await updateAccountReminder(api, reminder, {
+            action: "send",
+        });
+
+        return projectReminder(row, workspace.debts);
+    }
     const account = reminder.account;
     const debt = workspace.debts.find((d) => d.id === account?.sharedDebtId);
     if (

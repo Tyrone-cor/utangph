@@ -113,6 +113,7 @@ async function mount(
             });
         }
         if (path.endsWith("/debts")) return Response.json([debt]);
+        if (path.endsWith("/reminders")) return Response.json([]);
         if (path.endsWith("/notifications")) return Response.json([]);
         return Response.json({
             data: user,
@@ -163,7 +164,9 @@ it.each(["creditor", "debtor"] as const)(
         expect(otherCard.querySelector("img")).toBeNull();
         expect(otherCard.textContent).toContain("Other Person");
         expect(otherCard.textContent).not.toContain("@");
-        expect(document.body.textContent).not.toContain("legacy_private_handle");
+        expect(document.body.textContent).not.toContain(
+            "legacy_private_handle",
+        );
         expect(debt[role].avatar).toBeNull();
     },
 );

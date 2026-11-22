@@ -105,6 +105,12 @@ export interface Bill extends SplitInput {
 }
 export interface Reminder {
     id: string;
+    serverId?: string;
+    revision?: number;
+    scheduledAt?: string;
+    availableAt?: string;
+    timezone?: string;
+    cancelReason?: string;
     debtId?: string;
     person: string;
     title: string;

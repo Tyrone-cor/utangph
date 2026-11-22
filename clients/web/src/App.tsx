@@ -18,6 +18,7 @@ import {
     AccountDebtForm,
     UnifiedReminderForm,
     deliverAccountReminder,
+    changeAccountReminder,
     LinkedDebtDetail,
     ManualLinkPanel,
     DebtInvitationPage,
@@ -545,6 +546,7 @@ function Workspace({ demo, page }: { demo: boolean; page: Page }) {
               sharing.debts,
               sharing.notices,
               user?.id ?? "",
+              sharing.reminders,
           );
     const sharedDebt = sharing.debts.find(
         (d) =>
@@ -668,6 +670,7 @@ function Workspace({ demo, page }: { demo: boolean; page: Page }) {
         const due = state.reminders.filter(
             (reminder) =>
                 reminder.status === "scheduled" &&
+                !reminder.serverId &&
                 reminder.date <= day &&
                 (!reminder.debtId ||
                     state.debts.some(
@@ -1470,6 +1473,13 @@ function Workspace({ demo, page }: { demo: boolean; page: Page }) {
                                     state={state}
                                     open={open}
                                     onSave={(s, m) => commit(s, m)}
+                                    changeAccount={(reminder, change) =>
+                                        changeAccountReminder(
+                                            sharing,
+                                            reminder,
+                                            change,
+                                        )
+                                    }
                                     sendAccount={
                                         sharingAvailable &&
                                         !sharing.loading &&

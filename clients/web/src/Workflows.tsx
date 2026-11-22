@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { scheduleParts, scheduledInstant } from "../../shared/reminders";
+import type { Reminder } from "./finance";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Icon } from "./Icons";
 import {
@@ -1304,6 +1306,11 @@ function reminderText(debt: Debt | undefined, person: string, tone: string) {
           : `Hi ${name}! Friendly reminder lang about ${amount}${description}. Please let me know if we need to discuss the payment schedule. Thank you!`;
 }
 export interface ReminderAccountDelivery {
+    create: (
+        reminder: Reminder,
+        timezone: string,
+        scheduledAt?: string,
+    ) => Promise<void>;
     picker: ReactNode;
     recipient: { id: string; name: string } | null;
     debts: Debt[];
@@ -1328,6 +1335,15 @@ export function ReminderForm({
         [delivery, setDelivery] = useState(
             accountDelivery?.initialDebtId ? "account" : "private",
         );
+    const [timing, setTiming] = useState("now");
+    const [timezone, setTimezone] = useState("Asia/Manila");
+    const [busy, setBusy] = useState(false);
+    const active = useRef(false);
+    const requestId = useRef(crypto.randomUUID());
+    const nextTime = scheduleParts(
+        new Date(Date.now() + 3600000).toISOString(),
+        "Asia/Manila",
+    );
     const isAccount = delivery === "account";
     useEffect(() => {
         if (!isAccount || !accountDelivery) return;
@@ -1351,12 +1367,13 @@ export function ReminderForm({
                 description="Keep the friendship. Skip the awkwardness."
             />
             <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                     e.preventDefault();
+                    if (active.current) return;
                     const d = new FormData(e.currentTarget);
                     try {
-                        const date = value(d, "date");
-                        if (date < today())
+                        const date = isAccount ? today() : value(d, "date");
+                        if (!isAccount && date < today())
                             throw new Error("Choose today or a future date.");
                         if (!message.trim())
                             throw new Error("Write a reminder message.");
@@ -1372,33 +1389,54 @@ export function ReminderForm({
                             throw new Error(
                                 "Select a verified recipient and an accepted shared debt with an outstanding balance. Verify your own email before sending account reminders.",
                             );
-                        onSave(
-                            addReminder(state, {
-                                person,
-                                title:
-                                    debt?.description || "Friendly follow-up",
-                                debtId: isAccount ? undefined : id || undefined,
-                                message: message.trim(),
-                                date,
-                                channel: "in-app",
-                                account:
-                                    isAccount &&
-                                    accountDelivery?.recipient &&
-                                    debt?.shared
-                                        ? {
-                                              recipientId:
-                                                  accountDelivery.recipient.id,
-                                              sharedDebtId: debt.shared.id,
-                                              requestId: crypto.randomUUID(),
-                                          }
-                                        : undefined,
-                            }),
-                            isAccount
-                                ? "Account reminder scheduled. Send it from your Scheduled reminders when ready."
-                                : "Reminder scheduled in your workspace.",
-                        );
+                        const next = addReminder(state, {
+                            person,
+                            title: debt?.description || "Friendly follow-up",
+                            debtId: isAccount ? undefined : id || undefined,
+                            message: message.trim(),
+                            date,
+                            channel: "in-app",
+                            account:
+                                isAccount &&
+                                accountDelivery?.recipient &&
+                                debt?.shared
+                                    ? {
+                                          recipientId:
+                                              accountDelivery.recipient.id,
+                                          sharedDebtId: debt.shared.id,
+                                          requestId: requestId.current,
+                                      }
+                                    : undefined,
+                        });
+                        if (isAccount && accountDelivery) {
+                            const local = value(d, "scheduled_local").split(
+                                "T",
+                            );
+                            const instant =
+                                timing === "later"
+                                    ? scheduledInstant(
+                                          local[0],
+                                          local[1],
+                                          timezone,
+                                      )
+                                    : undefined;
+                            active.current = true;
+                            setBusy(true);
+                            await accountDelivery.create(
+                                next.reminders[0],
+                                timezone,
+                                instant,
+                            );
+                        } else
+                            onSave(
+                                next,
+                                "Reminder scheduled in your workspace.",
+                            );
                     } catch (f) {
                         setError((f as Error).message);
+                    } finally {
+                        active.current = false;
+                        setBusy(false);
                     }
                 }}
             >
@@ -1564,35 +1602,90 @@ export function ReminderForm({
                     <Icon name={copied ? "check" : "copy"} size={16} />
                     {copied ? "Copied — ready to share" : "Copy message"}
                 </button>
-                <Field label="Remind me on">
-                    <input
-                        className="field"
-                        name="date"
-                        type="date"
-                        min={today()}
-                        defaultValue={shiftDate(today(), 1)}
-                        required
-                    />
-                </Field>
+                {isAccount ? (
+                    <>
+                        <Field label="Delivery timing">
+                            <select
+                                className="field"
+                                value={timing}
+                                onChange={(e) => setTiming(e.target.value)}
+                                disabled={busy}
+                            >
+                                <option value="now">Send Now</option>
+                                <option value="later">
+                                    Schedule for Later
+                                </option>
+                            </select>
+                        </Field>
+                        {timing === "later" && (
+                            <>
+                                <Field label="Delivery date and time">
+                                    <input
+                                        className="field"
+                                        name="scheduled_local"
+                                        type="datetime-local"
+                                        defaultValue={
+                                            nextTime.date + "T" + nextTime.time
+                                        }
+                                        required
+                                        disabled={busy}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Time zone"
+                                    hint="Use an IANA time zone, for example Asia/Manila or America/New_York."
+                                >
+                                    <input
+                                        className="field"
+                                        value={timezone}
+                                        onChange={(e) =>
+                                            setTimezone(e.target.value)
+                                        }
+                                        required
+                                        disabled={busy}
+                                    />
+                                </Field>
+                            </>
+                        )}
+                    </>
+                ) : (
+                    <Field label="Remind me on">
+                        <input
+                            className="field"
+                            name="date"
+                            type="date"
+                            min={today()}
+                            defaultValue={shiftDate(today(), 1)}
+                            required
+                        />
+                    </Field>
+                )}
                 <div className="info-note">
                     <Icon name="info" size={16} />
                     <span>
                         {isAccount
-                            ? "This reminder stays scheduled until you choose Send to account in your Scheduled reminders. Your personalized message will appear in the selected account’s notifications. Future dates do not trigger automatic delivery."
+                            ? "Send now or let UtangPH deliver automatically at the scheduled time, even when your app is closed. The recipient receives an in-app notification and enabled mobile push alerts. Reminders for the same debt are spaced at least an hour apart."
                             : "This is a private follow-up in your workspace. Copy and send the message yourself; it does not notify a registered account."}
                     </span>
                 </div>
                 <ErrorNotice error={error} />
                 <Actions
                     onClose={onClose}
-                    label="Schedule reminder"
+                    label={
+                        busy
+                            ? "Saving…"
+                            : isAccount && timing === "now"
+                              ? "Send Now"
+                              : "Schedule reminder"
+                    }
                     disabled={
-                        isAccount &&
-                        (!accountDelivery?.verified ||
-                            !accountDelivery.recipient ||
-                            !accountDelivery.debts.some(
-                                (item) => item.id === id,
-                            ))
+                        busy ||
+                        (isAccount &&
+                            (!accountDelivery?.verified ||
+                                !accountDelivery.recipient ||
+                                !accountDelivery.debts.some(
+                                    (item) => item.id === id,
+                                )))
                     }
                 />
             </form>

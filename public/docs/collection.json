@@ -2044,6 +2044,251 @@
             ]
         },
         {
+            "name": "Reminders",
+            "description": "",
+            "item": [
+                {
+                    "name": "Create Reminder",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/reminders",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/reminders"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "reminder-request-1"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"debt_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"recipient_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"client_id\":\"24b9ff08-2b6b-4345-9e60-7adc5c50b5dd\",\"message\":\"Hi Juan, could you update me about dinner? Thank you!\",\"delivery\":\"later\",\"timezone\":\"Asia\\\/Manila\",\"scheduled_at\":\"2026-12-01T01:00:00+00:00\"}"
+                        },
+                        "description": "Send a payment reminder now or schedule automatic delivery for a future instant. Call this after choosing a verified debtor of an accepted outstanding shared debt; provide a stable client UUID for retries and an ISO 8601 timestamp with an offset for later delivery. Returns the persistent sender-owned reminder, whose in-app notification and enabled device push are delivered together without either app remaining open."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK8\",\"sender_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"recipient_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"debt_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"client_id\":\"24b9ff08-2b6b-4345-9e60-7adc5c50b5dd\",\"message\":\"Hi Juan, could you update me about dinner? Thank you!\",\"timezone\":\"Asia\\\/Manila\",\"scheduled_at\":\"2026-12-01T01:00:00+00:00\",\"available_at\":\"2026-12-01T01:00:00+00:00\",\"status\":\"scheduled\",\"sent_at\":null,\"notification_id\":null,\"cancel_reason\":null,\"revision\":1,\"created_at\":\"2026-11-22T01:00:00+00:00\"}}",
+                            "name": "Persistent reminder with its current delivery status."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped reminder or debt was not found.\"}",
+                            "name": "The account-scoped reminder or debt was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The reminder changed, is closed, or a payment reminder was sent recently.\"}",
+                            "name": "The reminder changed, is closed, or a payment reminder was sent recently."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"Choose a valid message, recipient and future date with an explicit offset.\",\"errors\":{\"scheduled_at\":[\"Choose a future date and time.\"]}}",
+                            "name": "Choose a valid message, recipient and future date with an explicit offset."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "List Reminders",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/reminders",
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "25",
+                                    "description": "Maximum reminders per page. Must be at least 1. Must not be greater than 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "",
+                                    "description": "Opaque cursor from the next Link header. Must not be greater than 500 characters.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/v1\/reminders?per_page=25&cursor="
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "List persistent reminders created by the signed-in sender across web and mobile. Refresh this cursor-paginated collection to see automatic delivery, cancellation and edited schedules without saving reminder projections into the private workspace. Returns scheduled, sent and cancelled reminders newest first with UTC delivery instants and the selected display time zone."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "[{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK8\",\"sender_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"recipient_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"debt_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"client_id\":\"24b9ff08-2b6b-4345-9e60-7adc5c50b5dd\",\"message\":\"Hi Juan, could you update me about dinner? Thank you!\",\"timezone\":\"Asia\\\/Manila\",\"scheduled_at\":\"2026-12-01T01:00:00+00:00\",\"available_at\":\"2026-12-01T01:00:00+00:00\",\"status\":\"scheduled\",\"sent_at\":null,\"notification_id\":null,\"cancel_reason\":null,\"revision\":1,\"created_at\":\"2026-11-22T01:00:00+00:00\"}]",
+                            "name": "Persistent reminder page with its current delivery status."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped reminder or debt was not found.\"}",
+                            "name": "The account-scoped reminder or debt was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The reminder changed, is closed, or a payment reminder was sent recently.\"}",
+                            "name": "The reminder changed, is closed, or a payment reminder was sent recently."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"Choose a valid message, recipient and future date with an explicit offset.\",\"errors\":{\"scheduled_at\":[\"Choose a future date and time.\"]}}",
+                            "name": "Choose a valid message, recipient and future date with an explicit offset."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                },
+                {
+                    "name": "Update Reminder",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/reminders\/:reminder",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/reminders\/:reminder",
+                            "variable": [
+                                {
+                                    "id": "reminder",
+                                    "key": "reminder",
+                                    "value": "01KAXQ6PH4B7MYFWKXJPT6KEK8",
+                                    "description": "Sender-owned reminder ULID."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "reminder-request-1"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"action\":\"update\",\"revision\":1,\"message\":\"Hi Juan, could you update me about dinner? Thank you!\",\"timezone\":\"Asia\\\/Manila\",\"scheduled_at\":\"2026-12-01T01:00:00+00:00\"}"
+                        },
+                        "description": "Edit a pending reminder, cancel it, or send it immediately. Submit the current revision to protect changes made on another device; sending and cancellation reuse completed results safely while sent reminders cannot be edited. Returns the authoritative reminder status, notification identifier and updated revision after the transaction commits."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK8\",\"sender_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK4\",\"recipient_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"debt_id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK5\",\"client_id\":\"24b9ff08-2b6b-4345-9e60-7adc5c50b5dd\",\"message\":\"Hi Juan, could you update me about dinner? Thank you!\",\"timezone\":\"Asia\\\/Manila\",\"scheduled_at\":\"2026-12-01T01:00:00+00:00\",\"available_at\":\"2026-12-01T01:00:00+00:00\",\"status\":\"scheduled\",\"sent_at\":null,\"notification_id\":null,\"cancel_reason\":null,\"revision\":1,\"created_at\":\"2026-11-22T01:00:00+00:00\"}}",
+                            "name": "Persistent reminder with its current delivery status."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentication is required.\"}",
+                            "name": "Authentication is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"The token ability or account role does not permit this action.\"}",
+                            "name": "The token ability or account role does not permit this action."
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"The account-scoped reminder or debt was not found.\"}",
+                            "name": "The account-scoped reminder or debt was not found."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"The reminder changed, is closed, or a payment reminder was sent recently.\"}",
+                            "name": "The reminder changed, is closed, or a payment reminder was sent recently."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"Choose a valid message, recipient and future date with an explicit offset.\",\"errors\":{\"scheduled_at\":[\"Choose a future date and time.\"]}}",
+                            "name": "Choose a valid message, recipient and future date with an explicit offset."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/too-many-requests\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"The account rate limit was exceeded.\"}",
+                            "name": "The account rate limit was exceeded."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Users",
             "description": "",
             "item": [

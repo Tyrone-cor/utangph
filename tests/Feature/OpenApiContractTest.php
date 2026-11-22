@@ -513,6 +513,9 @@ it('validates the runtime account-linking operations against their published sch
     $run($owner, 'POST', '/v1/debts/{debt}/payments/{payment}/review', $path . '/payments/' . $payment . '/review', ['action' => 'confirm']);
     $run($owner, 'GET', '/v1/debts/{debt}', $path);
     $run($other, 'GET', '/v1/debts', '/v1/debts');
+    $reminder = $run($owner, 'POST', '/v1/reminders', '/v1/reminders', ['debt_id' => $id, 'recipient_id' => $other->id, 'client_id' => (string) Str::uuid(), 'message' => 'Scheduled contract reminder', 'delivery' => 'later', 'timezone' => 'Asia/Manila', 'scheduled_at' => now()->addDay()->toAtomString()])->json('data.id');
+    $run($owner, 'GET', '/v1/reminders', '/v1/reminders');
+    $run($owner, 'PUT', '/v1/reminders/{reminder}', '/v1/reminders/' . $reminder, ['action' => 'cancel', 'revision' => 1]);
     $notice = $run($owner, 'POST', '/v1/debts/{debt}/reminders', $path . '/reminders', ['message' => 'Could you update me about our dinner balance? Thank you!', 'client_id' => (string) Str::uuid(), 'recipient_id' => $other->id])->json('data.id');
     $run($other, 'GET', '/v1/notifications', '/v1/notifications');
     $run($other, 'POST', '/v1/notifications/read', '/v1/notifications/read', ['ids' => [$notice]]);

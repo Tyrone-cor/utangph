@@ -1,3 +1,9 @@
+import {
+    updateAccountReminder,
+    scheduleParts,
+    scheduledInstant,
+} from "../../shared/reminders";
+import type { ReminderChange } from "../../shared/reminders";
 import { deliverReminder } from "./reminderDelivery";
 import { useRef, useState } from "react";
 import { Alert, Share, Text, View } from "react-native";
@@ -479,6 +485,15 @@ export function ReminderActions({
     const [editing, setEditing] = useState(false),
         [message, setMessage] = useState(reminder.message ?? ""),
         [date, setDate] = useState(reminder.date),
+        [time, setTime] = useState(
+            reminder.scheduledAt
+                ? scheduleParts(
+                      reminder.scheduledAt,
+                      reminder.timezone ?? "Asia/Manila",
+                  ).time
+                : "09:00",
+        ),
+        [timezone, setTimezone] = useState(reminder.timezone ?? "Asia/Manila"),
         [busy, setBusy] = useState(false),
         [error, setError] = useState("");
     const active = useRef(false),
@@ -499,19 +514,42 @@ export function ReminderActions({
                 ));
             receipt.current = sent;
             onDelivered?.();
-            const saved = await workspace.save(
-                {
-                    ...workspace.state,
-                    reminders: workspace.state.reminders.map((r) =>
-                        r.id === reminder.id ? sent : r,
-                    ),
-                },
-                "Reminder sent",
-            );
+            const saved = sent.serverId
+                ? (await workspace.refresh(), true)
+                : await workspace.save(
+                      {
+                          ...workspace.state,
+                          reminders: workspace.state.reminders.map((r) =>
+                              r.id === reminder.id ? sent : r,
+                          ),
+                      },
+                      "Reminder sent",
+                  );
             if (!saved)
                 throw new Error(
                     "Your reminder was delivered. Retry to save its history safely.",
                 );
+        } catch (e) {
+            setError(errorMessage(e));
+        } finally {
+            active.current = false;
+            setBusy(false);
+        }
+    }
+    async function changeServer(change: ReminderChange) {
+        if (active.current || workspace.busy) return;
+        active.current = true;
+        setBusy(true);
+        setError("");
+        try {
+            await updateAccountReminder(session.api, reminder, change);
+            await workspace.refresh();
+            setEditing(false);
+            workspace.setMessage(
+                change.action === "cancel"
+                    ? "Reminder cancelled"
+                    : "Reminder updated",
+            );
         } catch (e) {
             setError(errorMessage(e));
         } finally {
@@ -561,6 +599,17 @@ export function ReminderActions({
                             onPress={() => void send()}
                         />
                     )}
+                    {reminder.serverId && (
+                        <Button
+                            title="Cancel reminder"
+                            danger
+                            compact
+                            disabled={workspace.busy || busy}
+                            onPress={() =>
+                                void changeServer({ action: "cancel" })
+                            }
+                        />
+                    )}
                     <Button
                         title={editing ? "Close editor" : "Edit reminder"}
                         icon="edit"
@@ -584,10 +633,47 @@ export function ReminderActions({
                                 onChangeText={setDate}
                                 placeholder="YYYY-MM-DD"
                             />
+                            {reminder.serverId && (
+                                <>
+                                    <Field
+                                        label="Reminder time (24-hour)"
+                                        value={time}
+                                        onChangeText={setTime}
+                                        placeholder="HH:mm"
+                                    />
+                                    <Field
+                                        label="Time zone"
+                                        value={timezone}
+                                        onChangeText={setTimezone}
+                                        autoCapitalize="none"
+                                    />
+                                </>
+                            )}
                             <Button
                                 title="Save reminder changes"
                                 disabled={workspace.busy || busy}
                                 onPress={() => {
+                                    if (reminder.serverId) {
+                                        try {
+                                            if (!message.trim())
+                                                throw new Error(
+                                                    "Write a reminder message.",
+                                                );
+                                            void changeServer({
+                                                action: "update",
+                                                message: message.trim(),
+                                                timezone,
+                                                scheduled_at: scheduledInstant(
+                                                    date,
+                                                    time,
+                                                    timezone,
+                                                ),
+                                            });
+                                        } catch (e) {
+                                            setError(errorMessage(e));
+                                        }
+                                        return;
+                                    }
                                     if (
                                         !message.trim() ||
                                         !validFilterDate(date) ||

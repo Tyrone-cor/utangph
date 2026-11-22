@@ -26,6 +26,9 @@ tags:
     name: Push
     description: ''
   -
+    name: Reminders
+    description: ''
+  -
     name: Users
     description: ''
   -
@@ -5885,6 +5888,854 @@ paths:
         name: subscription
         description: 'The subscription.'
         example: 58C6f7nnFCJ9M6rjyc6rTKMzn6
+        required: true
+        schema:
+          type: string
+  /v1/reminders:
+    post:
+      summary: 'Create Reminder'
+      operationId: createReminder
+      description: 'Send a payment reminder now or schedule automatic delivery for a future instant. Call this after choosing a verified debtor of an accepted outstanding shared debt; provide a stable client UUID for retries and an ISO 8601 timestamp with an offset for later delivery. Returns the persistent sender-owned reminder, whose in-app notification and enabled device push are delivered together without either app remaining open.'
+      parameters:
+        -
+          in: header
+          name: Idempotency-Key
+          description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
+          example: reminder-request-1
+          schema:
+            type: string
+      responses:
+        201:
+          description: 'Persistent reminder with its current delivery status.'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK8
+                    sender_id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
+                    recipient_id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    debt_id: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                    client_id: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                    message: 'Hi Juan, could you update me about dinner? Thank you!'
+                    timezone: Asia/Manila
+                    scheduled_at: '2026-12-01T01:00:00+00:00'
+                    available_at: '2026-12-01T01:00:00+00:00'
+                    status: scheduled
+                    sent_at: null
+                    notification_id: null
+                    cancel_reason: null
+                    revision: 1
+                    created_at: '2026-11-22T01:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK8
+                      sender_id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK4
+                      recipient_id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                      debt_id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                      client_id:
+                        type: string
+                        example: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                      message:
+                        type: string
+                        example: 'Hi Juan, could you update me about dinner? Thank you!'
+                      timezone:
+                        type: string
+                        example: Asia/Manila
+                      scheduled_at:
+                        type: string
+                        example: '2026-12-01T01:00:00+00:00'
+                      available_at:
+                        type: string
+                        example: '2026-12-01T01:00:00+00:00'
+                      status:
+                        type: string
+                        example: scheduled
+                      sent_at:
+                        type: string
+                        example: null
+                        description: 'Null until this delivery state applies.'
+                        nullable: true
+                      notification_id:
+                        type: string
+                        example: null
+                        description: 'Null until this delivery state applies.'
+                        nullable: true
+                      cancel_reason:
+                        type: string
+                        example: null
+                        description: 'Null until this delivery state applies.'
+                        nullable: true
+                      revision:
+                        type: integer
+                        example: 1
+                      created_at:
+                        type: string
+                        example: '2026-11-22T01:00:00+00:00'
+                    required:
+                      - sent_at
+                      - notification_id
+                      - cancel_reason
+        401:
+          description: 'Authentication is required.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: 'Authentication is required.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: 'Authentication is required.'
+        403:
+          description: 'The token ability or account role does not permit this action.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: 'The token ability or account role does not permit this action.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: 'The token ability or account role does not permit this action.'
+        404:
+          description: 'The account-scoped reminder or debt was not found.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/not-found'
+                  title: 'Not Found'
+                  status: 404
+                  detail: 'The account-scoped reminder or debt was not found.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/not-found'
+                  title:
+                    type: string
+                    example: 'Not Found'
+                  status:
+                    type: integer
+                    example: 404
+                  detail:
+                    type: string
+                    example: 'The account-scoped reminder or debt was not found.'
+        409:
+          description: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/conflict'
+                  title: Conflict
+                  status: 409
+                  detail: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/conflict'
+                  title:
+                    type: string
+                    example: Conflict
+                  status:
+                    type: integer
+                    example: 409
+                  detail:
+                    type: string
+                    example: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+        422:
+          description: 'Choose a valid message, recipient and future date with an explicit offset.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/validation-failed'
+                  title: 'Validation Failed'
+                  status: 422
+                  detail: 'Choose a valid message, recipient and future date with an explicit offset.'
+                  errors:
+                    scheduled_at:
+                      - 'Choose a future date and time.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/validation-failed'
+                  title:
+                    type: string
+                    example: 'Validation Failed'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'Choose a valid message, recipient and future date with an explicit offset.'
+                  errors:
+                    type: object
+                    properties:
+                      scheduled_at:
+                        type: array
+                        example:
+                          - 'Choose a future date and time.'
+                        items:
+                          type: string
+        429:
+          description: 'The account rate limit was exceeded.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/too-many-requests'
+                  title: 'Too Many Requests'
+                  status: 429
+                  detail: 'The account rate limit was exceeded.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/too-many-requests'
+                  title:
+                    type: string
+                    example: 'Too Many Requests'
+                  status:
+                    type: integer
+                    example: 429
+                  detail:
+                    type: string
+                    example: 'The account rate limit was exceeded.'
+      tags:
+        - Reminders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                debt_id:
+                  type: string
+                  description: 'Accepted shared debt ULID owed to the sender.'
+                  example: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                recipient_id:
+                  type: string
+                  description: 'Verified debtor account ULID matching the debt.'
+                  example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                client_id:
+                  type: string
+                  description: 'Stable UUID for this creation; reuse unchanged on retries.'
+                  example: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                message:
+                  type: string
+                  description: 'Plain-text reminder up to 2000 characters; required for creation or update.'
+                  example: 'Hi Juan, could you update me about dinner? Thank you!'
+                delivery:
+                  type: string
+                  description: 'Use now to send immediately, or later to schedule.'
+                  example: later
+                timezone:
+                  type: string
+                  description: 'IANA display time zone; required for creation or update.'
+                  example: Asia/Manila
+                scheduled_at:
+                  type: string
+                  description: 'Future ISO 8601 instant with Z or a numeric offset; required for later delivery or update.'
+                  example: '2026-12-01T01:00:00+00:00'
+              required:
+                - debt_id
+                - recipient_id
+                - client_id
+                - message
+                - delivery
+                - timezone
+    get:
+      summary: 'List Reminders'
+      operationId: listReminders
+      description: 'List persistent reminders created by the signed-in sender across web and mobile. Refresh this cursor-paginated collection to see automatic delivery, cancellation and edited schedules without saving reminder projections into the private workspace. Returns scheduled, sent and cancelled reminders newest first with UTC delivery instants and the selected display time zone.'
+      parameters:
+        -
+          in: query
+          name: per_page
+          description: 'Maximum reminders per page. Must be at least 1. Must not be greater than 100.'
+          example: 25
+          required: false
+          schema:
+            type: integer
+            description: 'Maximum reminders per page. Must be at least 1. Must not be greater than 100.'
+            example: 25
+        -
+          in: query
+          name: cursor
+          description: 'Opaque cursor from the next Link header. Must not be greater than 500 characters.'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'Opaque cursor from the next Link header. Must not be greater than 500 characters.'
+            example: null
+            nullable: true
+      responses:
+        200:
+          description: 'Persistent reminder page with its current delivery status.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      example: 01KAXQ6PH4B7MYFWKXJPT6KEK8
+                    sender_id:
+                      type: string
+                      example: 01KAXQ6PH4B7MYFWKXJPT6KEK4
+                    recipient_id:
+                      type: string
+                      example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    debt_id:
+                      type: string
+                      example: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                    client_id:
+                      type: string
+                      example: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                    message:
+                      type: string
+                      example: 'Hi Juan, could you update me about dinner? Thank you!'
+                    timezone:
+                      type: string
+                      example: Asia/Manila
+                    scheduled_at:
+                      type: string
+                      example: '2026-12-01T01:00:00+00:00'
+                    available_at:
+                      type: string
+                      example: '2026-12-01T01:00:00+00:00'
+                    status:
+                      type: string
+                      example: scheduled
+                    sent_at:
+                      type: string
+                      example: null
+                      nullable: true
+                    notification_id:
+                      type: string
+                      example: null
+                      nullable: true
+                    cancel_reason:
+                      type: string
+                      example: null
+                      nullable: true
+                    revision:
+                      type: integer
+                      example: 1
+                    created_at:
+                      type: string
+                      example: '2026-11-22T01:00:00+00:00'
+                example:
+                  -
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK8
+                    sender_id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
+                    recipient_id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    debt_id: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                    client_id: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                    message: 'Hi Juan, could you update me about dinner? Thank you!'
+                    timezone: Asia/Manila
+                    scheduled_at: '2026-12-01T01:00:00+00:00'
+                    available_at: '2026-12-01T01:00:00+00:00'
+                    status: scheduled
+                    sent_at: null
+                    notification_id: null
+                    cancel_reason: null
+                    revision: 1
+                    created_at: '2026-11-22T01:00:00+00:00'
+        401:
+          description: 'Authentication is required.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: 'Authentication is required.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: 'Authentication is required.'
+        403:
+          description: 'The token ability or account role does not permit this action.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: 'The token ability or account role does not permit this action.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: 'The token ability or account role does not permit this action.'
+        404:
+          description: 'The account-scoped reminder or debt was not found.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/not-found'
+                  title: 'Not Found'
+                  status: 404
+                  detail: 'The account-scoped reminder or debt was not found.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/not-found'
+                  title:
+                    type: string
+                    example: 'Not Found'
+                  status:
+                    type: integer
+                    example: 404
+                  detail:
+                    type: string
+                    example: 'The account-scoped reminder or debt was not found.'
+        409:
+          description: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/conflict'
+                  title: Conflict
+                  status: 409
+                  detail: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/conflict'
+                  title:
+                    type: string
+                    example: Conflict
+                  status:
+                    type: integer
+                    example: 409
+                  detail:
+                    type: string
+                    example: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+        422:
+          description: 'Choose a valid message, recipient and future date with an explicit offset.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/validation-failed'
+                  title: 'Validation Failed'
+                  status: 422
+                  detail: 'Choose a valid message, recipient and future date with an explicit offset.'
+                  errors:
+                    scheduled_at:
+                      - 'Choose a future date and time.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/validation-failed'
+                  title:
+                    type: string
+                    example: 'Validation Failed'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'Choose a valid message, recipient and future date with an explicit offset.'
+                  errors:
+                    type: object
+                    properties:
+                      scheduled_at:
+                        type: array
+                        example:
+                          - 'Choose a future date and time.'
+                        items:
+                          type: string
+        429:
+          description: 'The account rate limit was exceeded.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/too-many-requests'
+                  title: 'Too Many Requests'
+                  status: 429
+                  detail: 'The account rate limit was exceeded.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/too-many-requests'
+                  title:
+                    type: string
+                    example: 'Too Many Requests'
+                  status:
+                    type: integer
+                    example: 429
+                  detail:
+                    type: string
+                    example: 'The account rate limit was exceeded.'
+      tags:
+        - Reminders
+  '/v1/reminders/{reminder}':
+    put:
+      summary: 'Update Reminder'
+      operationId: updateReminder
+      description: 'Edit a pending reminder, cancel it, or send it immediately. Submit the current revision to protect changes made on another device; sending and cancellation reuse completed results safely while sent reminders cannot be edited. Returns the authoritative reminder status, notification identifier and updated revision after the transaction commits.'
+      parameters:
+        -
+          in: header
+          name: Idempotency-Key
+          description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
+          example: reminder-request-1
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Persistent reminder with its current delivery status.'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK8
+                    sender_id: 01KAXQ6PH4B7MYFWKXJPT6KEK4
+                    recipient_id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    debt_id: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                    client_id: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                    message: 'Hi Juan, could you update me about dinner? Thank you!'
+                    timezone: Asia/Manila
+                    scheduled_at: '2026-12-01T01:00:00+00:00'
+                    available_at: '2026-12-01T01:00:00+00:00'
+                    status: scheduled
+                    sent_at: null
+                    notification_id: null
+                    cancel_reason: null
+                    revision: 1
+                    created_at: '2026-11-22T01:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK8
+                      sender_id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK4
+                      recipient_id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                      debt_id:
+                        type: string
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK5
+                      client_id:
+                        type: string
+                        example: 24b9ff08-2b6b-4345-9e60-7adc5c50b5dd
+                      message:
+                        type: string
+                        example: 'Hi Juan, could you update me about dinner? Thank you!'
+                      timezone:
+                        type: string
+                        example: Asia/Manila
+                      scheduled_at:
+                        type: string
+                        example: '2026-12-01T01:00:00+00:00'
+                      available_at:
+                        type: string
+                        example: '2026-12-01T01:00:00+00:00'
+                      status:
+                        type: string
+                        example: scheduled
+                      sent_at:
+                        type: string
+                        example: null
+                        description: 'Null until this delivery state applies.'
+                        nullable: true
+                      notification_id:
+                        type: string
+                        example: null
+                        description: 'Null until this delivery state applies.'
+                        nullable: true
+                      cancel_reason:
+                        type: string
+                        example: null
+                        description: 'Null until this delivery state applies.'
+                        nullable: true
+                      revision:
+                        type: integer
+                        example: 1
+                      created_at:
+                        type: string
+                        example: '2026-11-22T01:00:00+00:00'
+                    required:
+                      - sent_at
+                      - notification_id
+                      - cancel_reason
+        401:
+          description: 'Authentication is required.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: 'Authentication is required.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: 'Authentication is required.'
+        403:
+          description: 'The token ability or account role does not permit this action.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: 'The token ability or account role does not permit this action.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: 'The token ability or account role does not permit this action.'
+        404:
+          description: 'The account-scoped reminder or debt was not found.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/not-found'
+                  title: 'Not Found'
+                  status: 404
+                  detail: 'The account-scoped reminder or debt was not found.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/not-found'
+                  title:
+                    type: string
+                    example: 'Not Found'
+                  status:
+                    type: integer
+                    example: 404
+                  detail:
+                    type: string
+                    example: 'The account-scoped reminder or debt was not found.'
+        409:
+          description: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/conflict'
+                  title: Conflict
+                  status: 409
+                  detail: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/conflict'
+                  title:
+                    type: string
+                    example: Conflict
+                  status:
+                    type: integer
+                    example: 409
+                  detail:
+                    type: string
+                    example: 'The reminder changed, is closed, or a payment reminder was sent recently.'
+        422:
+          description: 'Choose a valid message, recipient and future date with an explicit offset.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/validation-failed'
+                  title: 'Validation Failed'
+                  status: 422
+                  detail: 'Choose a valid message, recipient and future date with an explicit offset.'
+                  errors:
+                    scheduled_at:
+                      - 'Choose a future date and time.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/validation-failed'
+                  title:
+                    type: string
+                    example: 'Validation Failed'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'Choose a valid message, recipient and future date with an explicit offset.'
+                  errors:
+                    type: object
+                    properties:
+                      scheduled_at:
+                        type: array
+                        example:
+                          - 'Choose a future date and time.'
+                        items:
+                          type: string
+        429:
+          description: 'The account rate limit was exceeded.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/too-many-requests'
+                  title: 'Too Many Requests'
+                  status: 429
+                  detail: 'The account rate limit was exceeded.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/too-many-requests'
+                  title:
+                    type: string
+                    example: 'Too Many Requests'
+                  status:
+                    type: integer
+                    example: 429
+                  detail:
+                    type: string
+                    example: 'The account rate limit was exceeded.'
+      tags:
+        - Reminders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  description: 'One of update, send or cancel.'
+                  example: update
+                revision:
+                  type: integer
+                  description: 'Current reminder revision, used to reject stale edits.'
+                  example: 1
+                message:
+                  type: string
+                  description: 'Plain-text reminder up to 2000 characters; required for creation or update.'
+                  example: 'Hi Juan, could you update me about dinner? Thank you!'
+                timezone:
+                  type: string
+                  description: 'IANA display time zone; required for creation or update.'
+                  example: Asia/Manila
+                scheduled_at:
+                  type: string
+                  description: 'Future ISO 8601 instant with Z or a numeric offset; required for later delivery or update.'
+                  example: '2026-12-01T01:00:00+00:00'
+              required:
+                - action
+                - revision
+    parameters:
+      -
+        in: path
+        name: reminder
+        description: 'Sender-owned reminder ULID.'
+        example: 01KAXQ6PH4B7MYFWKXJPT6KEK8
         required: true
         schema:
           type: string

@@ -22,6 +22,10 @@ This development proxy allows the API to stay bound to loopback and preserves it
 checks. It does not require the React web server. It forwards only `/v1` requests; Expo's bundle,
 inspector, and reload routes keep working. Restart Expo after changing `metro.config.js`.
 
+Metro also watches `clients/shared` explicitly so newly added shared modules are available to the
+installed development app. After changing the watched folders, restart with
+`npx expo start --dev-client --clear --port 8082` (or the port you normally use).
+
 After editing `.env`, fully reload the app from its developer menu so Expo inlines the updated
 URL. A development build can use the new JavaScript without rebuilding its native binary.
 Requests now time out after 15 seconds and return the sign-in button to an available state.
@@ -81,6 +85,13 @@ in `app.json` (or the `EXPO_PUBLIC_EAS_PROJECT_ID` override). Permission is requ
 Use a physical development or release build to verify push delivery; the in-app feed works
 without push credentials. Personal reminders stay in your workspace; they are not background
 alarms, SMS messages, or emails.
+
+Registered-account reminders offer **Send Now** and **Schedule for Later**, with a date, 24-hour time
+and IANA time zone. Both apps use the same persistent API reminders. The backend scheduler queues
+due deliveries every minute and recovers overdue work after downtime; it needs a worker consuming
+`default`, and `push` for device alerts. Sending does not depend on either app remaining open. Schedule
+edits, cancellation and sent status sync on refresh. Existing private/manual drafts keep their manual
+behavior. See [deployment](../../docs/deployment.md) for the required processes and delivery limits.
 
 Follow [mobile push setup](PUSH_SETUP.md) to add Firebase/FCM or APNs credentials and rebuild.
 The app re-registers permitted devices on sign-in/resume and token rotation. Home offers an

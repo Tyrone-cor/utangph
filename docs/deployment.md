@@ -15,7 +15,7 @@ same processes, environment and release step.
 | --- | --- | --- |
 | Web | the image's default | Serves the API |
 | Queue worker | `php artisan queue:work --queue=push,default` | Sends push alerts, emails and webhook deliveries |
-| Scheduler | `php artisan schedule:work` | Prunes webhook events daily |
+| Scheduler | `php artisan schedule:work` | Queues due reminders every minute and prunes webhook events daily |
 
 All three run from the same image:
 
@@ -29,6 +29,28 @@ docker run --env-file .env.production my-api php artisan schedule:work
 
 Forget the worker and nobody receives a verification email or a webhook. Nothing errors either,
 which makes it an easy one to miss.
+
+Automatic reminders require the scheduler and a worker consuming `default`, as well as `push` for
+mobile alerts. Run migrations before starting the new release. Use a persistent queue and a shared
+cache (the database defaults work); scheduler and job locks coordinate multiple servers. The VS Code
+development tasks start both the queue worker and scheduler when the workspace opens.
+
+`reminders:dispatch` scans the indexed reminder table every minute, so delivery begins at the first
+tick at or after the saved instant. Overdue records are picked up after downtime without either app
+being open. Job retries and repeated scheduler ticks reuse the same notification. A recovery scan also
+requeues reminder push work interrupted after the in-app notification committed; per-device delivery
+records suppress repeat alerts. Monitor `failed_jobs` and the `debt.reminder.delivery_failed` audit event.
+
+Reminder instants are stored in UTC with an IANA display time zone. New schedules require a future
+ISO 8601 instant with an explicit offset; the apps resolve the selected zone and reject skipped or
+ambiguous daylight-saving times. Pending reminders can be edited, cancelled or sent now with revision
+checks. Settled/inactive debts and unverified accounts cancel a pending delivery. The existing hourly
+limit per debt defers a scheduled reminder until the limit expires, preserving its original schedule.
+The recipient's in-app feed is durable while offline; Expo/FCM/APNs deliver permitted device alerts
+without the app running. Push still requires the credentials described in the mobile setup guide.
+The PostgreSQL connection explicitly uses UTC to preserve those instants across database time zones.
+Both apps refresh status on focus/resume and every 30 seconds while active. Delivery normally starts
+within the next minute, plus queue/provider latency.
 
 ## The image
 

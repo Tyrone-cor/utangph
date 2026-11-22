@@ -314,7 +314,11 @@ it("keeps both profile forms, navigation and workspace revisions synchronized ac
                 },
             });
         }
-        if (path.endsWith("/debts") || path.endsWith("/notifications"))
+        if (
+            path.endsWith("/debts") ||
+            path.endsWith("/notifications") ||
+            path.endsWith("/reminders")
+        )
             return Response.json([]);
         return Response.json({
             data: identity,

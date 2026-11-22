@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param (
     [Parameter(Mandatory = $true)]
-    [ValidateSet('laravel', 'web', 'queue', 'mobile')]
+    [ValidateSet('laravel', 'web', 'queue', 'scheduler', 'mobile')]
     [string] $Service
 )
 
@@ -32,6 +32,11 @@ $services = @{
         Directory = Join-Path $projectRoot 'clients\mobile'
         Command = 'npx.cmd'
         Arguments = @('expo', 'start', '--dev-client', '--port', '8082')
+    }
+    scheduler = @{
+        Directory = $projectRoot
+        Command = $projectPhp
+        Arguments = @('artisan', 'schedule:work')
     }
 }
 

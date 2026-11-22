@@ -9,6 +9,7 @@ import type { AppState } from "../../shared/finance";
 import { createEmptyState } from "../../shared/finance";
 import { decodeWorkspace, encodeWorkspace } from "../../shared/workspace";
 import { allPages, privateChanges, projectSharing } from "../../shared/sharing";
+import type { ServerReminder } from "../../shared/reminders";
 import type { AccountNotice, SharedDebt } from "../../shared/sharing";
 
 interface Snapshot {
@@ -52,6 +53,7 @@ export function useWorkspace() {
     const [stored, setStored] = useState(empty.current);
     const [debts, setDebts] = useState<SharedDebt[]>([]);
     const [notices, setNotices] = useState<AccountNotice[]>([]);
+    const [reminders, setReminders] = useState<ServerReminder[]>([]);
     const [ready, setReady] = useState(false);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
@@ -100,11 +102,13 @@ export function useWorkspace() {
                 }>("/workspace");
                 const snapshot = checked(result.body, empty.current);
                 let shared: SharedDebt[] = [],
-                    feed: AccountNotice[] = [];
+                    feed: AccountNotice[] = [],
+                    reminders: ServerReminder[] = [];
                 if (snapshot.sharing) {
                     try {
-                        [shared, feed] = await Promise.all([
+                        [shared, reminders, feed] = await Promise.all([
                             allPages<SharedDebt>(session.api, "/debts"),
+                            allPages<ServerReminder>(session.api, "/reminders"),
                             allPages<AccountNotice>(
                                 session.api,
                                 "/notifications",
@@ -133,6 +137,7 @@ export function useWorkspace() {
                 if (user) notifyAvatar(user.id, snapshot.state.profile.avatar);
                 setDebts(shared);
                 setNotices(feed);
+                setReminders(reminders);
                 setSharingAvailable(snapshot.sharing);
                 setReady(true);
                 conflicted.current = false;
@@ -309,7 +314,13 @@ export function useWorkspace() {
         }
     }
     return {
-        state: projectSharing(stored, debts, notices, user?.id ?? ""),
+        state: projectSharing(
+            stored,
+            debts,
+            notices,
+            user?.id ?? "",
+            reminders,
+        ),
         debts,
         sourceRecords: stored.debts,
         ready,

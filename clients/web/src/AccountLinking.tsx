@@ -18,6 +18,12 @@ import { Avatar } from "./Avatar";
 
 export { allPages, projectSharing, privateChanges } from "../../shared/sharing";
 export type { Account, SharedDebt, AccountNotice } from "../../shared/sharing";
+import {
+    createAccountReminder,
+    updateAccountReminder,
+    projectReminder,
+} from "../../shared/reminders";
+import type { ServerReminder, ReminderChange } from "../../shared/reminders";
 import { allPages } from "../../shared/sharing";
 import type { Account, SharedDebt, AccountNotice } from "../../shared/sharing";
 
@@ -25,6 +31,7 @@ export function useSharing(enabled: boolean) {
     const { session, user } = useAuth();
     const [debts, setDebts] = useState<SharedDebt[]>([]),
         [notices, setNotices] = useState<AccountNotice[]>([]),
+        [reminders, setReminders] = useState<ServerReminder[]>([]),
         [error, setError] = useState(""),
         [loading, setLoading] = useState(enabled),
         [initialized, setInitialized] = useState(false);
@@ -34,8 +41,9 @@ export function useSharing(enabled: boolean) {
             if (!enabled) return;
             const current = ++generation.current;
             try {
-                const [records, notifications] = await Promise.all([
+                const [records, reminders, notifications] = await Promise.all([
                     allPages<SharedDebt>(session.api, "/debts", signal),
+                    allPages<ServerReminder>(session.api, "/reminders", signal),
                     allPages<AccountNotice>(
                         session.api,
                         "/notifications",
@@ -45,6 +53,7 @@ export function useSharing(enabled: boolean) {
                 if (current !== generation.current || signal?.aborted) return;
                 setDebts(records);
                 setNotices(notifications);
+                setReminders(reminders);
                 setError("");
             } catch (failure) {
                 if (!signal?.aborted && current === generation.current)
@@ -121,6 +130,7 @@ export function useSharing(enabled: boolean) {
     return {
         debts,
         notices,
+        reminders,
         error,
         loading: enabled && (loading || !initialized),
         refresh,
@@ -136,6 +146,13 @@ export async function deliverAccountReminder(
     sharing: Sharing,
     reminder: Reminder,
 ): Promise<Reminder> {
+    if (reminder.serverId) {
+        const row = await updateAccountReminder(sharing.api, reminder, {
+            action: "send",
+        });
+        await sharing.refresh();
+        return projectReminder(row, sharing.debts);
+    }
     const account = reminder.account;
     if (!account)
         throw new Error("Select a registered account for this reminder.");
@@ -182,6 +199,16 @@ export async function deliverAccountReminder(
     };
 }
 
+export async function changeAccountReminder(
+    sharing: Sharing,
+    reminder: Reminder,
+    change: ReminderChange,
+): Promise<Reminder> {
+    const row = await updateAccountReminder(sharing.api, reminder, change);
+    await sharing.refresh();
+    return projectReminder(row, sharing.debts);
+}
+
 export function UnifiedReminderForm({
     sharing,
     ...props
@@ -226,6 +253,16 @@ export function UnifiedReminderForm({
                 debts: props.state.debts.filter(
                     (debt) => debt.shared && eligible.has(debt.shared.id),
                 ),
+                create: async (reminder, timezone, scheduledAt) => {
+                    await createAccountReminder(
+                        sharing.api,
+                        reminder,
+                        timezone,
+                        scheduledAt,
+                    );
+                    await sharing.refresh();
+                    props.onClose();
+                },
                 verified: Boolean(user?.email_verified_at),
                 initialDebtId: initial ? "linked-" + initial.id : undefined,
             }}

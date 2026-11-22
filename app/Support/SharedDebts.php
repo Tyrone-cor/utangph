@@ -178,9 +178,9 @@ final readonly class SharedDebts
         });
     }
 
-    public function remind(User $actor, SharedDebt $debt, ?string $message = null, ?string $clientId = null, ?string $recipientId = null): AccountNotification
+    public function remind(User $actor, SharedDebt $debt, ?string $message = null, ?string $clientId = null, ?string $recipientId = null, bool $reuseRecent = true): AccountNotification
     {
-        return $this->locked($actor, $debt, function (SharedDebt $locked) use ($actor, $message, $clientId, $recipientId): AccountNotification {
+        return $this->locked($actor, $debt, function (SharedDebt $locked) use ($actor, $message, $clientId, $recipientId, $reuseRecent): AccountNotification {
             abort_unless($actor->id === $locked->creditor_id, 403, __('api.sharing.creditor_only'));
             abort_unless($actor->hasVerifiedEmail() && $locked->debtor->hasVerifiedEmail(), 403, __('api.sharing.verify_reminder'));
             abort_if(null !== $recipientId && $recipientId !== $locked->debtor_id, 422, __('api.sharing.reminder_recipient'));
@@ -195,6 +195,7 @@ final readonly class SharedDebts
             abort_unless('acknowledged' === $locked->status && 0 < $locked->outstanding(), 409, __('api.sharing.not_acknowledged'));
             $recent = AccountNotification::query()->where('debt_id', $locked->id)->where('recipient_id', $locked->debtor_id)->where('kind', 'reminder')->where('created_at', '>', now()->subMinutes(config()->integer('sharing.reminder_interval_minutes')))->orderByDesc('id')->first();
             if (null !== $recent) {
+                abort_unless($reuseRecent, 409, __('api.sharing.reminder_recent'));
                 abort_if(null !== $message && $message !== $recent->payload['message'], 409, __('api.sharing.reminder_recent'));
                 return $recent;
             }
