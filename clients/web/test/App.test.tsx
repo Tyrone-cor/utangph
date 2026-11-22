@@ -128,6 +128,15 @@ describe("web authentication", () => {
         fireEvent.change(screen.getByLabelText("Password"), {
             target: { value: "secret-password" },
         });
+        fireEvent.click(
+            screen.getByRole("button", { name: "Continue to PIN setup" }),
+        );
+        fireEvent.change(screen.getByLabelText("Create your 6-digit PIN"), {
+            target: { value: "012345" },
+        });
+        fireEvent.change(screen.getByLabelText("Confirm your PIN"), {
+            target: { value: "012345" },
+        });
         fireEvent.click(screen.getByRole("button", { name: "Create account" }));
         await screen.findByRole("alert");
         fireEvent.click(screen.getByRole("button", { name: "Create account" }));

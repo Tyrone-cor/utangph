@@ -15,6 +15,7 @@ export interface User {
   public_display_name?: string;
   public_avatar?: string | null;
   email: string;
+  has_pin: boolean;
   email_verified_at: string | null;
   created_at: string | null;
   updated_at: string | null;
@@ -42,7 +43,23 @@ export interface RegisterInput {
   name: string;
   email: string;
   password: string;
+  pin: string;
+  pin_confirmation: string;
   device_name?: string | null;
+}
+
+export interface PinInput {
+  pin: string;
+  pin_confirmation: string;
+}
+
+export interface ChangePinInput extends PinInput {
+  current_pin: string;
+}
+
+export interface PinUnlock {
+  data: { has_pin: true };
+  meta: { unlock_token: string; expires_at: string };
 }
 
 export interface ResetPasswordInput {
@@ -71,6 +88,8 @@ export interface ApiResponse<T> {
 export interface ApiClientOptions {
   baseUrl: string;
   getToken?: () => string | null | undefined | Promise<string | null | undefined>;
+  getPinToken?: () => string | null;
+  onPinRequired?: (type: string) => void;
   getLocale?: () => string | undefined | Promise<string | undefined>;
   fetch?: typeof globalThis.fetch;
   timeoutMs?: number;
@@ -82,6 +101,10 @@ export interface ApiClient {
     register(input: RegisterInput, options?: AuthOptions): Promise<AuthSession>;
     login(input: LoginInput, options?: AuthOptions): Promise<AuthSession>;
     me(options?: Pick<AuthOptions, 'signal'>): Promise<Resource<User>>;
+    setupPin(input: PinInput): Promise<PinUnlock>;
+    verifyPin(pin: string): Promise<PinUnlock>;
+    changePin(input: ChangePinInput): Promise<PinUnlock>;
+    lockPin(unlockToken: string): Promise<void>;
     logout(options?: Pick<AuthOptions, 'signal'>): Promise<void>;
     forgotPassword(email: string, options?: AuthOptions): Promise<{ message: string }>;
     resetPassword(input: ResetPasswordInput, options?: Pick<AuthOptions, 'signal'>): Promise<{ message: string }>;

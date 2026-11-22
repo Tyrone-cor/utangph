@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 it('handles the generated account-scoped request', function (): void {
     $token = User::factory()->create()->createToken('test', ['push:write'])->plainTextToken;
-    $this->withToken($token)->getJson('/v1/push/config', [])->assertSuccessful();
+    $this->withUnlockedToken($token)->getJson('/v1/push/config', [])->assertSuccessful();
 });
 
 it('requires authentication', function (): void {
@@ -20,7 +20,7 @@ it('requires authentication', function (): void {
 it('requires the push:write ability', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/push/config')
         ->assertProblem(403);
 });

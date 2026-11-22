@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     cleanup,
@@ -67,6 +68,7 @@ describe("financial workspace journeys", () => {
             id: "01JQATEST",
             name: "Jane Doe",
             email: "jane@example.test",
+            has_pin: true,
             email_verified_at: null,
             created_at: null,
             updated_at: null,
@@ -92,7 +94,7 @@ describe("financial workspace journeys", () => {
         const session = new Session(
             createMemoryStorage(),
             "https://api.example.test/v1",
-            transport,
+            pinTransport(transport),
         );
         render(
             <AuthProvider session={session}>
@@ -108,6 +110,10 @@ describe("financial workspace journeys", () => {
             target: { value: "secret-password" },
         });
         fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+        fireEvent.change(await screen.findByLabelText("Your 6-digit PIN"), {
+            target: { value: "123456" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
         const dialog = await screen.findByRole("dialog");
         expect(screen.queryByText("₱3,450.00")).toBeNull();
         fireEvent.click(

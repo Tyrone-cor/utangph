@@ -16,6 +16,10 @@ It caps every token, so with it on no API key could outlive a session.
 | --- | --- | --- | --- |
 | POST | `/v1/auth/register` | None | Create an account and issue a session token |
 | POST | `/v1/auth/login` | None | Sign in and issue a session token |
+| POST | `/v1/auth/pin/setup` | `auth:me` | Set the initial PIN for an existing account |
+| POST | `/v1/auth/pin/verify` | `auth:me` | Verify a PIN and unlock this application instance |
+| PUT | `/v1/auth/pin` | `auth:me` + PIN | Change the PIN using the current PIN |
+| DELETE | `/v1/auth/pin/unlock` | `auth:me` | Revoke an unlock credential |
 | GET | `/v1/auth/me` | `auth:me` | The current user, with an `ETag` |
 | POST | `/v1/auth/logout` | `auth:logout` | Revoke the token making the request |
 | GET | `/v1/auth/tokens` | `auth:tokens:read` | The user's tokens, newest first, cursor paginated |
@@ -37,6 +41,46 @@ The expiry is fixed from sign-in and does not extend with activity. Changing the
 applies to newly issued tokens; existing tokens keep their original expiry and need a new sign-in
 to receive the longer lifetime. Laravel cookie sessions use `SESSION_LIFETIME`, also 43,200 minutes
 by default, as an inactivity timeout; the supplied clients authenticate with bearer tokens.
+
+## Security PIN
+
+Registration requires `pin` and `pin_confirmation`, both strings containing the same six ASCII
+digits. Leading zeros are preserved. The user resource exposes only `has_pin`; the PIN hash and
+its internal version are hidden and are never included in responses or audit logs.
+
+After sign-in, call `/auth/me` to read `has_pin`. Existing accounts with `has_pin: false` must
+call `/auth/pin/setup`; other accounts call `/auth/pin/verify` with `{ "pin": "012345" }`.
+Both return `meta.unlock_token` and `meta.expires_at`. Send the credential as `X-PIN-Token`
+alongside the bearer token on every protected feature request. It expires after twelve hours,
+is bound to that bearer token and cannot unlock another sign-in session. It does not grant any
+additional Sanctum abilities.
+
+The web and Expo clients keep this credential only in memory. Refreshing or reopening the web
+app requires verification again; restoring a page from the browser cache also locks it. Mobile
+locks as soon as it becomes inactive or enters the background, including while a PIN request is
+pending. Workspace components are unmounted while locked. Sign-in credentials retain their
+existing persistence and expiry; PINs and unlock credentials never go into localStorage,
+sessionStorage or SecureStore.
+
+Five failed PIN checks across all devices trigger a fifteen-minute account lockout. Verification
+and PIN changes share this limit, and malformed requests have a separate rate limit. A `429`
+includes `Retry-After`. A locked feature returns RFC 9457 `423` with either
+`https://utangph.com/problems/pin-setup-required` or
+`https://utangph.com/problems/pin-verification-required`. The gate runs before route model
+binding and idempotency replay. `/auth/me`, logout, initial PIN setup, verification and locking
+remain available while locked; public authentication and signed callback routes keep their
+existing access rules.
+
+Changing the PIN requires `current_pin`, `pin` and `pin_confirmation` and an active unlock
+credential. Settings verifies the current PIN before showing the new PIN fields; the server
+checks it again when saving. A successful change invalidates every prior unlock on every device
+and returns a new credential for the current app instance. Existing users are migrated with a
+nullable hash and are forced through setup without assigning a default PIN.
+
+Deploy the additive migration before serving the updated API and clients. Unlock credentials
+and attempt counts use Laravel's cache; keep the configured shared database or Redis cache
+available across application nodes. API integrations also need an unlock credential for
+protected features and `auth:me` to verify the owning account's PIN.
 
 ## Abilities
 

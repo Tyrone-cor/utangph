@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 it('show workspace successfully', function (): void {
     $token = User::factory()->create()->createToken('web', ['workspace:read'])->plainTextToken;
-    $this->withToken($token)->getJson('/v1/workspace')->assertOk()
+    $this->withUnlockedToken($token)->getJson('/v1/workspace')->assertOk()
         ->assertExactJson(['data' => ['revision' => 0, 'state' => null, 'sharing_available' => true]])
         ->assertHeader('Cache-Control', 'no-store, private');
 });
@@ -22,7 +22,7 @@ it('requires authentication', function (): void {
 it('requires the workspace:read ability', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/workspace')
         ->assertProblem(403);
 });

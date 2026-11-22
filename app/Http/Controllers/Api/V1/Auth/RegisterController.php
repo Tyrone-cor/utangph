@@ -12,6 +12,9 @@ use App\Support\AccessTokens;
 use App\Support\SecurityAudit;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Knuckles\Scribe\Attributes\BodyParam;
 use Knuckles\Scribe\Attributes\Endpoint;
 use Knuckles\Scribe\Attributes\Group;
@@ -32,6 +35,8 @@ use Knuckles\Scribe\Attributes\Unauthenticated;
 #[BodyParam('name', type: 'string', description: 'Display name for the account.', required: true, example: 'Jane Doe')]
 #[BodyParam('email', type: 'string', description: 'Unique email address for login.', required: true, example: 'jane@example.com')]
 #[BodyParam('password', type: 'string', description: 'Account password.', required: true, example: 'password123')]
+#[BodyParam('pin', type: 'string', description: 'Required six ASCII digits, including leading zeros. Stored only as a secure hash.', required: true, example: '012345')]
+#[BodyParam('pin_confirmation', type: 'string', description: 'Repeat the six-digit PIN exactly.', required: true, example: '012345')]
 #[BodyParam('device_name', type: 'string', description: 'Client device label for token tracking.', required: false, example: 'ios-app')]
 #[ResponseFromApiResource(
     name: UserResource::class,
@@ -57,11 +62,16 @@ final class RegisterController
     {
         $payload = RegisterPayload::fromRequest($request);
 
-        $user = User::create([
-            'name' => $payload->name,
-            'email' => $payload->email,
-            'password' => $payload->password,
-        ]);
+        $user = DB::transaction(function () use ($payload): User {
+            $user = User::create([
+                'name' => $payload->name,
+                'email' => $payload->email,
+                'password' => $payload->password,
+            ]);
+
+            $user->forceFill(['pin_hash' => Hash::make($payload->pin), 'pin_version' => Str::random(64)])->save();
+            return $user;
+        });
 
         event(new Registered($user));
 

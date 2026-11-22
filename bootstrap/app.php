@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnforceTransportSecurity;
+use App\Http\Middleware\RequireVerifiedPin;
 use App\Http\Middleware\RetireSunsetEndpoints;
 use App\Http\Middleware\SetRequestLocale;
 use App\Support\SecurityAudit;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: '',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trimStrings(except: ['pin', 'pin_confirmation', 'current_pin']);
         $middleware->alias([
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
@@ -54,8 +56,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToGroup('api', EnforceTransportSecurity::class);
         $middleware->prependToGroup('api', SetRequestLocale::class);
         $middleware->appendToGroup('api', RetireSunsetEndpoints::class);
+        $middleware->appendToGroup('api', RequireVerifiedPin::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['pin', 'pin_confirmation', 'current_pin']);
         // api-toolbox renders every API error as RFC 9457 problem details. These maps only swap
         // in a translated message, which becomes the problem's "detail"; the type is unchanged.
         $exceptions->map(AuthenticationException::class, static fn(AuthenticationException $exception): AuthenticationException => new AuthenticationException(

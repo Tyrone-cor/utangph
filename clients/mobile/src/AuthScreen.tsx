@@ -8,6 +8,8 @@ import type { AppLink } from "./links";
 import { Button, Field, Notice, colors, s } from "./ui";
 import { WalletLogo } from "./Icons";
 import { KeyboardScrollView } from "./KeyboardScrollView";
+import { PinField } from "./PinSecurity";
+import { pinError } from "@untangph/auth";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
     return (
@@ -35,6 +37,9 @@ export function AuthScreen({
     const [email, setEmail] = useState(reset?.email ?? "");
     const [password, setPassword] = useState("");
     const [confirmation, setConfirmation] = useState("");
+    const [pinStep, setPinStep] = useState(false);
+    const [pin, setPin] = useState("");
+    const [pinConfirmation, setPinConfirmation] = useState("");
     const [visible, setVisible] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
@@ -54,6 +59,9 @@ export function AuthScreen({
         setMode(next);
         setPassword("");
         setConfirmation("");
+        setPinStep(false);
+        setPin("");
+        setPinConfirmation("");
         setVisible(false);
         setError("");
         setNotice("");
@@ -82,6 +90,18 @@ export function AuthScreen({
             setError("Your passwords do not match.");
             return;
         }
+        if (mode === "register" && !pinStep) {
+            setPinStep(true);
+            setError("");
+            return;
+        }
+        if (mode === "register") {
+            const invalid = pinError(pin, pinConfirmation);
+            if (invalid) {
+                setError(invalid);
+                return;
+            }
+        }
         active.current = true;
         setBusy(true);
         setError("");
@@ -106,6 +126,8 @@ export function AuthScreen({
                     name: name.trim(),
                     email: address,
                     password,
+                    pin,
+                    pin_confirmation: pinConfirmation,
                     device_name: `${Platform.OS}-app`,
                 };
                 const body = JSON.stringify(input);
@@ -113,6 +135,8 @@ export function AuthScreen({
                     registration.current = { body, key: Crypto.randomUUID() };
                 await session.register(input, registration.current.key);
                 registration.current = null;
+                setPin("");
+                setPinConfirmation("");
             } else
                 await session.login({
                     email: address,
@@ -164,109 +188,155 @@ export function AuthScreen({
                     <Notice error>{error}</Notice>
                     <Notice>{notice}</Notice>
                     {mode === "register" && (
-                        <Field
-                            label="Your name"
-                            value={name}
-                            onChangeText={setName}
-                            placeholder="Juan Dela Cruz"
-                            textContentType="name"
-                            autoComplete="name"
-                            maxLength={255}
-                            editable={!busy}
-                        />
+                        <Text style={s.caption}>
+                            Step{" "}
+                            {pinStep
+                                ? "2 of 2 · Secure your account"
+                                : "1 of 2 · Your account"}
+                        </Text>
                     )}
-                    <Field
-                        label="Email address"
-                        value={email}
-                        onChangeText={setEmail}
-                        placeholder="you@example.com"
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        autoComplete="email"
-                        textContentType="emailAddress"
-                        maxLength={255}
-                        editable={!busy && mode !== "reset"}
-                    />
-                    {mode !== "forgot" && (
+                    {!(mode === "register" && pinStep) && (
                         <>
+                            {mode === "register" && (
+                                <Field
+                                    label="Your name"
+                                    value={name}
+                                    onChangeText={setName}
+                                    placeholder="Juan Dela Cruz"
+                                    textContentType="name"
+                                    autoComplete="name"
+                                    maxLength={255}
+                                    editable={!busy}
+                                />
+                            )}
                             <Field
-                                label={
-                                    mode === "reset"
-                                        ? "New password"
-                                        : "Password"
-                                }
-                                value={password}
-                                onChangeText={setPassword}
-                                placeholder={
-                                    mode === "register" || mode === "reset"
-                                        ? "At least 8 characters"
-                                        : "Your password"
-                                }
-                                secureTextEntry={!visible}
+                                label="Email address"
+                                value={email}
+                                onChangeText={setEmail}
+                                placeholder="you@example.com"
+                                keyboardType="email-address"
                                 autoCapitalize="none"
                                 autoCorrect={false}
-                                autoComplete={
-                                    mode === "login"
-                                        ? "current-password"
-                                        : "new-password"
-                                }
-                                textContentType={
-                                    mode === "login"
-                                        ? "password"
-                                        : "newPassword"
-                                }
-                                editable={!busy}
-                                onSubmitEditing={() => void submit()}
-                                returnKeyType="go"
+                                autoComplete="email"
+                                textContentType="emailAddress"
+                                maxLength={255}
+                                editable={!busy && mode !== "reset"}
                             />
-                            <View style={s.between}>
-                                <Pressable
-                                    accessibilityRole="button"
-                                    accessibilityLabel={
-                                        visible
-                                            ? "Hide password"
-                                            : "Show password"
-                                    }
-                                    onPress={() => setVisible(!visible)}
-                                    style={s.textButton}
-                                >
-                                    <Text style={s.caption}>
-                                        {visible
-                                            ? "Hide password"
-                                            : "Show password"}
-                                    </Text>
-                                </Pressable>
-                                {mode === "login" && (
-                                    <Pressable
-                                        accessibilityRole="button"
-                                        disabled={busy}
-                                        onPress={() => change("forgot")}
-                                        style={s.textButton}
-                                    >
-                                        <Text style={s.link}>
-                                            Forgot password?
-                                        </Text>
-                                    </Pressable>
-                                )}
-                            </View>
+                            {mode !== "forgot" && (
+                                <>
+                                    <Field
+                                        label={
+                                            mode === "reset"
+                                                ? "New password"
+                                                : "Password"
+                                        }
+                                        value={password}
+                                        onChangeText={setPassword}
+                                        placeholder={
+                                            mode === "register" ||
+                                            mode === "reset"
+                                                ? "At least 8 characters"
+                                                : "Your password"
+                                        }
+                                        secureTextEntry={!visible}
+                                        autoCapitalize="none"
+                                        autoCorrect={false}
+                                        autoComplete={
+                                            mode === "login"
+                                                ? "current-password"
+                                                : "new-password"
+                                        }
+                                        textContentType={
+                                            mode === "login"
+                                                ? "password"
+                                                : "newPassword"
+                                        }
+                                        editable={!busy}
+                                        onSubmitEditing={() => void submit()}
+                                        returnKeyType="go"
+                                    />
+                                    <View style={s.between}>
+                                        <Pressable
+                                            accessibilityRole="button"
+                                            accessibilityLabel={
+                                                visible
+                                                    ? "Hide password"
+                                                    : "Show password"
+                                            }
+                                            onPress={() => setVisible(!visible)}
+                                            style={s.textButton}
+                                        >
+                                            <Text style={s.caption}>
+                                                {visible
+                                                    ? "Hide password"
+                                                    : "Show password"}
+                                            </Text>
+                                        </Pressable>
+                                        {mode === "login" && (
+                                            <Pressable
+                                                accessibilityRole="button"
+                                                disabled={busy}
+                                                onPress={() => change("forgot")}
+                                                style={s.textButton}
+                                            >
+                                                <Text style={s.link}>
+                                                    Forgot password?
+                                                </Text>
+                                            </Pressable>
+                                        )}
+                                    </View>
+                                </>
+                            )}
+                            {mode === "reset" && (
+                                <Field
+                                    label="Confirm new password"
+                                    value={confirmation}
+                                    onChangeText={setConfirmation}
+                                    secureTextEntry={!visible}
+                                    autoCapitalize="none"
+                                    autoComplete="new-password"
+                                    editable={!busy}
+                                />
+                            )}
                         </>
                     )}
-                    {mode === "reset" && (
-                        <Field
-                            label="Confirm new password"
-                            value={confirmation}
-                            onChangeText={setConfirmation}
-                            secureTextEntry={!visible}
-                            autoCapitalize="none"
-                            autoComplete="new-password"
-                            editable={!busy}
-                        />
+                    {mode === "register" && pinStep && (
+                        <>
+                            <Text style={s.body}>
+                                Create a 6-digit PIN. You’ll enter it whenever
+                                you open UtangPH.
+                            </Text>
+                            <PinField
+                                label="Create your 6-digit PIN"
+                                value={pin}
+                                onChange={setPin}
+                                disabled={busy}
+                                autoFocus
+                            />
+                            <PinField
+                                label="Confirm your PIN"
+                                value={pinConfirmation}
+                                onChange={setPinConfirmation}
+                                disabled={busy}
+                            />
+                            <Button
+                                title="Back to account details"
+                                secondary
+                                disabled={busy}
+                                onPress={() => {
+                                    setPinStep(false);
+                                    setPin("");
+                                    setPinConfirmation("");
+                                }}
+                            />
+                        </>
                     )}
                     <Button
                         title={
                             mode === "register"
-                                ? "Create your account  →"
+                                ? pinStep
+                                    ? "Create your account  →"
+                                    : "Continue to PIN setup"
                                 : mode === "forgot"
                                   ? "Send reset link  →"
                                   : mode === "reset"

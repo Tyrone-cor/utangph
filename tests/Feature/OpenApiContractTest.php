@@ -316,6 +316,8 @@ it('keeps runtime auth responses aligned with documented openapi responses', fun
                 'name' => 'OpenAPI Contract',
                 'email' => sprintf('%s@example.com', Str::lower((string) Str::ulid())),
                 'password' => 'password123',
+                'pin' => '123456',
+                'pin_confirmation' => '123456',
                 'device_name' => 'contract-test',
             ]),
         ],
@@ -461,7 +463,7 @@ it('keeps authenticated webhook responses aligned with their documented schemas,
     ];
 
     foreach ($checks as [$method, $documented, $uri]) {
-        $response = $this->withToken($token)->getJson($uri)->assertOk();
+        $response = $this->withUnlockedToken($token)->getJson($uri)->assertOk();
         $schema = documentedResponseSchema($spec, $documented, $method, 200);
 
         expect($schema)->not->toBeNull();
@@ -474,11 +476,11 @@ it('keeps workspace success, validation and concurrency responses aligned with t
     $token = User::factory()->create()->createToken('contract', ['workspace:read', 'workspace:write'])->plainTextToken;
     $state = ['version' => 1, 'profile' => ['name' => 'Juan Dela Cruz', 'display_name' => 'Juan', 'email' => 'juan@example.com'], 'debts' => [], 'groups' => [], 'bills' => [], 'reminders' => [], 'notifications' => []];
     $checks = [
-        ['GET', 200, $this->withToken($token)->getJson('/v1/workspace')],
-        ['PUT', 200, $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])],
-        ['GET', 200, $this->withToken($token)->getJson('/v1/workspace')],
-        ['PUT', 409, $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])],
-        ['PUT', 422, $this->withToken($token)->putJson('/v1/workspace', ['revision' => 1, 'state' => []])],
+        ['GET', 200, $this->withUnlockedToken($token)->getJson('/v1/workspace')],
+        ['PUT', 200, $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])],
+        ['GET', 200, $this->withUnlockedToken($token)->getJson('/v1/workspace')],
+        ['PUT', 409, $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])],
+        ['PUT', 422, $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 1, 'state' => []])],
     ];
     foreach ($checks as [$method, $status, $response]) {
         $response->assertStatus($status);
@@ -498,7 +500,7 @@ it('validates the runtime account-linking operations against their published sch
     $run = function (User $actor, string $method, string $documented, string $uri, array $input = []) use (&$checks): TestResponse {
         app('auth')->forgetGuards();
         $token = $actor->createToken('contract', config()->array('sanctum.abilities.default'))->plainTextToken;
-        $response = $this->withToken($token)->json($method, $uri, $input);
+        $response = $this->withUnlockedToken($token)->json($method, $uri, $input);
         $response->assertSuccessful();
         $checks[] = [$method, $documented, $response];
         return $response;
@@ -553,4 +555,38 @@ it('describes every request header it documents', function (): void {
     }
 
     expect($undescribed)->toBe([]);
+});
+
+it('validates PIN setup verification change lock and access problems against the published contract', function (): void {
+    $spec = generateOpenApiSpec(forceGenerate: true);
+    $user = User::factory()->withoutPin()->create();
+    $token = $user->createToken('pin-contract', ['*'])->plainTextToken;
+    $checks = [];
+    $checks[] = ['GET', '/v1/workspace', $this->withPinToken($token)->getJson('/v1/workspace')->assertProblem(423)];
+    $checks[] = ['POST', '/v1/auth/pin/setup', $this->postJson('/v1/auth/pin/setup', ['pin' => '12345', 'pin_confirmation' => '12345'])->assertProblem(422)];
+    $setup = $this->postJson('/v1/auth/pin/setup', ['pin' => '012345', 'pin_confirmation' => '012345'])->assertOk();
+    $checks[] = ['POST', '/v1/auth/pin/setup', $setup];
+    $this->withPinToken($token);
+    $checks[] = ['POST', '/v1/auth/pin/setup', $this->postJson('/v1/auth/pin/setup', ['pin' => '012345', 'pin_confirmation' => '012345'])->assertProblem(409)];
+    $verified = $this->postJson('/v1/auth/pin/verify', ['pin' => '012345'])->assertOk();
+    $checks[] = ['POST', '/v1/auth/pin/verify', $verified];
+    $this->withPinToken($token, $verified->json('meta.unlock_token'));
+    $changed = $this->putJson('/v1/auth/pin', ['current_pin' => '012345', 'pin' => '654321', 'pin_confirmation' => '654321'])->assertOk();
+    $checks[] = ['PUT', '/v1/auth/pin', $changed];
+    $checks[] = ['DELETE', '/v1/auth/pin/unlock', $this->withPinToken($token, $changed->json('meta.unlock_token'))->deleteJson('/v1/auth/pin/unlock')->assertNoContent()];
+    $checks[] = ['GET', '/v1/workspace', $this->getJson('/v1/workspace')->assertProblem(423)];
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->postJson('/v1/auth/pin/verify', ['pin' => '999999'])->assertProblem(422);
+    }
+    $checks[] = ['POST', '/v1/auth/pin/verify', $this->postJson('/v1/auth/pin/verify', ['pin' => '654321'])->assertProblem(429)];
+
+    foreach ($checks as [$method, $path, $response]) {
+        $schema = documentedResponseSchema($spec, $path, $method, $response->status());
+        if (204 === $response->status()) {
+            expect($schema)->toBeNull();
+            continue;
+        }
+        expect($schema)->not->toBeNull();
+        assertMatchesOpenApiSchema($spec, (array) $schema, $response->json(), '$');
+    }
 });

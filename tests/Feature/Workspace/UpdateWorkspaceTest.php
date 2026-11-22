@@ -40,14 +40,14 @@ it('rejects receipts whose actual content does not match their declared type', f
     $token = User::factory()->create()->createToken('web', ['workspace:write'])->plainTextToken;
     $state = debtWorkspace();
     $state['debts'][0]['attachment'] = ['name' => 'receipt.pdf', 'data' => 'data:application/pdf;base64,' . base64_encode('<html>not a receipt</html>')];
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
 });
 
 it('does not allow an outstanding obligation to be hidden in the archive', function (): void {
     $token = User::factory()->create()->createToken('web', ['workspace:write'])->plainTextToken;
     $state = debtWorkspace();
     $state['debts'][0]['archived'] = true;
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
 });
 
 /** @return array<string, mixed> */
@@ -70,7 +70,7 @@ it('round trips private and account reminder drafts without granting notificatio
         ['id' => 'legacy', 'person' => 'Manual friend', 'title' => 'Private follow-up', 'message' => 'Keep this private', 'date' => now()->toDateString(), 'status' => 'scheduled', 'channel' => 'in-app'],
         ['id' => 'account-draft', 'person' => 'Registered friend', 'title' => 'Dinner', 'message' => 'Personalized draft', 'date' => now()->addDays(5)->toDateString(), 'status' => 'scheduled', 'channel' => 'in-app', 'account' => ['recipient_id' => (string) Str::ulid(), 'shared_debt_id' => (string) Str::ulid(), 'request_id' => (string) Str::uuid()]],
     ];
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state', $state);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state', $state);
     $this->getJson('/v1/workspace')->assertJsonPath('data.state', $state);
     expect(AccountNotification::query()->count())->toBe(0);
 });
@@ -82,7 +82,7 @@ it('removes previously stored recipient usernames when reading a workspace', fun
     $state['reminders'] = [['id' => 'old-account-draft', 'person' => 'Registered friend', 'account' => ['recipient_id' => (string) Str::ulid(), 'username' => 'private_handle']]];
     app(WorkspaceLedger::class)->write($user, 0, $state);
 
-    $this->withToken($token)->getJson('/v1/workspace')->assertOk()
+    $this->withUnlockedToken($token)->getJson('/v1/workspace')->assertOk()
         ->assertJsonMissingPath('data.state.reminders.0.account.username')
         ->assertJsonPath('data.state.reminders.0.person', 'Registered friend');
 });
@@ -91,33 +91,33 @@ it('rejects incomplete account reminder metadata', function (): void {
     $token = User::factory()->create()->createToken('workspace', ['workspace:write'])->plainTextToken;
     $state = emptyWorkspace();
     $state['reminders'] = [['id' => 'invalid', 'person' => 'Friend', 'title' => 'Dinner', 'date' => now()->toDateString(), 'status' => 'scheduled', 'channel' => 'in-app', 'account' => []]];
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
 });
 
 it('persists encrypted records and returns the next revision', function (): void {
     $user = User::factory()->create();
     $token = $user->createToken('web', ['workspace:read', 'workspace:write'])->plainTextToken;
     $state = emptyWorkspace();
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])
         ->assertOk()->assertJsonPath('data.revision', 1)->assertJsonPath('data.state.profile.display_name', 'Juan');
-    $this->withToken($token)->getJson('/v1/workspace')->assertOk()->assertJsonPath('data.state', $state);
+    $this->withUnlockedToken($token)->getJson('/v1/workspace')->assertOk()->assertJsonPath('data.state', $state);
     expect(DB::table('workspaces')->where('user_id', $user->id)->value('state'))->not->toContain('juan@example.com');
 });
 
 it('isolates the financial records of different accounts', function (): void {
     $a = User::factory()->create()->createToken('a', ['workspace:read', 'workspace:write'])->plainTextToken;
     $b = User::factory()->create()->createToken('b', ['workspace:read', 'workspace:write'])->plainTextToken;
-    $this->withToken($a)->putJson('/v1/workspace', ['revision' => 0, 'state' => debtWorkspace()])->assertOk();
+    $this->withUnlockedToken($a)->putJson('/v1/workspace', ['revision' => 0, 'state' => debtWorkspace()])->assertOk();
     $this->app->make('auth')->forgetGuards();
-    $this->withToken($b)->getJson('/v1/workspace')->assertOk()->assertJsonPath('data.state', null);
-    $this->withToken($b)->putJson('/v1/workspace', ['revision' => 0, 'state' => emptyWorkspace()])->assertOk();
+    $this->withUnlockedToken($b)->getJson('/v1/workspace')->assertOk()->assertJsonPath('data.state', null);
+    $this->withUnlockedToken($b)->putJson('/v1/workspace', ['revision' => 0, 'state' => emptyWorkspace()])->assertOk();
     $this->app->make('auth')->forgetGuards();
-    $this->withToken($a)->getJson('/v1/workspace')->assertJsonPath('data.state.debts.0.person', 'Ana');
+    $this->withUnlockedToken($a)->getJson('/v1/workspace')->assertJsonPath('data.state.debts.0.person', 'Ana');
 });
 
 it('rejects stale saves without overwriting newer records', function (): void {
     $token = User::factory()->create()->createToken('web', ['workspace:read', 'workspace:write'])->plainTextToken;
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => debtWorkspace()])->assertOk();
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => debtWorkspace()])->assertOk();
     $this->putJson('/v1/workspace', ['revision' => 0, 'state' => emptyWorkspace()])->assertProblem(409);
     $this->getJson('/v1/workspace')->assertJsonPath('data.revision', 1)->assertJsonCount(1, 'data.state.debts');
 });
@@ -126,7 +126,7 @@ it('rejects overpayments and duplicate payment IDs', function (array $payments):
     $token = User::factory()->create()->createToken('web', ['workspace:write'])->plainTextToken;
     $state = debtWorkspace();
     $state['debts'][0]['payments'] = $payments;
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
     expect(DB::table('workspaces')->count())->toBe(0);
 })->with([
     'overpaid' => [[['id' => 'p', 'amount' => 200001, 'method' => 'Cash', 'date' => '2026-11-14', 'status' => 'confirmed']]],
@@ -137,13 +137,13 @@ it('retains pending and disputed evidence without claiming confirmation', functi
     $token = User::factory()->create()->createToken('web', ['workspace:read', 'workspace:write'])->plainTextToken;
     $state = debtWorkspace();
     $state['debts'][0]['payments'] = [['id' => 'pending', 'amount' => 50000, 'method' => 'GCash', 'date' => '2026-11-14', 'status' => 'submitted'], ['id' => 'disputed', 'amount' => 25000, 'method' => 'Maya', 'date' => '2026-11-14', 'status' => 'disputed']];
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state.debts.0.payments.0.status', 'submitted');
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state.debts.0.payments.0.status', 'submitted');
     $this->getJson('/v1/workspace')->assertJsonPath('data.state.debts.0.payments.1.status', 'disputed');
 });
 
 it('rejects invalid state and unrecognized document fields', function (): void {
     $token = User::factory()->create()->createToken('web', ['workspace:write'])->plainTextToken;
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => [...emptyWorkspace(), 'owner_id' => 'someone-else']])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => [...emptyWorkspace(), 'owner_id' => 'someone-else']])->assertProblem(422);
     $state = debtWorkspace();
     $state['debts'][0]['amount'] = -1;
     $this->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
@@ -157,7 +157,7 @@ it('requires authentication', function (): void {
 it('requires the workspace:write ability', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->putJson('/v1/workspace', [])
         ->assertProblem(403);
 });

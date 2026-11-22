@@ -45,7 +45,7 @@ function endpointGranting(?string $rate): void
 
 function subscribeFor(User $user): WebhookSubscription
 {
-    $id = test()->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $id = test()->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->postJson('/v1/webhooks', ['url' => 'https://hooks.example.com/kit', 'events' => ['*']])
         ->assertCreated()
         ->json('data.id');
@@ -105,7 +105,7 @@ it('updates the rate when a callback answers a re-validation', function (): void
     $this->withHeaders(['WebHook-Allowed-Rate' => '30'])->postJson($first)->assertOk();
     expect($subscription->refresh()->allowed_rate)->toBe(30);
 
-    $this->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $this->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->postJson('/v1/webhooks/' . $subscription->id . '/validate')
         ->assertAccepted();
     $second = (string) Http::recorded()->last()[0]->header('WebHook-Request-Callback')[0];
@@ -126,7 +126,7 @@ it('forgets the granted rate when the url changes', function (): void {
     $subscription = subscribeFor($user);
     endpointGranting(null);
 
-    $this->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $this->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->patchJson('/v1/webhooks/' . $subscription->id, ['url' => 'https://hooks.example.com/moved'])
         ->assertOk()
         ->assertJsonPath('data.allowed_rate', null);

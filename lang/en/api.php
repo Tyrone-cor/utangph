@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'pin' => [
+        'setup_required' => 'Create a six-digit PIN before continuing.',
+        'verification_required' => 'Enter your PIN to unlock the application.',
+        'already_set' => 'A PIN is already set. Use Change PIN.',
+        'incorrect' => 'Incorrect PIN. Please try again.',
+        'locked' => 'Too many PIN attempts. Try again in fifteen minutes.',
+    ],
     'sharing' => [
         'self_link' => 'Choose a different registered account.',
         'source_not_found' => 'The private source record was not found.',

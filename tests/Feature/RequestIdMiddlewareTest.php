@@ -52,7 +52,7 @@ it('includes request id header on successful authenticated responses', function 
     $user = User::factory()->create();
     $token = $user->createToken('request-id-success')->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/auth/me')
         ->assertOk()
         ->assertRequestId();

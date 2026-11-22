@@ -18,6 +18,8 @@ it('registers a user and returns a bearer token', function (): void {
         'name' => 'Jane Doe',
         'email' => 'jane@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'test-suite',
     ]);
 
@@ -68,6 +70,8 @@ it('issues scoped tokens without wildcard ability', function (): void {
         'name' => 'Scoped User',
         'email' => 'scoped@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'ios-app',
     ])->assertCreated();
 
@@ -104,7 +108,7 @@ it('returns the authenticated user for me endpoint', function (): void {
 
     $token = $user->createToken('test-suite')->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/auth/me')
         ->assertOk()
         ->assertHeader('Content-Type', 'application/json')
@@ -115,12 +119,12 @@ it('answers a repeat me request with 304 when the etag still matches', function 
     $user = User::factory()->create();
     $token = $user->createToken('test-suite')->plainTextToken;
 
-    $first = $this->withToken($token)
+    $first = $this->withUnlockedToken($token)
         ->getJson('/v1/auth/me')
         ->assertOk()
         ->assertETag();
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->withHeaders(['If-None-Match' => (string) $first->headers->get('ETag')])
         ->getJson('/v1/auth/me')
         ->assertNotModified();
@@ -130,7 +134,7 @@ it('revokes current token on logout', function (): void {
     $user = User::factory()->create();
     $token = $user->createToken('test-suite');
 
-    $this->withToken($token->plainTextToken)
+    $this->withUnlockedToken($token->plainTextToken)
         ->postJson('/v1/auth/logout')
         ->assertNoContent();
 

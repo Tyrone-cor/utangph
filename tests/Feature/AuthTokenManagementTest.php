@@ -24,7 +24,7 @@ it('lists only the authenticated user tokens', function (): void {
     $user->createToken('secondary-device', ['auth:tokens:read']);
     $otherUser->createToken('other-device', ['auth:tokens:read']);
 
-    $response = $this->withToken($current->plainTextToken)
+    $response = $this->withUnlockedToken($current->plainTextToken)
         ->getJson('/v1/auth/tokens')
         ->assertOk()
         ->assertHeader('Content-Type', 'application/json')
@@ -46,7 +46,7 @@ it('forbids listing tokens when token lacks required ability', function (): void
     $user = User::factory()->create();
     $token = $user->createToken('limited-token', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/auth/tokens')
         ->assertProblem(403)
         ->assertJsonPath('detail', __('api.errors.forbidden'));
@@ -58,7 +58,7 @@ it('revokes a specific token owned by the authenticated user', function (): void
     $requestToken = $user->createToken('request-token', ['auth:tokens:delete']);
     $targetToken = $user->createToken('target-token', ['auth:tokens:read']);
 
-    $this->withToken($requestToken->plainTextToken)
+    $this->withUnlockedToken($requestToken->plainTextToken)
         ->deleteJson('/v1/auth/tokens/' . $targetToken->accessToken->id)
         ->assertNoContent();
 
@@ -73,7 +73,7 @@ it('returns not found when revoking a token not owned by the authenticated user'
     $requestToken = $user->createToken('request-token', ['auth:tokens:delete']);
     $otherToken = $otherUser->createToken('other-token', ['auth:tokens:read']);
 
-    $this->withToken($requestToken->plainTextToken)
+    $this->withUnlockedToken($requestToken->plainTextToken)
         ->deleteJson('/v1/auth/tokens/' . $otherToken->accessToken->id)
         ->assertProblemType('https://apiguide.dev/errors/resource-not-found', 404)
         ->assertJsonPath('detail', __('api.auth.token_not_found'));
@@ -83,7 +83,7 @@ it('answers 404 for a token id that is not a number', function (): void {
     $user = User::factory()->create();
     $requestToken = $user->createToken('request-token', ['auth:tokens:delete']);
 
-    $this->withToken($requestToken->plainTextToken)
+    $this->withUnlockedToken($requestToken->plainTextToken)
         ->deleteJson('/v1/auth/tokens/not-an-integer')
         ->assertProblemType('https://apiguide.dev/errors/resource-not-found', 404);
 });
@@ -93,7 +93,7 @@ it('forbids single token revocation when token lacks required ability', function
     $targetToken = $user->createToken('target-token', ['auth:tokens:read']);
     $limitedToken = $user->createToken('limited-token', ['auth:me'])->plainTextToken;
 
-    $this->withToken($limitedToken)
+    $this->withUnlockedToken($limitedToken)
         ->deleteJson('/v1/auth/tokens/' . $targetToken->accessToken->id)
         ->assertProblem(403)
         ->assertJsonPath('detail', __('api.errors.forbidden'));
@@ -107,7 +107,7 @@ it('revokes all tokens for the authenticated user', function (): void {
     $user->createToken('secondary-token', ['auth:tokens:read']);
     $otherToken = $otherUser->createToken('other-token', ['auth:tokens:read']);
 
-    $this->withToken($requestToken->plainTextToken)
+    $this->withUnlockedToken($requestToken->plainTextToken)
         ->deleteJson('/v1/auth/tokens')
         ->assertNoContent();
 
@@ -119,7 +119,7 @@ it('forbids bulk token revocation when token lacks required ability', function (
     $user = User::factory()->create();
     $limitedToken = $user->createToken('limited-token', ['auth:me'])->plainTextToken;
 
-    $this->withToken($limitedToken)
+    $this->withUnlockedToken($limitedToken)
         ->deleteJson('/v1/auth/tokens')
         ->assertProblem(403)
         ->assertJsonPath('detail', __('api.errors.forbidden'));
@@ -133,7 +133,7 @@ it('pages token lists with link headers', function (): void {
         $user->createToken('device-' . $device);
     }
 
-    $first = $this->withToken($current->plainTextToken)
+    $first = $this->withUnlockedToken($current->plainTextToken)
         ->getJson('/v1/auth/tokens')
         ->assertOk()
         ->assertJsonCount(ListTokensController::PER_PAGE)
@@ -143,7 +143,7 @@ it('pages token lists with link headers', function (): void {
 
     expect($next)->toHaveKey(1);
 
-    $this->withToken($current->plainTextToken)
+    $this->withUnlockedToken($current->plainTextToken)
         ->getJson($next[1])
         ->assertOk()
         ->assertJsonCount(1)
@@ -155,7 +155,7 @@ it('rejects token list cursors that cannot be decoded', function (): void {
     $user = User::factory()->create();
     $token = $user->createToken('cursor-device', ['auth:tokens:read'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/auth/tokens?cursor=not-a-cursor')
         ->assertProblemType('https://apiguide.dev/errors/invalid-pagination-cursor', 400);
 });
@@ -164,7 +164,7 @@ it('creates an api key holding a subset of the current token abilities', functio
     $user = User::factory()->create();
     $session = $user->createToken('session', ['auth:me', 'auth:tokens:read', 'auth:tokens:create']);
 
-    $response = $this->withToken($session->plainTextToken)
+    $response = $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', [
             'name' => 'deploy-bot',
             'abilities' => ['auth:me'],
@@ -182,18 +182,18 @@ it('creates an api key holding a subset of the current token abilities', functio
 
     app('auth')->forgetGuards();
 
-    $this->withToken((string) $response->json('meta.token'))->getJson('/v1/auth/me')->assertOk();
+    $this->withUnlockedToken((string) $response->json('meta.token'))->getJson('/v1/auth/me')->assertOk();
 
     app('auth')->forgetGuards();
 
-    $this->withToken((string) $response->json('meta.token'))->getJson('/v1/auth/tokens')->assertProblem(403);
+    $this->withUnlockedToken((string) $response->json('meta.token'))->getJson('/v1/auth/tokens')->assertProblem(403);
 });
 
 it('refuses to grant an ability the current token does not hold', function (): void {
     $user = User::factory()->create();
     $session = $user->createToken('session', ['auth:me', 'auth:tokens:create']);
 
-    $this->withToken($session->plainTextToken)
+    $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', [
             'name' => 'too-broad',
             'abilities' => ['auth:me', 'auth:tokens:delete'],
@@ -208,7 +208,7 @@ it('refuses abilities no route checks, even from a token holding every ability',
     $user = User::factory()->create();
     $session = $user->createToken('session', ['*']);
 
-    $this->withToken($session->plainTextToken)
+    $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', [
             'name' => 'made-up',
             'abilities' => ['billing:refund'],
@@ -220,7 +220,7 @@ it('lets an api key outlive a session token, up to the configured maximum', func
     $user = User::factory()->create();
     $session = $user->createToken('session', ['auth:tokens:create', 'auth:me']);
 
-    $this->withToken($session->plainTextToken)
+    $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', [
             'name' => 'year-long',
             'abilities' => ['auth:me'],
@@ -228,7 +228,7 @@ it('lets an api key outlive a session token, up to the configured maximum', func
         ])
         ->assertCreated();
 
-    $this->withToken($session->plainTextToken)
+    $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', [
             'name' => 'too-long',
             'abilities' => ['auth:me'],
@@ -249,7 +249,7 @@ it('keeps an api key working after session tokens have expired', function (): vo
     $user = User::factory()->create();
     $session = app(AccessTokens::class)->issueSession($user, 'laptop');
 
-    $key = $this->withToken($session->plainTextToken)
+    $key = $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', ['name' => 'nightly-job', 'abilities' => ['auth:me']])
         ->assertCreated()
         ->json('meta.token');
@@ -257,18 +257,18 @@ it('keeps an api key working after session tokens have expired', function (): vo
     $this->travel(config()->integer('sanctum.lifetimes.session_minutes') + 1)->minutes();
     app('auth')->forgetGuards();
 
-    $this->withToken($session->plainTextToken)->getJson('/v1/auth/me')->assertUnauthorized();
+    $this->withUnlockedToken($session->plainTextToken)->getJson('/v1/auth/me')->assertUnauthorized();
 
     app('auth')->forgetGuards();
 
-    $this->withToken((string) $key)->getJson('/v1/auth/me')->assertOk();
+    $this->withUnlockedToken((string) $key)->getJson('/v1/auth/me')->assertOk();
 });
 
 it('requires the tokens create ability to make an api key', function (): void {
     $user = User::factory()->create();
     $session = $user->createToken('session', ['auth:me']);
 
-    $this->withToken($session->plainTextToken)
+    $this->withUnlockedToken($session->plainTextToken)
         ->postJson('/v1/auth/tokens', ['name' => 'nope', 'abilities' => ['auth:me']])
         ->assertProblem(403);
 });
@@ -279,11 +279,11 @@ it('does not create a second key when a create request is retried', function ():
     $headers = ['Idempotency-Key' => 'create-key-12345'];
     $body = ['name' => 'retried', 'abilities' => ['auth:me']];
 
-    $first = $this->withToken($session->plainTextToken)->withHeaders($headers)
+    $first = $this->withUnlockedToken($session->plainTextToken)->withHeaders($headers)
         ->postJson('/v1/auth/tokens', $body)
         ->assertCreated();
 
-    $this->withToken($session->plainTextToken)->withHeaders($headers)
+    $this->withUnlockedToken($session->plainTextToken)->withHeaders($headers)
         ->postJson('/v1/auth/tokens', $body)
         ->assertIdempotentReplay($first);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\RequireVerifiedPin;
 use App\Models\User;
 use App\Support\ProductionSecurityChecks;
 use App\Support\ProviderPushTransport;
@@ -83,6 +84,7 @@ final class AppServiceProvider extends ServiceProvider
 
                 $kernel->addToMiddlewarePriorityBefore($first, CheckAbilities::class);
                 $kernel->addToMiddlewarePriorityBefore($first, CheckForAnyAbility::class);
+                $kernel->addToMiddlewarePriorityBefore($first, RequireVerifiedPin::class);
             }
         });
 
@@ -98,6 +100,10 @@ final class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth-register', fn(Request $request): array => [
             Limit::perMinute(10)->by($request->ip()),
+        ]);
+
+        RateLimiter::for('auth-pin', fn(Request $request): array => [
+            Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?? (string) $request->ip()),
         ]);
 
         RateLimiter::for('auth-login', fn(Request $request): array => [

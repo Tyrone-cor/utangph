@@ -19,7 +19,7 @@ it('sends now through the existing notification and push flow', function (): voi
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $input['delivery'] = 'now';
@@ -36,7 +36,7 @@ it('stores a future timestamp as UTC without sending early', function (): void {
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $input['scheduled_at'] = now()->addHour()->timezone('Asia/Manila')->toAtomString();
@@ -57,7 +57,7 @@ it('validates the scheduled instant and time zone', function (string $field, mix
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $input[$field] = $value;
@@ -74,7 +74,7 @@ it('restricts creation to the verified creditor and the correct debtor', functio
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $status = 403;
@@ -83,7 +83,7 @@ it('restricts creation to the verified creditor and the correct debtor', functio
         $status = 422;
     } elseif ('stranger' === $case) {
         $sender = User::factory()->create();
-        $this->withToken($sender->createToken('other', ['debts:remind'])->plainTextToken);
+        $this->withUnlockedToken($sender->createToken('other', ['debts:remind'])->plainTextToken);
         $status = 404;
     } elseif ('unverified' === $case) {
         $debt->debtor->forceFill(['email_verified_at' => null])->save();
@@ -99,5 +99,5 @@ it('requires authentication', function (): void {
     $this->postJson('/v1/reminders')->assertProblem(401);
 });
 it('requires the reminder ability', function (): void {
-    $this->withToken(User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken)->postJson('/v1/reminders')->assertProblem(403);
+    $this->withUnlockedToken(User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken)->postJson('/v1/reminders')->assertProblem(403);
 });

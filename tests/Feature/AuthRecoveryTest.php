@@ -21,7 +21,7 @@ it('sends an email verification notification for authenticated users', function 
     $user = User::factory()->unverified()->create();
     $token = $user->createToken('test-suite')->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->postJson('/v1/auth/email/verification-notification')
         ->assertOk()
         ->assertJsonPath('message', __('api.auth.verification_link_sent'));
@@ -158,6 +158,8 @@ it('queues verification and reset emails in the language of the request', functi
             'name' => 'Ana',
             'email' => 'ana@example.com',
             'password' => 'password123',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
             'device_name' => 'test-suite',
         ])
         ->assertCreated();

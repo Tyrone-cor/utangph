@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
@@ -20,6 +21,7 @@ const user = {
     id: "01JREMINDERTEST",
     name: "Jane Doe",
     email: "jane@example.test",
+    has_pin: true,
     email_verified_at: null,
     created_at: null,
     updated_at: null,
@@ -65,7 +67,7 @@ async function start(
     const session = new Session(
         createMemoryStorage(),
         "https://api.example.test/v1",
-        transport,
+        pinTransport(transport),
     );
     await session.restore();
     await session.login({
@@ -73,6 +75,7 @@ async function start(
         password: "secret-password",
         device_name: "test-browser",
     });
+    await unlockFixture(session);
     window.history.replaceState({}, "", "/dashboard");
     render(
         <StrictMode>

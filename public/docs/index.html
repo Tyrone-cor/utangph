@@ -45,12 +45,12 @@
     </span>
 </a>
 <div class="tocify-wrapper">
-    
+
             <div class="lang-selector">
                                             <button type="button" class="lang-button" data-language-name="bash">bash</button>
                                             <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
                     </div>
-    
+
     <div class="search">
         <input type="text" class="search" id="input-search" placeholder="Search">
     </div>
@@ -135,6 +135,18 @@
                                             <a href="#authentication-POSTv1-auth-email-verification-notification">Send Verification Email</a>
                                         </li>
                                                                     </ul>
+                                                                                <li class="tocify-item level-2" data-unique="authentication-POSTv1-auth-pin-setup">
+                                <a href="#authentication-POSTv1-auth-pin-setup">Setup PIN</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="authentication-POSTv1-auth-pin-verify">
+                                <a href="#authentication-POSTv1-auth-pin-verify">Verify PIN</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="authentication-PUTv1-auth-pin">
+                                <a href="#authentication-PUTv1-auth-pin">Change PIN</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="authentication-DELETEv1-auth-pin-unlock">
+                                <a href="#authentication-DELETEv1-auth-pin-unlock">Lock PIN</a>
+                            </li>
                                                                         </ul>
                             </ul>
                     <ul id="tocify-header-debts" class="tocify-header">
@@ -301,7 +313,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: November 21, 2026</li>
+        <li>Last updated: November 22, 2026</li>
     </ul>
 </div>
 
@@ -324,7 +336,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 
         <h1 id="account">Account</h1>
 
-    
+
 
                                 <h2 id="account-PUTv1-account-profile">Update Account Profile</h2>
 
@@ -628,7 +640,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="authentication">Authentication</h1>
 
-    
+
 
                         <h2 id="authentication-token-authentication">Token Authentication</h2>
                                                     <h2 id="authentication-POSTv1-auth-register">Register</h2>
@@ -652,6 +664,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"name\": \"Jane Doe\",
     \"email\": \"jane@example.com\",
     \"password\": \"password123\",
+    \"pin\": \"012345\",
+    \"pin_confirmation\": \"012345\",
     \"device_name\": \"ios-app\"
 }"
 </code></pre></div>
@@ -672,6 +686,8 @@ let body = {
     "name": "Jane Doe",
     "email": "jane@example.com",
     "password": "password123",
+    "pin": "012345",
+    "pin_confirmation": "012345",
     "device_name": "ios-app"
 };
 
@@ -696,7 +712,8 @@ fetch(url, {
         &quot;username&quot;: &quot;u_01m7yga3mbf33080xp66rfw2sg&quot;,
         &quot;public_display_name&quot;: &quot;Justina Gaylord&quot;,
         &quot;public_avatar&quot;: null,
-        &quot;email&quot;: &quot;lafayette.considine@example.com&quot;,
+        &quot;email&quot;: &quot;gulgowski.asia@example.com&quot;,
+        &quot;has_pin&quot;: true,
         &quot;email_verified_at&quot;: &quot;2026-11-21T07:32:09+00:00&quot;,
         &quot;created_at&quot;: null,
         &quot;updated_at&quot;: null
@@ -847,6 +864,30 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Account password. Example: <code>password123</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin"                data-endpoint="POSTv1-auth-register"
+               value="012345"
+               data-component="body">
+    <br>
+<p>Required six ASCII digits, including leading zeros. Stored only as a secure hash. Example: <code>012345</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin_confirmation</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin_confirmation"                data-endpoint="POSTv1-auth-register"
+               value="012345"
+               data-component="body">
+    <br>
+<p>Repeat the six-digit PIN exactly. Example: <code>012345</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>device_name</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
@@ -921,8 +962,9 @@ fetch(url, {
         &quot;username&quot;: &quot;u_01m7yga3w90qhregcya1jabd64&quot;,
         &quot;public_display_name&quot;: &quot;Justina Gaylord&quot;,
         &quot;public_avatar&quot;: null,
-        &quot;email&quot;: &quot;cormier.nick@example.com&quot;,
-        &quot;email_verified_at&quot;: &quot;2026-11-21T07:32:09+00:00&quot;,
+        &quot;email&quot;: &quot;lafayette.considine@example.com&quot;,
+        &quot;has_pin&quot;: true,
+        &quot;email_verified_at&quot;: &quot;2026-11-21T07:25:58+00:00&quot;,
         &quot;created_at&quot;: null,
         &quot;updated_at&quot;: null
     },
@@ -1115,7 +1157,8 @@ fetch(url, {
         &quot;public_display_name&quot;: &quot;Morgan Hirthe&quot;,
         &quot;public_avatar&quot;: null,
         &quot;email&quot;: &quot;dare.emelie@example.com&quot;,
-        &quot;email_verified_at&quot;: &quot;2026-11-21T07:32:09+00:00&quot;,
+        &quot;has_pin&quot;: true,
+        &quot;email_verified_at&quot;: &quot;2026-11-21T07:25:58+00:00&quot;,
         &quot;created_at&quot;: null,
         &quot;updated_at&quot;: null
     }
@@ -3027,9 +3070,900 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         </form>
 
+                                        <h2 id="authentication-POSTv1-auth-pin-setup">Setup PIN</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Create a PIN for an existing account that has none. Call this after signing in when has_pin is false, sending six ASCII digits and their confirmation. Returns a short-lived unlock credential for this sign-in token; keep it only in memory and send it as X-PIN-Token on protected requests.</p>
+
+<span id="example-requests-POSTv1-auth-pin-setup">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://untangph.test/v1/auth/pin/setup" \
+    --header "Authorization: Bearer {YOUR_BEARER_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"pin\": \"012345\",
+    \"pin_confirmation\": \"012345\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://untangph.test/v1/auth/pin/setup"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_BEARER_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "pin": "012345",
+    "pin_confirmation": "012345"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTv1-auth-pin-setup">
+            <blockquote>
+            <p>Example response (200, PIN accepted. Keep the unlock token only in memory.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;has_pin&quot;: true
+    },
+    &quot;meta&quot;: {
+        &quot;unlock_token&quot;: &quot;example-unlock-credential&quot;,
+        &quot;expires_at&quot;: &quot;2026-11-21T18:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, Authentication failed.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/unauthorized&quot;,
+    &quot;title&quot;: &quot;Unauthorized&quot;,
+    &quot;status&quot;: 401,
+    &quot;detail&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, The token lacks auth:me.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/forbidden&quot;,
+    &quot;title&quot;: &quot;Forbidden&quot;,
+    &quot;status&quot;: 403,
+    &quot;detail&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, The account already has a PIN.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/conflict&quot;,
+    &quot;title&quot;: &quot;Conflict&quot;,
+    &quot;status&quot;: 409,
+    &quot;detail&quot;: &quot;A PIN is already set. Use Change PIN.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Invalid PIN format, confirmation or current PIN.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/validation-failed&quot;,
+    &quot;title&quot;: &quot;Validation Failed&quot;,
+    &quot;status&quot;: 422,
+    &quot;detail&quot;: &quot;The PIN must contain exactly six digits.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many attempts; honor Retry-After.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/rate-limit-exceeded&quot;,
+    &quot;title&quot;: &quot;Too Many Requests&quot;,
+    &quot;status&quot;: 429,
+    &quot;detail&quot;: &quot;Too many PIN attempts. Try again in fifteen minutes.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTv1-auth-pin-setup" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTv1-auth-pin-setup"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTv1-auth-pin-setup"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTv1-auth-pin-setup" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTv1-auth-pin-setup">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTv1-auth-pin-setup" data-method="POST"
+      data-path="v1/auth/pin/setup"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTv1-auth-pin-setup', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTv1-auth-pin-setup"
+                    onclick="tryItOut('POSTv1-auth-pin-setup');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTv1-auth-pin-setup"
+                    onclick="cancelTryOut('POSTv1-auth-pin-setup');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTv1-auth-pin-setup"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>v1/auth/pin/setup</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTv1-auth-pin-setup"
+               value="Bearer {YOUR_BEARER_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_BEARER_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTv1-auth-pin-setup"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTv1-auth-pin-setup"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin"                data-endpoint="POSTv1-auth-pin-setup"
+               value="012345"
+               data-component="body">
+    <br>
+<p>New PIN of exactly six ASCII digits; leading zeros are preserved. Example: <code>012345</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin_confirmation</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin_confirmation"                data-endpoint="POSTv1-auth-pin-setup"
+               value="012345"
+               data-component="body">
+    <br>
+<p>Repeat the new PIN exactly. Example: <code>012345</code></p>
+        </div>
+        </form>
+
+                    <h2 id="authentication-POSTv1-auth-pin-verify">Verify PIN</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Unlock an account using its six-digit PIN. Call this on every application launch or web refresh before fetching protected records. Returns an unlock credential bound to the current bearer token; five incorrect attempts trigger a fifteen-minute account-wide lockout.</p>
+
+<span id="example-requests-POSTv1-auth-pin-verify">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://untangph.test/v1/auth/pin/verify" \
+    --header "Authorization: Bearer {YOUR_BEARER_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"pin\": \"012345\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://untangph.test/v1/auth/pin/verify"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_BEARER_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "pin": "012345"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTv1-auth-pin-verify">
+            <blockquote>
+            <p>Example response (200, PIN accepted. Keep the unlock token only in memory.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;has_pin&quot;: true
+    },
+    &quot;meta&quot;: {
+        &quot;unlock_token&quot;: &quot;example-unlock-credential&quot;,
+        &quot;expires_at&quot;: &quot;2026-11-21T18:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, Authentication failed.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/unauthorized&quot;,
+    &quot;title&quot;: &quot;Unauthorized&quot;,
+    &quot;status&quot;: 401,
+    &quot;detail&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, The token lacks auth:me.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/forbidden&quot;,
+    &quot;title&quot;: &quot;Forbidden&quot;,
+    &quot;status&quot;: 403,
+    &quot;detail&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Invalid PIN format, confirmation or current PIN.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/validation-failed&quot;,
+    &quot;title&quot;: &quot;Validation Failed&quot;,
+    &quot;status&quot;: 422,
+    &quot;detail&quot;: &quot;The PIN must contain exactly six digits.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (423, PIN setup or verification is required.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://utangph.com/problems/pin-setup-required&quot;,
+    &quot;title&quot;: &quot;PIN Setup Required&quot;,
+    &quot;status&quot;: 423,
+    &quot;detail&quot;: &quot;Create a PIN before continuing.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many attempts; honor Retry-After.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/rate-limit-exceeded&quot;,
+    &quot;title&quot;: &quot;Too Many Requests&quot;,
+    &quot;status&quot;: 429,
+    &quot;detail&quot;: &quot;Too many PIN attempts. Try again in fifteen minutes.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTv1-auth-pin-verify" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTv1-auth-pin-verify"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTv1-auth-pin-verify"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTv1-auth-pin-verify" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTv1-auth-pin-verify">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTv1-auth-pin-verify" data-method="POST"
+      data-path="v1/auth/pin/verify"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTv1-auth-pin-verify', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTv1-auth-pin-verify"
+                    onclick="tryItOut('POSTv1-auth-pin-verify');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTv1-auth-pin-verify"
+                    onclick="cancelTryOut('POSTv1-auth-pin-verify');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTv1-auth-pin-verify"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>v1/auth/pin/verify</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTv1-auth-pin-verify"
+               value="Bearer {YOUR_BEARER_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_BEARER_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTv1-auth-pin-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTv1-auth-pin-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin"                data-endpoint="POSTv1-auth-pin-verify"
+               value="012345"
+               data-component="body">
+    <br>
+<p>The current six-digit PIN. Example: <code>012345</code></p>
+        </div>
+        </form>
+
+                    <h2 id="authentication-PUTv1-auth-pin">Change PIN</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Replace an existing PIN after verifying the current PIN. Call this from account settings with an active unlock credential, the current PIN and a confirmed new PIN. Returns a fresh unlock credential and invalidates every earlier unlock on all devices.</p>
+
+<span id="example-requests-PUTv1-auth-pin">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "https://untangph.test/v1/auth/pin" \
+    --header "Authorization: Bearer {YOUR_BEARER_TOKEN}" \
+    --header "X-PIN-Token: example-unlock-credential" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"current_pin\": \"012345\",
+    \"pin\": \"012345\",
+    \"pin_confirmation\": \"012345\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://untangph.test/v1/auth/pin"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_BEARER_TOKEN}",
+    "X-PIN-Token": "example-unlock-credential",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "current_pin": "012345",
+    "pin": "012345",
+    "pin_confirmation": "012345"
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTv1-auth-pin">
+            <blockquote>
+            <p>Example response (200, PIN accepted. Keep the unlock token only in memory.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;has_pin&quot;: true
+    },
+    &quot;meta&quot;: {
+        &quot;unlock_token&quot;: &quot;example-unlock-credential&quot;,
+        &quot;expires_at&quot;: &quot;2026-11-21T18:00:00+00:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, Authentication failed.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/unauthorized&quot;,
+    &quot;title&quot;: &quot;Unauthorized&quot;,
+    &quot;status&quot;: 401,
+    &quot;detail&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, The token lacks auth:me.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/forbidden&quot;,
+    &quot;title&quot;: &quot;Forbidden&quot;,
+    &quot;status&quot;: 403,
+    &quot;detail&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Invalid PIN format, confirmation or current PIN.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/validation-failed&quot;,
+    &quot;title&quot;: &quot;Validation Failed&quot;,
+    &quot;status&quot;: 422,
+    &quot;detail&quot;: &quot;The PIN must contain exactly six digits.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (423, PIN setup or verification is required.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://utangph.com/problems/pin-setup-required&quot;,
+    &quot;title&quot;: &quot;PIN Setup Required&quot;,
+    &quot;status&quot;: 423,
+    &quot;detail&quot;: &quot;Create a PIN before continuing.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many attempts; honor Retry-After.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/rate-limit-exceeded&quot;,
+    &quot;title&quot;: &quot;Too Many Requests&quot;,
+    &quot;status&quot;: 429,
+    &quot;detail&quot;: &quot;Too many PIN attempts. Try again in fifteen minutes.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTv1-auth-pin" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTv1-auth-pin"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTv1-auth-pin"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTv1-auth-pin" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTv1-auth-pin">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTv1-auth-pin" data-method="PUT"
+      data-path="v1/auth/pin"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTv1-auth-pin', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTv1-auth-pin"
+                    onclick="tryItOut('PUTv1-auth-pin');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTv1-auth-pin"
+                    onclick="cancelTryOut('PUTv1-auth-pin');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTv1-auth-pin"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>v1/auth/pin</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTv1-auth-pin"
+               value="Bearer {YOUR_BEARER_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_BEARER_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-PIN-Token</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-PIN-Token"                data-endpoint="PUTv1-auth-pin"
+               value="example-unlock-credential"
+               data-component="header">
+    <br>
+<p>Example: <code>example-unlock-credential</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTv1-auth-pin"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTv1-auth-pin"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>current_pin</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="current_pin"                data-endpoint="PUTv1-auth-pin"
+               value="012345"
+               data-component="body">
+    <br>
+<p>Current six-digit PIN. Example: <code>012345</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin"                data-endpoint="PUTv1-auth-pin"
+               value="012345"
+               data-component="body">
+    <br>
+<p>New PIN of exactly six ASCII digits; leading zeros are preserved. Example: <code>012345</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>pin_confirmation</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="pin_confirmation"                data-endpoint="PUTv1-auth-pin"
+               value="012345"
+               data-component="body">
+    <br>
+<p>Repeat the new PIN exactly. Example: <code>012345</code></p>
+        </div>
+        </form>
+
+                    <h2 id="authentication-DELETEv1-auth-pin-unlock">Lock PIN</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Revoke the unlock credential supplied in X-PIN-Token. Call this when the application moves to the background or the user locks it, then discard the credential from memory. Returns no content; the bearer token stays signed in and can verify the PIN again.</p>
+
+<span id="example-requests-DELETEv1-auth-pin-unlock">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "https://untangph.test/v1/auth/pin/unlock" \
+    --header "Authorization: Bearer {YOUR_BEARER_TOKEN}" \
+    --header "X-PIN-Token: example-unlock-credential" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://untangph.test/v1/auth/pin/unlock"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_BEARER_TOKEN}",
+    "X-PIN-Token": "example-unlock-credential",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEv1-auth-pin-unlock">
+            <blockquote>
+            <p>Example response (204, The supplied unlock credential was revoked.):</p>
+        </blockquote>
+                <pre>
+<code>Empty response</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, Authentication failed.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/unauthorized&quot;,
+    &quot;title&quot;: &quot;Unauthorized&quot;,
+    &quot;status&quot;: 401,
+    &quot;detail&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, The token lacks auth:me.):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;type&quot;: &quot;https://apiguide.dev/errors/forbidden&quot;,
+    &quot;title&quot;: &quot;Forbidden&quot;,
+    &quot;status&quot;: 403,
+    &quot;detail&quot;: &quot;Forbidden.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEv1-auth-pin-unlock" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEv1-auth-pin-unlock"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEv1-auth-pin-unlock"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEv1-auth-pin-unlock" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEv1-auth-pin-unlock">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEv1-auth-pin-unlock" data-method="DELETE"
+      data-path="v1/auth/pin/unlock"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEv1-auth-pin-unlock', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEv1-auth-pin-unlock"
+                    onclick="tryItOut('DELETEv1-auth-pin-unlock');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEv1-auth-pin-unlock"
+                    onclick="cancelTryOut('DELETEv1-auth-pin-unlock');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEv1-auth-pin-unlock"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>v1/auth/pin/unlock</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEv1-auth-pin-unlock"
+               value="Bearer {YOUR_BEARER_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_BEARER_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-PIN-Token</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-PIN-Token"                data-endpoint="DELETEv1-auth-pin-unlock"
+               value="example-unlock-credential"
+               data-component="header">
+    <br>
+<p>Example: <code>example-unlock-credential</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEv1-auth-pin-unlock"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEv1-auth-pin-unlock"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
                 <h1 id="debts">Debts</h1>
 
-    
+
 
                                 <h2 id="debts-GETv1-debts">List Debts</h2>
 
@@ -5759,7 +6693,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="invitations">Invitations</h1>
 
-    
+
 
                                 <h2 id="invitations-POSTv1-debt-invitations">Manage Debt Invitation</h2>
 
@@ -6714,7 +7648,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="notifications">Notifications</h1>
 
-    
+
 
                                 <h2 id="notifications-GETv1-notifications">List Account Notifications</h2>
 
@@ -7262,7 +8196,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="push">Push</h1>
 
-    
+
 
                                 <h2 id="push-GETv1-push-config">Show Push Configuration</h2>
 
@@ -9128,9 +10062,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                     </details>
         </div>
-                <h1 id="users">Users</h1>
+                    <h1 id="users">Users</h1>
 
-    
+
 
                                 <h2 id="users-GETv1-users-search">Search Users</h2>
 
@@ -9426,7 +10360,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                                 <h1 id="webhooks">Webhooks</h1>
 
-    
+
 
                                 <h2 id="webhooks-GETv1-webhooks--webhook--consent">Open Webhook Consent Link</h2>
 
@@ -12554,7 +13488,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="workspace">Workspace</h1>
 
-    
+
 
                                 <h2 id="workspace-GETv1-workspace">Show Workspace</h2>
 
@@ -12977,9 +13911,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-            
 
-        
+
+
     </div>
     <div class="dark-box">
                     <div class="lang-selector">

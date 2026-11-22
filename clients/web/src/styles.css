@@ -4107,3 +4107,64 @@ textarea.field {
         margin: 16px;
     }
 }
+/* Security PIN uses the same surfaces and controls as account access. */
+.pin-gate {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--paper, #f5f8f6);
+}
+.pin-card {
+    width: min(100%, 430px);
+    padding: clamp(24px, 6vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.pin-card h1 {
+    font-size: clamp(26px, 6vw, 32px);
+    line-height: 1.2;
+}
+.pin-card p,
+.pin-settings > p {
+    color: #64766e;
+    line-height: 1.6;
+}
+.pin-form fieldset {
+    display: grid;
+    gap: 22px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+.pin-field input {
+    text-align: center;
+    letter-spacing: 0.65em;
+    font-size: 24px;
+    min-height: 56px;
+    width: 100%;
+}
+.pin-progress {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+}
+.pin-progress i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e5ece7;
+}
+.pin-progress i.filled {
+    background: #087f72;
+}
+.pin-settings {
+    margin-top: 20px;
+    display: grid;
+    gap: 18px;
+}
+.pin-settings .pin-form {
+    max-width: 360px;
+}

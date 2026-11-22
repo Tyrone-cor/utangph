@@ -37,12 +37,12 @@ it('shows a photo saved through My profile to a second account in search and sha
     $photo = sharedProfilePhoto();
     $ownerToken = $owner->createToken('profile', ['workspace:write', 'auth:me'])->plainTextToken;
 
-    $this->withToken($ownerToken)->putJson('/v1/workspace', ['revision' => 0, 'state' => sharedPhotoWorkspace($photo)])->assertOk();
+    $this->withUnlockedToken($ownerToken)->putJson('/v1/workspace', ['revision' => 0, 'state' => sharedPhotoWorkspace($photo)])->assertOk();
     $this->getJson('/v1/auth/me')->assertOk()->assertJsonPath('data.public_avatar', $photo);
 
     app('auth')->forgetGuards();
     $viewerToken = $viewer->createToken('viewer', ['debts:read', 'users:read'])->plainTextToken;
-    $this->withToken($viewerToken)->getJson('/v1/debts')->assertOk()->assertJsonPath('0.debtor.avatar', $photo);
+    $this->withUnlockedToken($viewerToken)->getJson('/v1/debts')->assertOk()->assertJsonPath('0.debtor.avatar', $photo);
     $this->getJson('/v1/debts/' . $debt->id)->assertOk()->assertJsonPath('data.debtor.avatar', $photo);
     $this->getJson('/v1/users/search?q=jason')->assertOk()->assertJsonPath('0.avatar', $photo)
         ->assertJsonMissingPath('0.email')->assertJsonMissingPath('0.mobile')->assertJsonMissingPath('0.profile');
@@ -52,7 +52,7 @@ it('synchronizes public photo changes and removal with the workspace and rejects
     $owner = User::factory()->create();
     $token = $owner->createToken('profile', ['workspace:read', 'workspace:write', 'account:write'])->plainTextToken;
     $state = sharedPhotoWorkspace(sharedProfilePhoto());
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
 
     $replacement = sharedProfilePhoto('replacement');
     $this->putJson('/v1/account/profile', ['username' => 'photo_owner', 'display_name' => 'Photo Owner', 'avatar' => $replacement])->assertOk();
@@ -70,7 +70,7 @@ it('does not change the account photo when a workspace save conflicts', function
     $owner = User::factory()->create();
     $token = $owner->createToken('profile', ['workspace:write'])->plainTextToken;
     $photo = sharedProfilePhoto();
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => sharedPhotoWorkspace($photo)])->assertOk();
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => sharedPhotoWorkspace($photo)])->assertOk();
     $this->putJson('/v1/workspace', ['revision' => 0, 'state' => sharedPhotoWorkspace(null)])->assertProblem(409);
     expect($owner->refresh()->public_avatar)->toBe($photo);
 });
@@ -81,7 +81,7 @@ it('preserves an existing account photo when an older client omits the workspace
     $token = $owner->createToken('profile', ['workspace:write'])->plainTextToken;
     $state = sharedPhotoWorkspace(null);
     unset($state['profile']['avatar']);
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state.profile.avatar', $photo);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk()->assertJsonPath('data.state.profile.avatar', $photo);
     expect($owner->refresh()->public_avatar)->toBe($photo);
 });
 

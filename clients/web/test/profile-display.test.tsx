@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
     act,
@@ -22,6 +23,7 @@ const user = {
     id: "profile-owner",
     name: "Account Owner",
     email: "owner@example.test",
+    has_pin: true,
     email_verified_at: null,
     created_at: null,
     updated_at: null,
@@ -186,7 +188,7 @@ it("loads the saved private photo for the account overview", async () => {
     const session = new Session(
         createMemoryStorage(),
         "https://api.example.test/v1",
-        fetcher,
+        pinTransport(fetcher),
     );
     await session.restore();
     await session.login({
@@ -194,6 +196,7 @@ it("loads the saved private photo for the account overview", async () => {
         password: "password",
         device_name: "test",
     });
+    await unlockFixture(session);
     const { container } = render(
         <AuthProvider session={session}>
             <BrowserRouter>
@@ -225,7 +228,7 @@ it("refreshes the account overview from the updated public identity", async () =
     const session = new Session(
         createMemoryStorage(),
         "https://api.example.test/v1",
-        fetcher,
+        pinTransport(fetcher),
     );
     await session.restore();
     await session.login({
@@ -233,6 +236,7 @@ it("refreshes the account overview from the updated public identity", async () =
         password: "password",
         device_name: "test",
     });
+    await unlockFixture(session);
     const { container } = render(
         <AuthProvider session={session}>
             <BrowserRouter>
@@ -328,7 +332,7 @@ it("keeps both profile forms, navigation and workspace revisions synchronized ac
     const session = new Session(
         createMemoryStorage(),
         "https://api.example.test/v1",
-        fetcher,
+        pinTransport(fetcher),
     );
     await session.restore();
     await session.login({
@@ -336,6 +340,7 @@ it("keeps both profile forms, navigation and workspace revisions synchronized ac
         password: "password",
         device_name: "test",
     });
+    await unlockFixture(session);
     window.history.replaceState({}, "", "/settings");
     const { container } = render(
         <AuthProvider session={session}>

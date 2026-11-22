@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 it('handles the generated account-scoped request', function (): void {
     $token = User::factory()->create()->createToken('test', ['debts:read'])->plainTextToken;
-    $this->withToken($token)->getJson('/v1/debt-invitations/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', [])->assertProblem(404);
+    $this->withUnlockedToken($token)->getJson('/v1/debt-invitations/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', [])->assertProblem(404);
 });
 
 it('requires authentication', function (): void {
@@ -20,7 +20,7 @@ it('requires authentication', function (): void {
 it('requires the debts:read ability', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/debt-invitations/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
         ->assertProblem(403);
 });

@@ -1,4 +1,5 @@
 import { reminderSchedule } from "../../shared/reminders";
+import { ChangePinSettings } from "./PinSecurity";
 import { DeviceNotifications } from "./DeviceNotifications";
 import type { DevicePush } from "./useDevicePush";
 import { DebtRow } from "./RecordRow";
@@ -1627,6 +1628,7 @@ export function Settings({
                 secondary
                 onPress={() => open({ type: "profile" })}
             />
+            <ChangePinSettings />
             <Card>
                 <Heading
                     title="Account identity"

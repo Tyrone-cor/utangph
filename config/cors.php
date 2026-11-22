@@ -25,6 +25,7 @@ return [
         'If-None-Match',
         'Origin',
         'X-Request-Id',
+        'X-PIN-Token',
         'X-Requested-With',
     ],
 

@@ -22,6 +22,19 @@ export function AuthProvider({
         session.getSnapshot,
     );
     useEffect(() => {
+        if (state.pinStatus !== "unlocked" || !state.pinExpiresAt) return;
+        const expiry = Date.parse(state.pinExpiresAt);
+        let timeout: ReturnType<typeof setTimeout>;
+        const check = () => {
+            const remaining = expiry - Date.now();
+            if (!Number.isFinite(remaining) || remaining <= 0) session.lock();
+            else
+                timeout = setTimeout(check, Math.min(remaining, 2_147_483_647));
+        };
+        check();
+        return () => clearTimeout(timeout);
+    }, [session, state.pinStatus, state.pinExpiresAt]);
+    useEffect(() => {
         void session.restore();
     }, [session]);
     useEffect(() => {

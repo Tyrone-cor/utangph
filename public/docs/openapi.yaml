@@ -52,7 +52,14 @@ paths:
       summary: 'Update Account Profile'
       operationId: updateAccountProfile
       description: 'Update your private username and the display name shown in account search and shared ledgers. The photo is the same account photo used by My profile; changing or removing it also updates the saved workspace photo and advances its revision when necessary. Returns your account identity including your username, which is accessible only through your own account.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: ''
@@ -266,6 +273,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Account
       requestBody:
@@ -318,7 +350,8 @@ paths:
                     username: u_01m7yga3mbf33080xp66rfw2sg
                     public_display_name: 'Justina Gaylord'
                     public_avatar: null
-                    email: lafayette.considine@example.com
+                    email: gulgowski.asia@example.com
+                    has_pin: true
                     email_verified_at: '2026-11-21T07:32:09+00:00'
                     created_at: null
                     updated_at: null
@@ -348,7 +381,10 @@ paths:
                         nullable: true
                       email:
                         type: string
-                        example: lafayette.considine@example.com
+                        example: gulgowski.asia@example.com
+                      has_pin:
+                        type: boolean
+                        example: true
                       email_verified_at:
                         type: string
                         example: '2026-11-21T07:32:09+00:00'
@@ -430,6 +466,14 @@ paths:
                   type: string
                   description: 'Account password.'
                   example: password123
+                pin:
+                  type: string
+                  description: 'Required six ASCII digits, including leading zeros. Stored only as a secure hash.'
+                  example: '012345'
+                pin_confirmation:
+                  type: string
+                  description: 'Repeat the six-digit PIN exactly.'
+                  example: '012345'
                 device_name:
                   type: string
                   description: 'Client device label for token tracking.'
@@ -438,6 +482,8 @@ paths:
                 - name
                 - email
                 - password
+                - pin
+                - pin_confirmation
       security: []
   /v1/auth/login:
     post:
@@ -459,8 +505,9 @@ paths:
                     username: u_01m7yga3w90qhregcya1jabd64
                     public_display_name: 'Justina Gaylord'
                     public_avatar: null
-                    email: cormier.nick@example.com
-                    email_verified_at: '2026-11-21T07:32:09+00:00'
+                    email: lafayette.considine@example.com
+                    has_pin: true
+                    email_verified_at: '2026-11-21T07:25:58+00:00'
                     created_at: null
                     updated_at: null
                   meta:
@@ -489,10 +536,13 @@ paths:
                         nullable: true
                       email:
                         type: string
-                        example: cormier.nick@example.com
+                        example: lafayette.considine@example.com
+                      has_pin:
+                        type: boolean
+                        example: true
                       email_verified_at:
                         type: string
-                        example: '2026-11-21T07:32:09+00:00'
+                        example: '2026-11-21T07:25:58+00:00'
                       created_at:
                         type: string
                         example: null
@@ -936,7 +986,8 @@ paths:
                     public_display_name: 'Morgan Hirthe'
                     public_avatar: null
                     email: dare.emelie@example.com
-                    email_verified_at: '2026-11-21T07:32:09+00:00'
+                    has_pin: true
+                    email_verified_at: '2026-11-21T07:25:58+00:00'
                     created_at: null
                     updated_at: null
                 properties:
@@ -962,9 +1013,12 @@ paths:
                       email:
                         type: string
                         example: dare.emelie@example.com
+                      has_pin:
+                        type: boolean
+                        example: true
                       email_verified_at:
                         type: string
-                        example: '2026-11-21T07:32:09+00:00'
+                        example: '2026-11-21T07:25:58+00:00'
                       created_at:
                         type: string
                         example: null
@@ -1050,6 +1104,13 @@ paths:
             type: string
             description: 'Opaque cursor from a Link header. Omit it for the first page.'
             example: architecto
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'One page of tokens, newest first. Navigation is in RFC 8288 Link headers: rel="next" and rel="prev" when there is a page that way, and rel="first".'
@@ -1149,6 +1210,31 @@ paths:
                   detail:
                     type: string
                     example: Forbidden.
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Authentication
     post:
@@ -1161,6 +1247,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"token-retry-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -1311,6 +1404,31 @@ paths:
                           - 'You can only grant abilities your current token holds.'
                         items:
                           type: string
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Authentication
       requestBody:
@@ -1343,7 +1461,14 @@ paths:
       summary: 'Revoke All Tokens'
       operationId: revokeAllTokens
       description: 'Revoke every personal access token the authenticated user holds, including the one making this request. Use it to sign out everywhere after a suspected compromise. Returns 204 with no body; every later request with these tokens is a 401.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         204:
           description: 'All tokens revoked.'
@@ -1395,6 +1520,31 @@ paths:
                   detail:
                     type: string
                     example: Forbidden.
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Authentication
   '/v1/auth/tokens/{token_id}':
@@ -1402,7 +1552,14 @@ paths:
       summary: 'Revoke Token'
       operationId: revokeToken
       description: "Revoke one of the authenticated user's personal access tokens by its ID, such as a lost device's. Use List Tokens to find the ID. Returns 204 with no body; a token the user does not own, or that no longer exists, is a 404."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         204:
           description: 'Token revoked.'
@@ -1478,6 +1635,31 @@ paths:
                   detail:
                     type: string
                     example: 'Token not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Authentication
     parameters:
@@ -1494,7 +1676,14 @@ paths:
       summary: 'Send Verification Email'
       operationId: sendVerificationEmail
       description: 'Send the authenticated user a new email verification link. Use it when the first link expired or never arrived; it is limited to six requests a minute. Returns a message saying the link was sent, or that the email is already verified.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: ''
@@ -1544,6 +1733,630 @@ paths:
                   detail:
                     type: string
                     example: Unauthenticated.
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
+      tags:
+        - Authentication
+  /v1/auth/pin/setup:
+    post:
+      summary: 'Setup PIN'
+      operationId: setupPIN
+      description: 'Create a PIN for an existing account that has none. Call this after signing in when has_pin is false, sending six ASCII digits and their confirmation. Returns a short-lived unlock credential for this sign-in token; keep it only in memory and send it as X-PIN-Token on protected requests.'
+      parameters: []
+      responses:
+        200:
+          description: 'PIN accepted. Keep the unlock token only in memory.'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    has_pin: true
+                  meta:
+                    unlock_token: example-unlock-credential
+                    expires_at: '2026-11-21T18:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      has_pin:
+                        type: boolean
+                        example: true
+                  meta:
+                    type: object
+                    properties:
+                      unlock_token:
+                        type: string
+                        example: example-unlock-credential
+                      expires_at:
+                        type: string
+                        example: '2026-11-21T18:00:00+00:00'
+        401:
+          description: 'Authentication failed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: Unauthenticated.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: 'The token lacks auth:me.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: Forbidden.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: Forbidden.
+        409:
+          description: 'The account already has a PIN.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/conflict'
+                  title: Conflict
+                  status: 409
+                  detail: 'A PIN is already set. Use Change PIN.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/conflict'
+                  title:
+                    type: string
+                    example: Conflict
+                  status:
+                    type: integer
+                    example: 409
+                  detail:
+                    type: string
+                    example: 'A PIN is already set. Use Change PIN.'
+        422:
+          description: 'Invalid PIN format, confirmation or current PIN.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/validation-failed'
+                  title: 'Validation Failed'
+                  status: 422
+                  detail: 'The PIN must contain exactly six digits.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/validation-failed'
+                  title:
+                    type: string
+                    example: 'Validation Failed'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'The PIN must contain exactly six digits.'
+        429:
+          description: 'Too many attempts; honor Retry-After.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/rate-limit-exceeded'
+                  title: 'Too Many Requests'
+                  status: 429
+                  detail: 'Too many PIN attempts. Try again in fifteen minutes.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/rate-limit-exceeded'
+                  title:
+                    type: string
+                    example: 'Too Many Requests'
+                  status:
+                    type: integer
+                    example: 429
+                  detail:
+                    type: string
+                    example: 'Too many PIN attempts. Try again in fifteen minutes.'
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin:
+                  type: string
+                  description: 'New PIN of exactly six ASCII digits; leading zeros are preserved.'
+                  example: '012345'
+                pin_confirmation:
+                  type: string
+                  description: 'Repeat the new PIN exactly.'
+                  example: '012345'
+              required:
+                - pin
+                - pin_confirmation
+  /v1/auth/pin/verify:
+    post:
+      summary: 'Verify PIN'
+      operationId: verifyPIN
+      description: 'Unlock an account using its six-digit PIN. Call this on every application launch or web refresh before fetching protected records. Returns an unlock credential bound to the current bearer token; five incorrect attempts trigger a fifteen-minute account-wide lockout.'
+      parameters: []
+      responses:
+        200:
+          description: 'PIN accepted. Keep the unlock token only in memory.'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    has_pin: true
+                  meta:
+                    unlock_token: example-unlock-credential
+                    expires_at: '2026-11-21T18:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      has_pin:
+                        type: boolean
+                        example: true
+                  meta:
+                    type: object
+                    properties:
+                      unlock_token:
+                        type: string
+                        example: example-unlock-credential
+                      expires_at:
+                        type: string
+                        example: '2026-11-21T18:00:00+00:00'
+        401:
+          description: 'Authentication failed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: Unauthenticated.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: 'The token lacks auth:me.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: Forbidden.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: Forbidden.
+        422:
+          description: 'Invalid PIN format, confirmation or current PIN.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/validation-failed'
+                  title: 'Validation Failed'
+                  status: 422
+                  detail: 'The PIN must contain exactly six digits.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/validation-failed'
+                  title:
+                    type: string
+                    example: 'Validation Failed'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'The PIN must contain exactly six digits.'
+        423:
+          description: 'PIN setup or verification is required.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://utangph.com/problems/pin-setup-required'
+                  title: 'PIN Setup Required'
+                  status: 423
+                  detail: 'Create a PIN before continuing.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://utangph.com/problems/pin-setup-required'
+                  title:
+                    type: string
+                    example: 'PIN Setup Required'
+                  status:
+                    type: integer
+                    example: 423
+                  detail:
+                    type: string
+                    example: 'Create a PIN before continuing.'
+        429:
+          description: 'Too many attempts; honor Retry-After.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/rate-limit-exceeded'
+                  title: 'Too Many Requests'
+                  status: 429
+                  detail: 'Too many PIN attempts. Try again in fifteen minutes.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/rate-limit-exceeded'
+                  title:
+                    type: string
+                    example: 'Too Many Requests'
+                  status:
+                    type: integer
+                    example: 429
+                  detail:
+                    type: string
+                    example: 'Too many PIN attempts. Try again in fifteen minutes.'
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin:
+                  type: string
+                  description: 'The current six-digit PIN.'
+                  example: '012345'
+              required:
+                - pin
+  /v1/auth/pin:
+    put:
+      summary: 'Change PIN'
+      operationId: changePIN
+      description: 'Replace an existing PIN after verifying the current PIN. Call this from account settings with an active unlock credential, the current PIN and a confirmed new PIN. Returns a fresh unlock credential and invalidates every earlier unlock on all devices.'
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory; discard it on refresh, restart or backgrounding.'
+          example: example-unlock-credential
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'PIN accepted. Keep the unlock token only in memory.'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    has_pin: true
+                  meta:
+                    unlock_token: example-unlock-credential
+                    expires_at: '2026-11-21T18:00:00+00:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      has_pin:
+                        type: boolean
+                        example: true
+                  meta:
+                    type: object
+                    properties:
+                      unlock_token:
+                        type: string
+                        example: example-unlock-credential
+                      expires_at:
+                        type: string
+                        example: '2026-11-21T18:00:00+00:00'
+        401:
+          description: 'Authentication failed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: Unauthenticated.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: 'The token lacks auth:me.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: Forbidden.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: Forbidden.
+        422:
+          description: 'Invalid PIN format, confirmation or current PIN.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/validation-failed'
+                  title: 'Validation Failed'
+                  status: 422
+                  detail: 'The PIN must contain exactly six digits.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/validation-failed'
+                  title:
+                    type: string
+                    example: 'Validation Failed'
+                  status:
+                    type: integer
+                    example: 422
+                  detail:
+                    type: string
+                    example: 'The PIN must contain exactly six digits.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
+        429:
+          description: 'Too many attempts; honor Retry-After.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/rate-limit-exceeded'
+                  title: 'Too Many Requests'
+                  status: 429
+                  detail: 'Too many PIN attempts. Try again in fifteen minutes.'
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/rate-limit-exceeded'
+                  title:
+                    type: string
+                    example: 'Too Many Requests'
+                  status:
+                    type: integer
+                    example: 429
+                  detail:
+                    type: string
+                    example: 'Too many PIN attempts. Try again in fifteen minutes.'
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_pin:
+                  type: string
+                  description: 'Current six-digit PIN.'
+                  example: '012345'
+                pin:
+                  type: string
+                  description: 'New PIN of exactly six ASCII digits; leading zeros are preserved.'
+                  example: '012345'
+                pin_confirmation:
+                  type: string
+                  description: 'Repeat the new PIN exactly.'
+                  example: '012345'
+              required:
+                - current_pin
+                - pin
+                - pin_confirmation
+  /v1/auth/pin/unlock:
+    delete:
+      summary: 'Lock PIN'
+      operationId: lockPIN
+      description: 'Revoke the unlock credential supplied in X-PIN-Token. Call this when the application moves to the background or the user locks it, then discard the credential from memory. Returns no content; the bearer token stays signed in and can verify the PIN again.'
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory; discard it on refresh, restart or backgrounding.'
+          example: example-unlock-credential
+          schema:
+            type: string
+      responses:
+        204:
+          description: 'The supplied unlock credential was revoked.'
+        401:
+          description: 'Authentication failed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/unauthorized'
+                  title: Unauthorized
+                  status: 401
+                  detail: Unauthenticated.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/unauthorized'
+                  title:
+                    type: string
+                    example: Unauthorized
+                  status:
+                    type: integer
+                    example: 401
+                  detail:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: 'The token lacks auth:me.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                example:
+                  type: 'https://apiguide.dev/errors/forbidden'
+                  title: Forbidden
+                  status: 403
+                  detail: Forbidden.
+                properties:
+                  type:
+                    type: string
+                    example: 'https://apiguide.dev/errors/forbidden'
+                  title:
+                    type: string
+                    example: Forbidden
+                  status:
+                    type: integer
+                    example: 403
+                  detail:
+                    type: string
+                    example: Forbidden.
       tags:
         - Authentication
   /v1/debts:
@@ -1573,6 +2386,13 @@ paths:
             description: 'Opaque cursor from the next Link header. Must not be greater than 500 characters.'
             example: null
             nullable: true
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Successful account-scoped operation.'
@@ -1859,6 +2679,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
     post:
@@ -1871,6 +2716,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -2175,6 +3027,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
       requestBody:
@@ -2228,7 +3105,14 @@ paths:
       summary: 'Show Debt'
       operationId: showDebt
       description: 'Read one shared debt and its payment history as either participant. Use it when following a notification or reviewing an account-linked ledger entry. Returns public participant identities and shared financial fields; unrelated accounts receive no record.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: ''
@@ -2531,6 +3415,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
     parameters:
@@ -2553,6 +3462,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -2857,6 +3773,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
       requestBody:
@@ -2892,6 +3833,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -3196,6 +4144,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
       requestBody:
@@ -3263,6 +4236,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -3567,6 +4547,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
       requestBody:
@@ -3610,6 +4615,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -3857,6 +4869,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Debts
       requestBody:
@@ -3898,6 +4935,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -4105,6 +5149,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Invitations
       requestBody:
@@ -4134,7 +5203,14 @@ paths:
       summary: 'Show Debt Invitation'
       operationId: showDebtInvitation
       description: 'Preview a manual debt invitation as its intended verified email recipient. Call this after signing in through the invitation URL and before agreeing to its terms. Returns only the inviter identity, financial proposal and expiry; the private source notes and earlier payment evidence remain private.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Successful account-scoped operation.'
@@ -4383,6 +5459,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Invitations
     parameters:
@@ -4405,6 +5506,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -4709,6 +5817,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Invitations
     parameters:
@@ -4747,6 +5880,13 @@ paths:
             description: 'Opaque cursor from the next Link header. Must not be greater than 500 characters.'
             example: null
             nullable: true
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Successful account-scoped operation.'
@@ -4988,6 +6128,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Notifications
   /v1/notifications/read:
@@ -5001,6 +6166,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"debt-request-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -5200,6 +6372,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Notifications
       requestBody:
@@ -5222,7 +6419,14 @@ paths:
       summary: 'Show Push Configuration'
       operationId: showPushConfiguration
       description: 'Read the public push capabilities configured for this deployment. Call this before asking for browser or mobile notification permission. Returns only feature availability and the public VAPID key, keeping private signing keys and Expo access credentials on the server.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Successful account-scoped operation.'
@@ -5432,6 +6636,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Push
   /v1/push/subscriptions:
@@ -5439,7 +6668,14 @@ paths:
       summary: 'Store Push Subscription'
       operationId: storePushSubscription
       description: 'Register the current browser or Expo device for account push delivery after user permission. Call this with the platform subscription and refresh it when its token changes. Returns an opaque subscription ID bound to the signed-in account; provider endpoints are checked and the same device is reassigned safely on account switching.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Successful account-scoped operation.'
@@ -5645,6 +6881,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Push
       requestBody:
@@ -5696,7 +6957,14 @@ paths:
       summary: 'Delete Push Subscription'
       operationId: deletePushSubscription
       description: 'Remove a push subscription owned by the authenticated account. Call this before signing out or when the user disables device notifications. Returns no content after deletion and refuses another account subscription without disclosing its credentials.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         204:
           description: 'Subscription removed.'
@@ -5880,6 +7148,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Push
     parameters:
@@ -5902,6 +7195,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: reminder-request-1
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -6143,6 +7443,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Reminders
       requestBody:
@@ -6213,6 +7538,13 @@ paths:
             description: 'Opaque cursor from the next Link header. Must not be greater than 500 characters.'
             example: null
             nullable: true
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Persistent reminder page with its current delivery status.'
@@ -6444,6 +7776,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Reminders
   '/v1/reminders/{reminder}':
@@ -6457,6 +7814,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: reminder-request-1
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -6698,6 +8062,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Reminders
       requestBody:
@@ -6776,6 +8165,13 @@ paths:
             description: 'Opaque cursor from the next Link header. Must not be greater than 500 characters.'
             example: null
             nullable: true
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Public identities matching the account search, including verification status.'
@@ -6985,6 +8381,31 @@ paths:
                   detail:
                     type: string
                     example: 'The account rate limit was exceeded.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Users
   '/v1/webhooks/{webhook}/consent':
@@ -7279,6 +8700,13 @@ paths:
             type: string
             description: 'Opaque cursor from a Link header. Omit it for the first page.'
             example: architecto
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'One page of subscriptions.'
@@ -7392,6 +8820,31 @@ paths:
                   detail:
                     type: string
                     example: Forbidden.
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     post:
@@ -7404,6 +8857,13 @@ paths:
           name: Idempotency-Key
           description: 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.'
           example: '"webhook-retry-1"'
+          schema:
+            type: string
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
           schema:
             type: string
       responses:
@@ -7575,6 +9035,31 @@ paths:
                           - 'Webhook URLs must use https.'
                         items:
                           type: string
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
       requestBody:
@@ -7607,7 +9092,14 @@ paths:
       summary: 'Show Webhook'
       operationId: showWebhook
       description: "Return one of the authenticated user's webhook subscriptions. Use it to check whether a subscription is still enabled and, if it was disabled after failing, why. Returns the subscription without its secret."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'The subscription.'
@@ -7757,13 +9249,45 @@ paths:
                   detail:
                     type: string
                     example: 'The resource was not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     patch:
       summary: 'Update Webhook'
       operationId: updateWebhook
       description: "Change a webhook subscription's URL, description or events, or enable or disable it; fields left out stay as they are. Use enabled: true to resume a subscription disabled after failing, which also resets its failure count. Returns the updated subscription."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'The updated subscription.'
@@ -7949,6 +9473,31 @@ paths:
                           - 'Webhook URLs must use https.'
                         items:
                           type: string
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
       requestBody:
@@ -7981,7 +9530,14 @@ paths:
       summary: 'Delete Webhook'
       operationId: deleteWebhook
       description: 'Delete a webhook subscription and its delivery history. Use it when an endpoint is retired; to pause deliveries instead, update it with enabled: false. Returns 204 with no body.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         204:
           description: 'Subscription deleted.'
@@ -8057,6 +9613,31 @@ paths:
                   detail:
                     type: string
                     example: 'The resource was not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     parameters:
@@ -8073,7 +9654,14 @@ paths:
       summary: 'Rotate Webhook Secret'
       operationId: rotateWebhookSecret
       description: "Replace a webhook subscription's signing secret. Use it when the secret may have leaked; deliveries are signed with the new secret from the next attempt, so update the receiver straight away. Returns the subscription with the new secret in meta.secret, shown only this once."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Secret rotated. meta.secret is the only time the new secret is returned.'
@@ -8231,6 +9819,31 @@ paths:
                   detail:
                     type: string
                     example: 'The resource was not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     parameters:
@@ -8247,7 +9860,14 @@ paths:
       summary: 'Validate Webhook Endpoint'
       operationId: validateWebhookEndpoint
       description: 'Ask the endpoint again for consent to deliveries, using the CloudEvents webhook handshake: an OPTIONS request carrying WebHook-Request-Origin, which the endpoint grants by answering with WebHook-Allowed-Origin. Use it after setting up the receiver when this API requires validated endpoints; until then the subscription receives nothing. Returns 202 with the subscription, whose validated_at is set once consent arrives.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         202:
           description: 'Validation queued.'
@@ -8397,6 +10017,31 @@ paths:
                   detail:
                     type: string
                     example: 'The resource was not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     parameters:
@@ -8413,7 +10058,14 @@ paths:
       summary: 'Ping Webhook'
       operationId: pingWebhook
       description: 'Send a webhook.ping event to a subscription, whatever events it asked for. Use it to check a new receiver gets and verifies deliveries; it is limited to six a minute. Returns 202 with the queued delivery, whose progress List Webhook Deliveries shows.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         202:
           description: 'Ping queued.'
@@ -8598,6 +10250,31 @@ paths:
                   detail:
                     type: string
                     example: 'The webhook endpoint has not consented to deliveries yet.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     parameters:
@@ -8625,6 +10302,13 @@ paths:
             type: string
             description: 'Opaque cursor from a Link header. Omit it for the first page.'
             example: architecto
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'One page of deliveries.'
@@ -8781,6 +10465,31 @@ paths:
                   detail:
                     type: string
                     example: 'The resource was not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     parameters:
@@ -8797,7 +10506,14 @@ paths:
       summary: 'Redeliver Webhook'
       operationId: redeliverWebhook
       description: 'Send an event again to the subscription it was delivered to, as a new delivery with the same body and event ID. Use it once a receiver is fixed; receivers that deduplicate on the Idempotency-Key header will ignore an event they already processed. Returns 202 with the new delivery.'
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         202:
           description: 'Redelivery queued.'
@@ -8958,6 +10674,31 @@ paths:
                   detail:
                     type: string
                     example: 'The resource was not found.'
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Webhooks
     parameters:
@@ -8982,7 +10723,14 @@ paths:
       summary: 'Show Workspace'
       operationId: showWorkspace
       description: "Load the authenticated user's private UtangPH ledger. Call this when opening the web workspace before recording changes. It returns the saved document and its concurrency revision, or a null state and revision zero for a new account; documents are encrypted at rest and no sample records are created."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Private workspace and current revision; null state means no records have been saved.'
@@ -9056,13 +10804,45 @@ paths:
                   detail:
                     type: string
                     example: Forbidden.
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Workspace
     put:
       summary: 'Update Workspace'
       operationId: updateWorkspace
       description: "Persist the authenticated user's private financial workspace after an edit. Submit the revision returned by the last read so a stale tab cannot overwrite newer records; a conflict returns 409 and requires reloading before retrying. The ledger validates integer centavos, payment totals and references, encrypts the saved document, and returns the next revision; statuses represent the owner's bookkeeping rather than independent recipient verification."
-      parameters: []
+      parameters:
+        -
+          in: header
+          name: X-PIN-Token
+          required: true
+          description: 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory and discard it on refresh, restart or backgrounding.'
+          schema:
+            type: string
       responses:
         200:
           description: 'Saved private ledger and incremented concurrency revision.'
@@ -9232,6 +11012,31 @@ paths:
                           - 'The financial records are inconsistent or invalid.'
                         items:
                           type: string
+        423:
+          description: 'PIN setup or verification is required before this feature can be accessed.'
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required:
+                  - type
+                  - title
+                  - status
+                  - detail
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - 'https://utangph.com/problems/pin-setup-required'
+                      - 'https://utangph.com/problems/pin-verification-required'
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    enum:
+                      - 423
+                  detail:
+                    type: string
       tags:
         - Workspace
       requestBody:

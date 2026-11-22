@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     act,
@@ -23,6 +24,7 @@ const user = {
     id: "01JROUTINGTEST",
     name: "Jane Doe",
     email: "jane@example.test",
+    has_pin: true,
     email_verified_at: null,
     created_at: null,
     updated_at: null,
@@ -69,6 +71,13 @@ async function signIn() {
         target: { value: "secret-password" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await unlockScreen();
+}
+async function unlockScreen() {
+    fireEvent.change(await screen.findByLabelText("Your 6-digit PIN"), {
+        target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
 }
 function saveSession() {
     localStorage.setItem(
@@ -245,7 +254,7 @@ describe("SPA routing", () => {
         );
         mount(
             "/groups/barkada?view=expenses",
-            createWebSession(baseUrl, transport),
+            createWebSession(baseUrl, pinTransport(transport)),
         );
         await screen.findByRole("button", { name: "Sign in" });
         expect(window.location.pathname).toBe("/login");
@@ -269,7 +278,11 @@ describe("SPA routing", () => {
                       finish = resolve;
                   }),
         );
-        mount("/groups/barkada", createWebSession(baseUrl, transport));
+        mount(
+            "/groups/barkada",
+            createWebSession(baseUrl, pinTransport(transport)),
+        );
+        await unlockScreen();
         await screen.findByText("Getting your workspace ready…");
         expect(window.location.pathname).toBe("/groups/barkada");
         expect(screen.queryByText("Record not found")).toBeNull();
@@ -352,7 +365,8 @@ describe("SPA routing", () => {
                       401,
                   ),
         );
-        mount("/utang", createWebSession(baseUrl, transport));
+        mount("/utang", createWebSession(baseUrl, pinTransport(transport)));
+        await unlockScreen();
         await screen.findByRole("button", { name: "Sign in" });
         expect(window.location.pathname).toBe("/login");
         expect(sessionStorage.length).toBe(0);

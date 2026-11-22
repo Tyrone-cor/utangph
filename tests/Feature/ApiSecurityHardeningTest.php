@@ -49,6 +49,8 @@ it('issues expiring sanctum tokens by default', function (): void {
         'name' => 'Expiring Token User',
         'email' => 'expiring@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'ios-app',
     ])->assertCreated();
 
@@ -71,12 +73,12 @@ it('throttles repeated access on protected endpoints', function (): void {
     $token = $user->createToken('protected-throttle')->plainTextToken;
 
     for ($i = 0; $i < 60; $i++) {
-        $this->withToken($token)
+        $this->withUnlockedToken($token)
             ->getJson('/v1/auth/me')
             ->assertOk();
     }
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/auth/me')
         ->assertTooManyRequests();
 });

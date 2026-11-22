@@ -593,6 +593,53 @@ it("re-enables sign in and preserves credentials after a request times out", asy
     await waitFor(() => expect(state.session.login).toHaveBeenCalledTimes(2));
 });
 
+it("requires the mobile registration PIN step and a matching confirmation", async () => {
+    state.session.register.mockResolvedValueOnce(undefined);
+    render(<AuthScreen clearReset={vi.fn()} />);
+    fireEvent.click(
+        screen.getByRole("button", { name: "New here? Create an account" }),
+    );
+    fireEvent.change(screen.getByLabelText("Your name"), {
+        target: { value: "Ana Cruz" },
+    });
+    fireEvent.change(screen.getByLabelText("Email address"), {
+        target: { value: "ana@example.test" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+        target: { value: "secret-password" },
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Continue to PIN setup" }),
+    );
+    expect(state.session.register).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Create your 6-digit PIN"), {
+        target: { value: "012345" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirm your PIN"), {
+        target: { value: "012346" },
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Create your account →" }),
+    );
+    await screen.findByText("Your PINs do not match. Please try again.");
+    expect(state.session.register).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Confirm your PIN"), {
+        target: { value: "012345" },
+    });
+    fireEvent.click(
+        screen.getByRole("button", { name: "Create your account →" }),
+    );
+    await waitFor(() =>
+        expect(state.session.register).toHaveBeenCalledWith(
+            expect.objectContaining({
+                pin: "012345",
+                pin_confirmation: "012345",
+            }),
+            expect.any(String),
+        ),
+    );
+});
+
 it("submits a native password reset link only after matching confirmation", async () => {
     const clear = vi.fn();
     state.session.api.auth.resetPassword.mockResolvedValue({

@@ -19,6 +19,7 @@ final class HeaderDescriptionsOpenApiGenerator extends OpenApiGenerator
      * Keyed by lowercase header name.
      */
     public const array DESCRIPTIONS = [
+        'x-pin-token' => 'The unlock credential from PIN setup or verification, bound to this bearer token. Keep it only in memory; discard it on refresh, restart or backgrounding.',
         'idempotency-key' => 'A key unique to this request, such as a UUID. Send the same key when retrying: a retry with the same key and body gets the original response instead of running again, for a day. The same key with a different body is a 422.',
         'if-match' => 'The ETag from your last GET of this resource. The change is refused with 412 if the resource has changed since, so it cannot overwrite someone else\'s change. Leaving it out is a 428 where the endpoint requires it.',
         'if-none-match' => 'An ETag from an earlier response. While it still matches, the answer is 304 Not Modified with no body, so you can re-fetch cheaply.',

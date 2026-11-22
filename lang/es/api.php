@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'pin' => [
+        'setup_required' => 'Crea un PIN de seis dígitos antes de continuar.',
+        'verification_required' => 'Introduce tu PIN para desbloquear la aplicación.',
+        'already_set' => 'Ya tienes un PIN. Usa Cambiar PIN.',
+        'incorrect' => 'PIN incorrecto. Inténtalo de nuevo.',
+        'locked' => 'Demasiados intentos de PIN. Inténtalo en quince minutos.',
+    ],
     'sharing' => [
         'verify_reminder' => 'Ambas cuentas deben verificar su correo antes de enviar un recordatorio de pago.',
         'reminder_recipient' => 'Selecciona la cuenta deudora registrada en esta deuda compartida.',

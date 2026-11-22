@@ -58,6 +58,28 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         deprecated: false
+      pin:
+        custom: []
+        name: pin
+        description: 'Required six ASCII digits, including leading zeros. Stored only as a secure hash.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      pin_confirmation:
+        custom: []
+        name: pin_confirmation
+        description: 'Repeat the six-digit PIN exactly.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
       device_name:
         custom: []
         name: device_name
@@ -73,13 +95,15 @@ endpoints:
       name: 'Jane Doe'
       email: jane@example.com
       password: password123
+      pin: '012345'
+      pin_confirmation: '012345'
       device_name: ios-app
     fileParameters: []
     responses:
       -
         custom: []
         status: 201
-        content: '{"data":{"id":"01m7yga3mbf33080xp66rfw2sg","name":"Justina Gaylord","username":"u_01m7yga3mbf33080xp66rfw2sg","public_display_name":"Justina Gaylord","public_avatar":null,"email":"lafayette.considine@example.com","email_verified_at":"2026-11-21T07:32:09+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
+        content: '{"data":{"id":"01m7yga3mbf33080xp66rfw2sg","name":"Justina Gaylord","username":"u_01m7yga3mbf33080xp66rfw2sg","public_display_name":"Justina Gaylord","public_avatar":null,"email":"gulgowski.asia@example.com","has_pin":true,"email_verified_at":"2026-11-21T07:32:09+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
         headers: []
         description: 'Registration succeeded.'
       -
@@ -158,7 +182,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m7yga3w90qhregcya1jabd64","name":"Justina Gaylord","username":"u_01m7yga3w90qhregcya1jabd64","public_display_name":"Justina Gaylord","public_avatar":null,"email":"cormier.nick@example.com","email_verified_at":"2026-11-21T07:32:09+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
+        content: '{"data":{"id":"01m7yga3w90qhregcya1jabd64","name":"Justina Gaylord","username":"u_01m7yga3w90qhregcya1jabd64","public_display_name":"Justina Gaylord","public_avatar":null,"email":"lafayette.considine@example.com","has_pin":true,"email_verified_at":"2026-11-21T07:25:58+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
         headers: []
         description: 'Login succeeded.'
       -
@@ -490,7 +514,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m7yga40f9zh9y303gaaf9x6k","name":"Morgan Hirthe","username":"u_01m7yga40f9zh9y303gaaf9x6k","public_display_name":"Morgan Hirthe","public_avatar":null,"email":"dare.emelie@example.com","email_verified_at":"2026-11-21T07:32:09+00:00","created_at":null,"updated_at":null}}'
+        content: '{"data":{"id":"01m7yga40f9zh9y303gaaf9x6k","name":"Morgan Hirthe","username":"u_01m7yga40f9zh9y303gaaf9x6k","public_display_name":"Morgan Hirthe","public_avatar":null,"email":"dare.emelie@example.com","has_pin":true,"email_verified_at":"2026-11-21T07:25:58+00:00","created_at":null,"updated_at":null}}'
         headers: []
         description: 'Authenticated user profile.'
       -
@@ -888,6 +912,346 @@ endpoints:
         content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
         headers: []
         description: 'Authentication failed.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: v1/auth/pin/setup
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Setup PIN'
+      description: 'Create a PIN for an existing account that has none. Call this after signing in when has_pin is false, sending six ASCII digits and their confirmation. Returns a short-lived unlock credential for this sign-in token; keep it only in memory and send it as X-PIN-Token on protected requests.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      pin:
+        custom: []
+        name: pin
+        description: 'New PIN of exactly six ASCII digits; leading zeros are preserved.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      pin_confirmation:
+        custom: []
+        name: pin_confirmation
+        description: 'Repeat the new PIN exactly.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      pin: '012345'
+      pin_confirmation: '012345'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-21T18:00:00+00:00"}}'
+        headers: []
+        description: 'PIN accepted. Keep the unlock token only in memory.'
+      -
+        custom: []
+        status: 401
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
+        headers: []
+        description: 'Authentication failed.'
+      -
+        custom: []
+        status: 403
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/forbidden","title":"Forbidden","status":403,"detail":"Forbidden."}'
+        headers: []
+        description: 'The token lacks auth:me.'
+      -
+        custom: []
+        status: 409
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/conflict","title":"Conflict","status":409,"detail":"A PIN is already set. Use Change PIN."}'
+        headers: []
+        description: 'The account already has a PIN.'
+      -
+        custom: []
+        status: 422
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/validation-failed","title":"Validation Failed","status":422,"detail":"The PIN must contain exactly six digits."}'
+        headers: []
+        description: 'Invalid PIN format, confirmation or current PIN.'
+      -
+        custom: []
+        status: 429
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/rate-limit-exceeded","title":"Too Many Requests","status":429,"detail":"Too many PIN attempts. Try again in fifteen minutes."}'
+        headers: []
+        description: 'Too many attempts; honor Retry-After.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: v1/auth/pin/verify
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Verify PIN'
+      description: 'Unlock an account using its six-digit PIN. Call this on every application launch or web refresh before fetching protected records. Returns an unlock credential bound to the current bearer token; five incorrect attempts trigger a fifteen-minute account-wide lockout.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      pin:
+        custom: []
+        name: pin
+        description: 'The current six-digit PIN.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      pin: '012345'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-21T18:00:00+00:00"}}'
+        headers: []
+        description: 'PIN accepted. Keep the unlock token only in memory.'
+      -
+        custom: []
+        status: 401
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
+        headers: []
+        description: 'Authentication failed.'
+      -
+        custom: []
+        status: 403
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/forbidden","title":"Forbidden","status":403,"detail":"Forbidden."}'
+        headers: []
+        description: 'The token lacks auth:me.'
+      -
+        custom: []
+        status: 422
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/validation-failed","title":"Validation Failed","status":422,"detail":"The PIN must contain exactly six digits."}'
+        headers: []
+        description: 'Invalid PIN format, confirmation or current PIN.'
+      -
+        custom: []
+        status: 423
+        content: '{"type":"https:\/\/utangph.com\/problems\/pin-setup-required","title":"PIN Setup Required","status":423,"detail":"Create a PIN before continuing."}'
+        headers: []
+        description: 'PIN setup or verification is required.'
+      -
+        custom: []
+        status: 429
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/rate-limit-exceeded","title":"Too Many Requests","status":429,"detail":"Too many PIN attempts. Try again in fifteen minutes."}'
+        headers: []
+        description: 'Too many attempts; honor Retry-After.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: v1/auth/pin
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Change PIN'
+      description: 'Replace an existing PIN after verifying the current PIN. Call this from account settings with an active unlock credential, the current PIN and a confirmed new PIN. Returns a fresh unlock credential and invalidates every earlier unlock on all devices.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      X-PIN-Token: example-unlock-credential
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      current_pin:
+        custom: []
+        name: current_pin
+        description: 'Current six-digit PIN.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      pin:
+        custom: []
+        name: pin
+        description: 'New PIN of exactly six ASCII digits; leading zeros are preserved.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      pin_confirmation:
+        custom: []
+        name: pin_confirmation
+        description: 'Repeat the new PIN exactly.'
+        required: true
+        example: '012345'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      current_pin: '012345'
+      pin: '012345'
+      pin_confirmation: '012345'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-21T18:00:00+00:00"}}'
+        headers: []
+        description: 'PIN accepted. Keep the unlock token only in memory.'
+      -
+        custom: []
+        status: 401
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
+        headers: []
+        description: 'Authentication failed.'
+      -
+        custom: []
+        status: 403
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/forbidden","title":"Forbidden","status":403,"detail":"Forbidden."}'
+        headers: []
+        description: 'The token lacks auth:me.'
+      -
+        custom: []
+        status: 422
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/validation-failed","title":"Validation Failed","status":422,"detail":"The PIN must contain exactly six digits."}'
+        headers: []
+        description: 'Invalid PIN format, confirmation or current PIN.'
+      -
+        custom: []
+        status: 423
+        content: '{"type":"https:\/\/utangph.com\/problems\/pin-setup-required","title":"PIN Setup Required","status":423,"detail":"Create a PIN before continuing."}'
+        headers: []
+        description: 'PIN setup or verification is required.'
+      -
+        custom: []
+        status: 429
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/rate-limit-exceeded","title":"Too Many Requests","status":429,"detail":"Too many PIN attempts. Try again in fifteen minutes."}'
+        headers: []
+        description: 'Too many attempts; honor Retry-After.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: v1/auth/pin/unlock
+    metadata:
+      custom: []
+      groupName: Authentication
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lock PIN'
+      description: 'Revoke the unlock credential supplied in X-PIN-Token. Call this when the application moves to the background or the user locks it, then discard the credential from memory. Returns no content; the bearer token stays signed in and can verify the PIN again.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_BEARER_TOKEN}'
+      X-PIN-Token: example-unlock-credential
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: ''
+        headers: []
+        description: 'The supplied unlock credential was revoked.'
+      -
+        custom: []
+        status: 401
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/unauthorized","title":"Unauthorized","status":401,"detail":"Unauthenticated."}'
+        headers: []
+        description: 'Authentication failed.'
+      -
+        custom: []
+        status: 403
+        content: '{"type":"https:\/\/apiguide.dev\/errors\/forbidden","title":"Forbidden","status":403,"detail":"Forbidden."}'
+        headers: []
+        description: 'The token lacks auth:me.'
     responseFields: []
     auth:
       - headers

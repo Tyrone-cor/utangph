@@ -27,7 +27,7 @@ it('lets a browser send conditional request headers', function (): void {
 it('lets a browser read the ETag it has to send back', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $exposed = (string) $this->withToken($token)
+    $exposed = (string) $this->withUnlockedToken($token)
         ->getJson('/v1/auth/me', ['Origin' => 'https://app.example.com'])
         ->assertOk()
         ->assertETag()

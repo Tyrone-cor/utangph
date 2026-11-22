@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
     cleanup,
@@ -24,6 +25,7 @@ const user = {
     username: "profile_owner",
     public_avatar: null,
     email: "owner@example.test",
+    has_pin: true,
     email_verified_at: "2026-11-01T00:00:00Z",
     created_at: null,
     updated_at: null,
@@ -123,7 +125,7 @@ async function mount(
     const session = new Session(
         createMemoryStorage(),
         "https://api.example.test/v1",
-        fetcher,
+        pinTransport(fetcher),
     );
     await session.restore();
     await session.login({
@@ -131,6 +133,7 @@ async function mount(
         password: "password",
         device_name: "test",
     });
+    await unlockFixture(session);
     const view = render(
         <AuthProvider session={session}>
             <BrowserRouter>

@@ -16,7 +16,7 @@ uses(RefreshDatabase::class);
 
 it('handles the generated account-scoped request', function (): void {
     $token = User::factory()->create()->createToken('test', ['debts:remind'])->plainTextToken;
-    $this->withToken($token)->postJson('/v1/debts/01KAXQ6PH4B7MYFWKXJPT6KEK5/reminders', [])->assertProblem(404);
+    $this->withUnlockedToken($token)->postJson('/v1/debts/01KAXQ6PH4B7MYFWKXJPT6KEK5/reminders', [])->assertProblem(404);
 });
 
 it('requires authentication', function (): void {
@@ -27,7 +27,7 @@ it('requires authentication', function (): void {
 it('requires the debts:remind ability', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->postJson('/v1/debts/01KAXQ6PH4B7MYFWKXJPT6KEK5/reminders', [])
         ->assertProblem(403);
 });
@@ -44,14 +44,14 @@ it('delivers a reminder from a verified creditor to the verified debtor for eith
     Queue::fake();
     $token = $creditor->createToken('reminder', ['debts:remind'])->plainTextToken;
     $path = '/v1/debts/' . $debt->id . '/reminders';
-    $notice = $this->withToken($token)->postJson($path)->assertOk()->assertJsonPath('data.sender_id', $creditor->id)->assertJsonPath('data.outstanding', 50000)->assertJsonPath('data.description', 'Reminder regression dinner')->assertJsonPath('data.url', '/utang/linked-' . $debt->id)->json('data.id');
+    $notice = $this->withUnlockedToken($token)->postJson($path)->assertOk()->assertJsonPath('data.sender_id', $creditor->id)->assertJsonPath('data.outstanding', 50000)->assertJsonPath('data.description', 'Reminder regression dinner')->assertJsonPath('data.url', '/utang/linked-' . $debt->id)->json('data.id');
     expect(AccountNotification::query()->findOrFail($notice)->recipient_id)->toBe($debtor->id);
     Queue::assertPushed(DeliverAccountPush::class, 1);
     app('auth')->forgetGuards();
-    $this->withToken($debtor->createToken('recipient', ['notifications:read', 'debts:remind'])->plainTextToken)->getJson('/v1/notifications')->assertJsonFragment(['id' => $notice]);
+    $this->withUnlockedToken($debtor->createToken('recipient', ['notifications:read', 'debts:remind'])->plainTextToken)->getJson('/v1/notifications')->assertJsonFragment(['id' => $notice]);
     $this->postJson($path)->assertProblem(403);
     app('auth')->forgetGuards();
-    $this->withToken($stranger->createToken('stranger', ['notifications:read', 'debts:remind'])->plainTextToken)->getJson('/v1/notifications')->assertJsonCount(0);
+    $this->withUnlockedToken($stranger->createToken('stranger', ['notifications:read', 'debts:remind'])->plainTextToken)->getJson('/v1/notifications')->assertJsonCount(0);
     $this->postJson($path)->assertProblem(404);
 })->with(['lent', 'borrowed']);
 
@@ -59,7 +59,7 @@ it('refuses reminders for unaccepted or inactive debts', function (string $statu
     Queue::fake();
     $creditor = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $creditor->id, 'creditor_id' => $creditor->id, 'status' => $status]);
-    $this->withToken($creditor->createToken('test', ['debts:remind'])->plainTextToken)->postJson('/v1/debts/' . $debt->id . '/reminders')->assertProblem(409);
+    $this->withUnlockedToken($creditor->createToken('test', ['debts:remind'])->plainTextToken)->postJson('/v1/debts/' . $debt->id . '/reminders')->assertProblem(409);
     expect(AccountNotification::query()->count())->toBe(0);
     Queue::assertNothingPushed();
 })->with(['pending', 'rejected', 'cancelled']);
@@ -70,7 +70,7 @@ it('deduplicates repeated reminders until the cooldown expires', function (): vo
     $creditor = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $creditor->id, 'creditor_id' => $creditor->id, 'status' => 'acknowledged', 'acknowledged_at' => now()]);
     $path = '/v1/debts/' . $debt->id . '/reminders';
-    $this->withToken($creditor->createToken('test', ['debts:remind'])->plainTextToken);
+    $this->withUnlockedToken($creditor->createToken('test', ['debts:remind'])->plainTextToken);
     $first = $this->postJson($path)->assertOk()->json('data.id');
     $this->postJson($path)->assertOk()->assertJsonPath('data.id', $first);
     expect(AccountNotification::query()->where('kind', 'reminder')->count())->toBe(1);
@@ -86,7 +86,7 @@ it('delivers a personalized message as plain text and safely reuses a logical se
     $debt = SharedDebt::factory()->create(['creator_id' => $creditor->id, 'creditor_id' => $creditor->id, 'status' => 'acknowledged', 'acknowledged_at' => now()]);
     $input = ['message' => 'Hi Juan! Pwede bang mag-update? <b>Salamat</b> 😊', 'client_id' => (string) Str::uuid(), 'recipient_id' => $debt->debtor_id];
     $path = '/v1/debts/' . $debt->id . '/reminders';
-    $this->withToken($creditor->createToken('test', ['debts:remind'])->plainTextToken);
+    $this->withUnlockedToken($creditor->createToken('test', ['debts:remind'])->plainTextToken);
     $id = $this->postJson($path, $input)->assertOk()->assertJsonPath('data.message', $input['message'])->json('data.id');
     $this->travel(61)->minutes();
     $this->postJson($path, $input)->assertOk()->assertJsonPath('data.id', $id)->assertJsonPath('data.message', $input['message']);
@@ -101,7 +101,7 @@ it('does not claim a different personalized message was delivered during cooldow
     $creditor = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $creditor->id, 'creditor_id' => $creditor->id, 'status' => 'acknowledged']);
     $path = '/v1/debts/' . $debt->id . '/reminders';
-    $this->withToken($creditor->createToken('test', ['debts:remind'])->plainTextToken);
+    $this->withUnlockedToken($creditor->createToken('test', ['debts:remind'])->plainTextToken);
     $this->postJson($path, ['message' => 'First personal message'])->assertOk();
     $this->postJson($path, ['message' => 'Different personal message'])->assertProblem(409)->assertJsonPath('detail', __('api.sharing.reminder_recent'));
     expect(AccountNotification::query()->count())->toBe(1);
@@ -110,7 +110,7 @@ it('does not claim a different personalized message was delivered during cooldow
 it('rejects invalid personalized messages', function (mixed $message): void {
     $creditor = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $creditor->id, 'creditor_id' => $creditor->id, 'status' => 'acknowledged']);
-    $this->withToken($creditor->createToken('test', ['debts:remind'])->plainTextToken)->postJson('/v1/debts/' . $debt->id . '/reminders', ['message' => $message])->assertProblem(422)->assertJsonValidationErrors('message');
+    $this->withUnlockedToken($creditor->createToken('test', ['debts:remind'])->plainTextToken)->postJson('/v1/debts/' . $debt->id . '/reminders', ['message' => $message])->assertProblem(422)->assertJsonValidationErrors('message');
     expect(AccountNotification::query()->count())->toBe(0);
 })->with(['blank' => [''], 'whitespace' => ['   '], 'null' => [null], 'number' => [42], 'array' => [['hello']], 'too long' => [str_repeat('a', 2001)]]);
 
@@ -126,7 +126,7 @@ it('rejects a mismatched selected recipient or an unverified participant', funct
     } else {
         $debt->debtor->forceFill(['email_verified_at' => null])->save();
     }
-    $this->withToken($creditor->createToken('test', ['debts:remind'])->plainTextToken)->postJson('/v1/debts/' . $debt->id . '/reminders', $input)->assertProblem('mismatch' === $case ? 422 : 403);
+    $this->withUnlockedToken($creditor->createToken('test', ['debts:remind'])->plainTextToken)->postJson('/v1/debts/' . $debt->id . '/reminders', $input)->assertProblem('mismatch' === $case ? 422 : 403);
     expect(AccountNotification::query()->count())->toBe(0);
     Queue::assertNothingPushed();
 })->with(['mismatch', 'sender', 'recipient']);

@@ -58,7 +58,7 @@ it('signs a ping so that an api-toolbox receiver verifies it', function (): void
         return Http::response($received->getContent(), $received->getStatusCode());
     });
 
-    $response = $this->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $response = $this->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->postJson('/v1/webhooks/' . $subscription->id . '/ping')
         ->assertAccepted()
         ->assertJsonPath('data.event.type', 'webhook.ping');
@@ -275,7 +275,7 @@ it('redelivers an event as a new delivery with the same event', function (): voi
 
     [$first] = app(Webhooks::class)->dispatch($user, new ProjectCreated('1'));
 
-    $response = $this->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $response = $this->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->postJson("/v1/webhooks/{$subscription->id}/deliveries/{$first->id}/redeliver")
         ->assertAccepted()
         ->assertJsonPath('data.event.id', $first->webhook_event_id)
@@ -296,7 +296,7 @@ it('lists deliveries with every attempt, newest first, to their owner only', fun
 
     app(Webhooks::class)->dispatch($user, new ProjectCreated('1'));
 
-    $this->withToken($user->createToken('t', ['webhooks:read'])->plainTextToken)
+    $this->withUnlockedToken($user->createToken('t', ['webhooks:read'])->plainTextToken)
         ->getJson("/v1/webhooks/{$subscription->id}/deliveries")
         ->assertOk()
         ->assertJsonCount(1)
@@ -307,7 +307,7 @@ it('lists deliveries with every attempt, newest first, to their owner only', fun
     app('auth')->forgetGuards();
     $stranger = User::factory()->create();
 
-    $this->withToken($stranger->createToken('t', ['webhooks:read'])->plainTextToken)
+    $this->withUnlockedToken($stranger->createToken('t', ['webhooks:read'])->plainTextToken)
         ->getJson("/v1/webhooks/{$subscription->id}/deliveries")
         ->assertProblem(404);
 });

@@ -9,6 +9,9 @@ ignore:
     operations:
       - POST /v1/auth/register
       - POST /v1/auth/login
+      - POST /v1/auth/pin/setup
+      - POST /v1/auth/pin/verify
+      - PUT /v1/auth/pin
       - POST /v1/auth/password/forgot
       - POST /v1/auth/password/reset
       - GET /v1/auth/password/reset/*

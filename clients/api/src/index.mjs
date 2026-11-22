@@ -31,7 +31,7 @@ function problemDetails(body) {
     && typeof body.status === 'number' ? body : null;
 }
 
-export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl = globalThis.fetch, timeoutMs = 15000 }) {
+export function createApiClient({ baseUrl, getToken, getPinToken, onPinRequired, getLocale, fetch: fetchImpl = globalThis.fetch, timeoutMs = 15000 }) {
   const base = new URL(baseUrl);
   if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || base.search || base.href.includes('#')) {
     throw new TypeError('baseUrl must be an HTTP(S) URL without credentials, query data or a fragment.');
@@ -79,6 +79,11 @@ export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl
       } else if (token) {
         headers.set('Authorization', `Bearer ${token}`);
       }
+      if (options.authenticated === false) headers.delete('X-PIN-Token');
+      else {
+        const pinToken = await getPinToken?.();
+        if (pinToken && !headers.has('X-PIN-Token')) headers.set('X-PIN-Token', pinToken);
+      }
       const locale = await getLocale?.();
       if (locale) headers.set('Accept-Language', locale);
       if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey);
@@ -110,7 +115,11 @@ export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl
         try { body = JSON.parse(text); } catch { /* Report malformed bodies through the response error below. */ }
       }
 
-      if (!response.ok) throw new ApiError(response, problemDetails(body));
+      if (!response.ok) {
+        const problem = problemDetails(body);
+        if (response.status === 423 && ['https://utangph.com/problems/pin-setup-required', 'https://utangph.com/problems/pin-verification-required'].includes(problem?.type)) onPinRequired?.(problem.type);
+        throw new ApiError(response, problem);
+      }
       if (body === undefined) throw new ApiProtocolError(response);
       return { body, response };
     }
@@ -141,6 +150,12 @@ export function createApiClient({ baseUrl, getToken, getLocale, fetch: fetchImpl
         ...options, method: 'POST', body: input, authenticated: false,
       }),
       me: (options = {}) => json('/auth/me', { ...options, method: 'GET' }),
+      setupPin: (input) => json('/auth/pin/setup', { method: 'POST', body: input }),
+      verifyPin: (pin) => json('/auth/pin/verify', { method: 'POST', body: { pin } }),
+      changePin: (input) => json('/auth/pin', { method: 'PUT', body: input }),
+      lockPin: async (unlockToken) => {
+        await request('/auth/pin/unlock', { method: 'DELETE', headers: { 'X-PIN-Token': unlockToken } });
+      },
       logout: async (options = {}) => {
         await request('/auth/logout', { ...options, method: 'POST' });
       },

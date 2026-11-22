@@ -29,6 +29,7 @@ import {
     removeWebPush,
 } from "./AccountLinking";
 import { AccountAccess } from "./AccountAccess";
+import { PinGate, ChangePinSettings } from "./PinSecurity";
 import { Landing } from "./Landing";
 import { decodeWorkspace, encodeWorkspace } from "./workspace";
 import { Icon, Logo } from "./Icons";
@@ -403,7 +404,8 @@ function ModalShell({
 }
 
 export function App() {
-    const { status } = useAuth();
+    const { status, pinStatus } = useAuth();
+    const location = useLocation();
     if (status === "loading")
         return (
             <div className="loading-state" role="status" aria-live="polite">
@@ -411,6 +413,12 @@ export function App() {
                 <p>Restoring your session…</p>
             </div>
         );
+    if (
+        status === "authenticated" &&
+        pinStatus !== "unlocked" &&
+        location.pathname !== "/reset-password"
+    )
+        return <PinGate />;
     return (
         <Routes>
             <Route path="/" element={<Landing />} />
@@ -449,9 +457,11 @@ export function App() {
 }
 
 function RequireAccount() {
-    const { status } = useAuth();
+    const { status, pinStatus } = useAuth();
     const location = useLocation();
-    return status === "authenticated" ? (
+    return status === "authenticated" && pinStatus !== "unlocked" ? (
+        <PinGate />
+    ) : status === "authenticated" ? (
         <Outlet />
     ) : (
         <Navigate
@@ -1516,6 +1526,9 @@ function Workspace({ demo, page }: { demo: boolean; page: Page }) {
                                         }
                                     }}
                                 />
+                            )}
+                            {page === "settings" && sharingAvailable && (
+                                <ChangePinSettings />
                             )}
                             {page === "settings" && sharingAvailable && (
                                 <PublicAccountSettings

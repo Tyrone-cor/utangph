@@ -42,7 +42,7 @@ function consentingEndpoint(?string $allowedOrigin): void
 
 function subscribe(User $user, string $url = 'https://hooks.example.com/kit'): WebhookSubscription
 {
-    $id = test()->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $id = test()->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->postJson('/v1/webhooks', ['url' => $url, 'events' => ['*']])
         ->assertCreated()
         ->json('data.id');
@@ -70,7 +70,7 @@ it('does not take a success status, or another origin, as consent', function (?s
     expect($subscription->validated_at)->toBeNull();
     expect(app(Webhooks::class)->dispatch($user, new ProjectCreatedForValidation()))->toBe([]);
 
-    $this->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $this->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->postJson('/v1/webhooks/' . $subscription->id . '/ping')
         ->assertProblemType('https://apiguide.dev/errors/resource-conflict', 409)
         ->assertJsonPath('detail', __('api.webhooks.not_validated'));
@@ -84,14 +84,14 @@ it('needs consent again when the url changes, and can be asked again', function 
 
     consentingEndpoint(null);
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->patchJson('/v1/webhooks/' . $subscription->id, ['url' => 'https://hooks.example.com/moved'])
         ->assertOk()
         ->assertJsonPath('data.validated_at', null);
 
     consentingEndpoint('api.example.test');
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->postJson('/v1/webhooks/' . $subscription->id . '/validate')
         ->assertAccepted();
 
@@ -168,7 +168,7 @@ it('refuses consent given for a url the subscription no longer uses', function (
     $subscription = subscribe($user);
     $callback = consentCallbackFor($subscription);
 
-    $this->withToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
+    $this->withUnlockedToken($user->createToken('t', ['webhooks:write'])->plainTextToken)
         ->patchJson('/v1/webhooks/' . $subscription->id, ['url' => 'https://hooks.example.com/moved'])
         ->assertOk();
 

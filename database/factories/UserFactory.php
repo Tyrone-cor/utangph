@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Override;
 
@@ -25,6 +26,8 @@ final class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => 'password',
+            'pin_hash' => Hash::make('123456'),
+            'pin_version' => Str::random(64),
             'remember_token' => Str::random(10),
         ];
     }
@@ -34,5 +37,10 @@ final class UserFactory extends Factory
         return $this->state(fn(array $attributes): array => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function withoutPin(): static
+    {
+        return $this->state(fn(): array => ['pin_hash' => null, 'pin_version' => null]);
     }
 }

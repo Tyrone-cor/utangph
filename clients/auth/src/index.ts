@@ -9,7 +9,11 @@ import type {
     LoginInput,
     RegisterInput,
     User,
+    PinInput,
+    PinUnlock,
+    ChangePinInput,
 } from "@untangph/api-client";
+export { validPin, pinDigits, pinError } from "./pin";
 
 export interface StoredSession {
     token: string;
@@ -27,6 +31,8 @@ export interface SessionState {
     user: User | null;
     expiresAt: string | null;
     message: string | null;
+    pinStatus: "setup" | "locked" | "unlocked";
+    pinExpiresAt: string | null;
 }
 
 export function createMemoryStorage(): SessionStorage {
@@ -73,8 +79,14 @@ export function describeError(error: unknown): string {
             error.problem?.errors ?? {},
         ).flat()[0];
         if (fieldMessage) return fieldMessage;
-        if (error.status === 429)
+        if (error.status === 429) {
+            const seconds = Number(error.response.headers.get("Retry-After"));
+            if (seconds > 0) {
+                const minutes = Math.ceil(seconds / 60);
+                return `Too many attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+            }
             return "Too many attempts. Please wait a moment before trying again.";
+        }
         return (
             error.problem?.detail ??
             `The request could not be completed (${error.status}).`
@@ -86,6 +98,7 @@ export function describeError(error: unknown): string {
 export class Session {
     readonly api: ApiClient;
     private token: string | null = null;
+    private pinToken: string | null = null;
     private listeners = new Set<() => void>();
     private restoration: Promise<void> | undefined;
     private revision = 0;
@@ -94,6 +107,8 @@ export class Session {
         user: null,
         expiresAt: null,
         message: null,
+        pinStatus: "locked",
+        pinExpiresAt: null,
     };
 
     constructor(
@@ -104,6 +119,16 @@ export class Session {
         this.api = createApiClient({
             baseUrl,
             getToken: () => this.token,
+            getPinToken: () => this.pinToken,
+            onPinRequired: (type) => {
+                this.lock();
+                if (type.endsWith("/pin-setup-required") && this.state.user)
+                    this.publish({
+                        ...this.state,
+                        pinStatus: "setup",
+                        user: { ...this.state.user, has_pin: false },
+                    });
+            },
             fetch: fetchImpl,
         });
     }
@@ -133,6 +158,7 @@ export class Session {
             if (revision !== this.revision) return;
             if (!saved) {
                 this.publish({
+                    ...this.state,
                     status: "anonymous",
                     user: null,
                     expiresAt: null,
@@ -154,6 +180,8 @@ export class Session {
                 user,
                 expiresAt: saved.expiresAt,
                 message: null,
+                pinStatus: user.has_pin ? "locked" : "setup",
+                pinExpiresAt: null,
             });
         } catch (error) {
             if (revision !== this.revision) return;
@@ -165,6 +193,7 @@ export class Session {
                 this.token = null;
                 this.restoration = undefined;
                 this.publish({
+                    ...this.state,
                     status: "anonymous",
                     user: null,
                     expiresAt: null,
@@ -194,11 +223,14 @@ export class Session {
         }
         this.revision++;
         this.token = saved.token;
+        this.pinToken = null;
         this.publish({
             status: "authenticated",
             user: session.data,
             expiresAt: saved.expiresAt,
             message: null,
+            pinStatus: session.data.has_pin ? "locked" : "setup",
+            pinExpiresAt: null,
         });
     }
 
@@ -215,12 +247,74 @@ export class Session {
         );
     }
 
+    lock(): void {
+        if (this.state.status !== "authenticated") return;
+        const previous = this.pinToken;
+        this.pinToken = null;
+        this.revision++;
+        if (this.state.status === "authenticated")
+            this.publish({
+                ...this.state,
+                pinStatus: this.state.user?.has_pin ? "locked" : "setup",
+                pinExpiresAt: null,
+            });
+        if (previous) void this.api.auth.lockPin(previous).catch(() => {});
+    }
+
+    private async unlock(operation: () => Promise<PinUnlock>): Promise<void> {
+        const revision = this.revision;
+        try {
+            const result = await operation();
+            if (revision !== this.revision || !this.state.user) {
+                void this.api.auth
+                    .lockPin(result.meta.unlock_token)
+                    .catch(() => {});
+                return;
+            }
+            const previous = this.pinToken;
+            this.pinToken = result.meta.unlock_token;
+            this.publish({
+                ...this.state,
+                user: { ...this.state.user, has_pin: true },
+                pinStatus: "unlocked",
+                pinExpiresAt: result.meta.expires_at,
+            });
+            if (previous) void this.api.auth.lockPin(previous).catch(() => {});
+        } catch (error) {
+            if (
+                revision === this.revision &&
+                error instanceof ApiError &&
+                error.status === 401
+            )
+                await this.clear(
+                    "Your session has expired. Please sign in again.",
+                );
+            throw error;
+        }
+    }
+
+    async setupPin(input: PinInput): Promise<void> {
+        await this.unlock(() => this.api.auth.setupPin(input));
+    }
+
+    async verifyPin(pin: string): Promise<void> {
+        await this.unlock(() => this.api.auth.verifyPin(pin));
+    }
+
+    async changePin(input: ChangePinInput): Promise<void> {
+        await this.unlock(() => this.api.auth.changePin(input));
+    }
+
     async refresh(): Promise<void> {
         const revision = this.revision;
         try {
             const { data: user } = await this.api.auth.me();
             if (revision === this.revision)
-                this.publish({ ...this.state, user });
+                this.publish({
+                    ...this.state,
+                    user,
+                    pinStatus: user.has_pin ? this.state.pinStatus : "setup",
+                });
         } catch (error) {
             if (
                 revision === this.revision &&
@@ -263,11 +357,14 @@ export class Session {
     async clear(message: string | null = null): Promise<void> {
         this.revision++;
         this.token = null;
+        this.pinToken = null;
         this.publish({
             status: "anonymous",
             user: null,
             expiresAt: null,
             message,
+            pinStatus: "locked",
+            pinExpiresAt: null,
         });
         try {
             await this.storage.clear();

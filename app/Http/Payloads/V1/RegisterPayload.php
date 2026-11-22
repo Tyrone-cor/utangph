@@ -7,6 +7,7 @@ namespace App\Http\Payloads\V1;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use SensitiveParameter;
 
 final readonly class RegisterPayload
 {
@@ -14,6 +15,8 @@ final readonly class RegisterPayload
         public string $name,
         public string $email,
         public string $password,
+        #[SensitiveParameter]
+        public string $pin,
         public string $deviceName,
     ) {}
 
@@ -25,6 +28,7 @@ final readonly class RegisterPayload
             name: Arr::string($data, 'name'),
             email: Arr::string($data, 'email'),
             password: Arr::string($data, 'password'),
+            pin: Arr::string($data, 'pin'),
             deviceName: isset($data['device_name']) && '' !== $data['device_name']
                 ? Arr::string($data, 'device_name')
                 : 'api-client',

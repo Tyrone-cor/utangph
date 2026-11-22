@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Laravel API Documentation",
-        "_postman_id": "982d1448-7706-4f6b-94b3-654d1de48588",
+        "_postman_id": "57d710a3-0956-4863-9861-e7d369fe35ca",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -132,7 +132,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\"name\":\"Jane Doe\",\"email\":\"jane@example.com\",\"password\":\"password123\",\"device_name\":\"ios-app\"}"
+                                    "raw": "{\"name\":\"Jane Doe\",\"email\":\"jane@example.com\",\"password\":\"password123\",\"pin\":\"012345\",\"pin_confirmation\":\"012345\",\"device_name\":\"ios-app\"}"
                                 },
                                 "description": "Create an account and issue its first bearer token. Use it once per new user; send an Idempotency-Key so a retried request cannot create a second account. Returns the user with the token, its type and expiry in meta, and sends a verification email.",
                                 "auth": {
@@ -143,7 +143,7 @@
                                 {
                                     "header": [],
                                     "code": 201,
-                                    "body": "{\"data\":{\"id\":\"01m7yga3mbf33080xp66rfw2sg\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7yga3mbf33080xp66rfw2sg\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"lafayette.considine@example.com\",\"email_verified_at\":\"2026-11-21T07:32:09+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01m7yga3mbf33080xp66rfw2sg\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7yga3mbf33080xp66rfw2sg\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"gulgowski.asia@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-11-21T07:32:09+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
                                     "name": "Registration succeeded."
                                 },
                                 {
@@ -187,7 +187,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"data\":{\"id\":\"01m7yga3w90qhregcya1jabd64\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7yga3w90qhregcya1jabd64\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"cormier.nick@example.com\",\"email_verified_at\":\"2026-11-21T07:32:09+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01m7yga3w90qhregcya1jabd64\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7yga3w90qhregcya1jabd64\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"lafayette.considine@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-11-21T07:25:58+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
                                     "name": "Login succeeded."
                                 },
                                 {
@@ -229,7 +229,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"data\":{\"id\":\"01m7yga40f9zh9y303gaaf9x6k\",\"name\":\"Morgan Hirthe\",\"username\":\"u_01m7yga40f9zh9y303gaaf9x6k\",\"public_display_name\":\"Morgan Hirthe\",\"public_avatar\":null,\"email\":\"dare.emelie@example.com\",\"email_verified_at\":\"2026-11-21T07:32:09+00:00\",\"created_at\":null,\"updated_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01m7yga40f9zh9y303gaaf9x6k\",\"name\":\"Morgan Hirthe\",\"username\":\"u_01m7yga40f9zh9y303gaaf9x6k\",\"public_display_name\":\"Morgan Hirthe\",\"public_avatar\":null,\"email\":\"dare.emelie@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-11-21T07:25:58+00:00\",\"created_at\":null,\"updated_at\":null}}",
                                     "name": "Authenticated user profile."
                                 },
                                 {
@@ -752,6 +752,253 @@
                                     "name": "Authentication failed."
                                 }
                             ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Setup PIN",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/auth\/pin\/setup",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/auth\/pin\/setup"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"pin\":\"012345\",\"pin_confirmation\":\"012345\"}"
+                        },
+                        "description": "Create a PIN for an existing account that has none. Call this after signing in when has_pin is false, sending six ASCII digits and their confirmation. Returns a short-lived unlock credential for this sign-in token; keep it only in memory and send it as X-PIN-Token on protected requests."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-21T18:00:00+00:00\"}}",
+                            "name": "PIN accepted. Keep the unlock token only in memory."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthenticated.\"}",
+                            "name": "Authentication failed."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Forbidden.\"}",
+                            "name": "The token lacks auth:me."
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/conflict\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"A PIN is already set. Use Change PIN.\"}",
+                            "name": "The account already has a PIN."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The PIN must contain exactly six digits.\"}",
+                            "name": "Invalid PIN format, confirmation or current PIN."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/rate-limit-exceeded\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Too many PIN attempts. Try again in fifteen minutes.\"}",
+                            "name": "Too many attempts; honor Retry-After."
+                        }
+                    ]
+                },
+                {
+                    "name": "Verify PIN",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/auth\/pin\/verify",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/auth\/pin\/verify"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"pin\":\"012345\"}"
+                        },
+                        "description": "Unlock an account using its six-digit PIN. Call this on every application launch or web refresh before fetching protected records. Returns an unlock credential bound to the current bearer token; five incorrect attempts trigger a fifteen-minute account-wide lockout."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-21T18:00:00+00:00\"}}",
+                            "name": "PIN accepted. Keep the unlock token only in memory."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthenticated.\"}",
+                            "name": "Authentication failed."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Forbidden.\"}",
+                            "name": "The token lacks auth:me."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The PIN must contain exactly six digits.\"}",
+                            "name": "Invalid PIN format, confirmation or current PIN."
+                        },
+                        {
+                            "header": [],
+                            "code": 423,
+                            "body": "{\"type\":\"https:\\\/\\\/utangph.com\\\/problems\\\/pin-setup-required\",\"title\":\"PIN Setup Required\",\"status\":423,\"detail\":\"Create a PIN before continuing.\"}",
+                            "name": "PIN setup or verification is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/rate-limit-exceeded\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Too many PIN attempts. Try again in fifteen minutes.\"}",
+                            "name": "Too many attempts; honor Retry-After."
+                        }
+                    ]
+                },
+                {
+                    "name": "Change PIN",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/auth\/pin",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/auth\/pin"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "X-PIN-Token",
+                                "value": "example-unlock-credential"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"current_pin\":\"012345\",\"pin\":\"012345\",\"pin_confirmation\":\"012345\"}"
+                        },
+                        "description": "Replace an existing PIN after verifying the current PIN. Call this from account settings with an active unlock credential, the current PIN and a confirmed new PIN. Returns a fresh unlock credential and invalidates every earlier unlock on all devices."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-21T18:00:00+00:00\"}}",
+                            "name": "PIN accepted. Keep the unlock token only in memory."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthenticated.\"}",
+                            "name": "Authentication failed."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Forbidden.\"}",
+                            "name": "The token lacks auth:me."
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/validation-failed\",\"title\":\"Validation Failed\",\"status\":422,\"detail\":\"The PIN must contain exactly six digits.\"}",
+                            "name": "Invalid PIN format, confirmation or current PIN."
+                        },
+                        {
+                            "header": [],
+                            "code": 423,
+                            "body": "{\"type\":\"https:\\\/\\\/utangph.com\\\/problems\\\/pin-setup-required\",\"title\":\"PIN Setup Required\",\"status\":423,\"detail\":\"Create a PIN before continuing.\"}",
+                            "name": "PIN setup or verification is required."
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/rate-limit-exceeded\",\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Too many PIN attempts. Try again in fifteen minutes.\"}",
+                            "name": "Too many attempts; honor Retry-After."
+                        }
+                    ]
+                },
+                {
+                    "name": "Lock PIN",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "v1\/auth\/pin\/unlock",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/v1\/auth\/pin\/unlock"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "X-PIN-Token",
+                                "value": "example-unlock-credential"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Revoke the unlock credential supplied in X-PIN-Token. Call this when the application moves to the background or the user locks it, then discard the credential from memory. Returns no content; the bearer token stays signed in and can verify the PIN again."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 204,
+                            "body": "",
+                            "name": "The supplied unlock credential was revoked."
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/unauthorized\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthenticated.\"}",
+                            "name": "Authentication failed."
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"type\":\"https:\\\/\\\/apiguide.dev\\\/errors\\\/forbidden\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Forbidden.\"}",
+                            "name": "The token lacks auth:me."
                         }
                     ]
                 }

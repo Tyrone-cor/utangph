@@ -24,5 +24,14 @@ export function createWebSession(baseUrl: string, fetchImpl?: typeof fetch) {
         },
     };
 
-    return new Session(storage, baseUrl, fetchImpl);
+    const session = new Session(storage, baseUrl, fetchImpl);
+    const lock = () => session.lock();
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") lock();
+    });
+    window.addEventListener("pagehide", lock);
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) lock();
+    });
+    return session;
 }

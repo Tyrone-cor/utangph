@@ -8,6 +8,7 @@ import { configureFinanceIds } from "../shared/finance";
 import { session } from "./src/session";
 import { AvatarProvider } from "./src/Avatar";
 import { AuthScreen } from "./src/AuthScreen";
+import { PinGate } from "./src/PinSecurity";
 import { WorkspaceApp } from "./src/WorkspaceApp";
 import { parseAppLink } from "./src/links";
 import type { AppLink } from "./src/links";
@@ -16,7 +17,7 @@ import { colors } from "./src/ui";
 configureFinanceIds(Crypto.randomUUID);
 
 function AppContent() {
-    const { status, user } = useAuth();
+    const { status, user, pinStatus } = useAuth();
     const [link, setLink] = useState<AppLink | null>(null);
     const clearLink = useCallback(() => setLink(null), []);
     useEffect(() => {
@@ -31,6 +32,7 @@ function AppContent() {
             .catch(() => {});
         const links = Linking.addEventListener("url", ({ url }) => open(url));
         const foreground = AppState.addEventListener("change", (next) => {
+            if (next !== "active") session.lock();
             if (
                 next === "active" &&
                 session.getSnapshot().status === "authenticated"
@@ -62,6 +64,7 @@ function AppContent() {
                 clearReset={clearLink}
             />
         );
+    if (pinStatus !== "unlocked") return <PinGate />;
     return (
         <AvatarProvider>
             <WorkspaceApp key={user.id} link={link} clearLink={clearLink} />

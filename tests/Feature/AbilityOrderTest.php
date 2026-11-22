@@ -23,25 +23,25 @@ it('refuses a token without the ability before binding the route, whether or not
     $member = User::factory()->create();
     $token = User::factory()->create()->createToken('test', ['webhooks:read'])->plainTextToken;
 
-    $this->withToken($token)->getJson('/v1/test/members/' . $member->id)->assertProblem(403);
-    $this->withToken($token)->getJson('/v1/test/members/01aaaaaaaaaaaaaaaaaaaaaaaa')->assertProblem(403);
+    $this->withUnlockedToken($token)->getJson('/v1/test/members/' . $member->id)->assertProblem(403);
+    $this->withUnlockedToken($token)->getJson('/v1/test/members/01aaaaaaaaaaaaaaaaaaaaaaaa')->assertProblem(403);
 });
 
 it('still binds for a token with the ability', function (): void {
     $token = User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)->getJson('/v1/test/members/01aaaaaaaaaaaaaaaaaaaaaaaa')->assertProblem(404);
+    $this->withUnlockedToken($token)->getJson('/v1/test/members/01aaaaaaaaaaaaaaaaaaaaaaaa')->assertProblem(404);
 });
 
 it('does not store a refusal for an ability as an idempotent response', function (): void {
     $user = User::factory()->create();
     $headers = ['Idempotency-Key' => '"members-create-1"'];
 
-    $this->withToken($user->createToken('read', ['auth:me'])->plainTextToken)->postJson('/v1/test/members', [], $headers)->assertProblem(403);
+    $this->withUnlockedToken($user->createToken('read', ['auth:me'])->plainTextToken)->postJson('/v1/test/members', [], $headers)->assertProblem(403);
 
     app('auth')->forgetGuards();
 
-    $this->withToken($user->createToken('write', ['auth:tokens:create'])->plainTextToken)->postJson('/v1/test/members', [], $headers)
+    $this->withUnlockedToken($user->createToken('write', ['auth:tokens:create'])->plainTextToken)->postJson('/v1/test/members', [], $headers)
         ->assertOk()
         ->assertJsonPath('created', true);
 });

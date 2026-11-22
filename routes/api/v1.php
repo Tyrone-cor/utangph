@@ -3,19 +3,23 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\Account\UpdateAccountProfileController;
+use App\Http\Controllers\Api\V1\Auth\ChangePinController;
 use App\Http\Controllers\Api\V1\Auth\CreateTokenController;
 use App\Http\Controllers\Api\V1\Auth\DeleteAllTokensController;
 use App\Http\Controllers\Api\V1\Auth\DeleteTokenController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\ListTokensController;
+use App\Http\Controllers\Api\V1\Auth\LockPinController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Auth\SendEmailVerificationNotificationController;
+use App\Http\Controllers\Api\V1\Auth\SetupPinController;
 use App\Http\Controllers\Api\V1\Auth\ShowResetPasswordTokenController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Auth\VerifyPinController;
 use App\Http\Controllers\Api\V1\Debts\CreateDebtController;
 use App\Http\Controllers\Api\V1\Debts\ListDebtsController;
 use App\Http\Controllers\Api\V1\Debts\RespondToDebtController;
@@ -243,3 +247,19 @@ Route::put('/reminders/{reminder}', UpdateReminderController::class)
     ->whereUlid('reminder')
     ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:debts:remind'])
     ->name('v1.reminders.update');
+
+Route::post('/auth/pin/setup', SetupPinController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-pin', 'abilities:auth:me'])
+    ->name('v1.auth.pin.setup');
+
+Route::post('/auth/pin/verify', VerifyPinController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-pin', 'abilities:auth:me'])
+    ->name('v1.auth.pin.verify');
+
+Route::put('/auth/pin', ChangePinController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-pin', 'abilities:auth:me'])
+    ->name('v1.auth.pin.change');
+
+Route::delete('/auth/pin/unlock', LockPinController::class)
+    ->middleware(['auth:sanctum', 'throttle:auth-protected', 'abilities:auth:me'])
+    ->name('v1.auth.pin.lock');

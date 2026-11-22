@@ -32,14 +32,14 @@ it('persists contribution goals, manual reminders and notification links togethe
     $state['reminders'] = [['id' => 'followup', 'debt_id' => 'loan', 'person' => 'Ana', 'title' => 'Dinner', 'date' => '2026-11-20', 'status' => 'scheduled', 'channel' => 'in-app']];
     $state['notifications'] = [['id' => 'notice', 'debt_id' => 'loan', 'group_id' => 'trip', 'title' => 'Payment', 'message' => 'Check your ledger', 'date' => '2026-11-01T12:00:00Z', 'read' => false, 'type' => 'payment']];
 
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
     $this->getJson('/v1/workspace')->assertJsonPath('data.state', $state);
 });
 
 it('rejects ambiguous nested identifiers without replacing a saved workspace', function (string $case): void {
     $token = User::factory()->create()->createToken('qa', ['workspace:read', 'workspace:write'])->plainTextToken;
     $state = integrityWorkspace();
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
     $invalid = $state;
     if ('members' === $case) {
         $invalid['groups'][0]['members'][] = ' ana ';
@@ -62,7 +62,7 @@ it('rejects links to records that do not exist', function (string $collection, s
         ? [['id' => 'followup', 'person' => 'Ana', 'title' => 'Dinner', 'date' => '2026-11-20', 'status' => 'scheduled', 'channel' => 'in-app', $key => 'missing']]
         : [['id' => 'notice', 'title' => 'Payment', 'message' => 'Check your ledger', 'date' => '2026-11-01T12:00:00Z', 'read' => false, 'type' => 'payment', $key => 'missing']];
 
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
     expect(DB::table('workspaces')->count())->toBe(0);
 })->with([
     'reminder debt' => ['reminders', 'debt_id'],
@@ -78,7 +78,7 @@ it('rejects invalid payment dates and duplicate references atomically', function
         ? [[...$payment, 'date' => '2026-10-31']]
         : [$payment, [...$payment, 'id' => 'second', 'reference' => ' gcash-1 ']];
 
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
     expect(DB::table('workspaces')->count())->toBe(0);
 })->with(['date', 'references']);
 
@@ -97,7 +97,7 @@ it('rejects numeric strings in persisted financial records', function (string $f
         $state['groups'][0]['goals'][0]['contributions'][0]['amount'] = '5000';
     }
 
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertProblem(422);
     expect(DB::table('workspaces')->count())->toBe(0);
 })->with(['version', 'debt', 'payment', 'goal', 'contribution']);
 
@@ -107,6 +107,6 @@ it('round-trips a genuine PNG receipt attached to a payment', function (): void 
     $attachment = ['name' => 'receipt.png', 'data' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='];
     $state['debts'][0]['payments'] = [['id' => 'payment', 'amount' => 1000, 'method' => 'Cash', 'date' => '2026-11-02', 'status' => 'confirmed', 'attachment' => $attachment]];
 
-    $this->withToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
+    $this->withUnlockedToken($token)->putJson('/v1/workspace', ['revision' => 0, 'state' => $state])->assertOk();
     $this->getJson('/v1/workspace')->assertJsonPath('data.state.debts.0.payments.0.attachment', $attachment);
 });

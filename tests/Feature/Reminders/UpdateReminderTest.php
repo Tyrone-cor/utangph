@@ -17,7 +17,7 @@ it('edits schedules with revision protection and safely repeats a cancellation',
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');
@@ -36,7 +36,7 @@ it('can send a scheduled reminder now without a duplicate on retry', function ()
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');
@@ -53,16 +53,16 @@ it('never exposes another senders reminder', function (): void {
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');
     app('auth')->forgetGuards();
-    $this->withToken($debt->debtor->createToken('other', ['debts:remind'])->plainTextToken)->putJson('/v1/reminders/' . $id, ['action' => 'cancel', 'revision' => 1])->assertProblem(404);
+    $this->withUnlockedToken($debt->debtor->createToken('other', ['debts:remind'])->plainTextToken)->putJson('/v1/reminders/' . $id, ['action' => 'cancel', 'revision' => 1])->assertProblem(404);
 });
 it('requires authentication', function (): void {
     $this->putJson('/v1/reminders/01KAXQ6PH4B7MYFWKXJPT6KEK8')->assertProblem(401);
 });
 it('requires the reminder ability', function (): void {
-    $this->withToken(User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken)->putJson('/v1/reminders/01KAXQ6PH4B7MYFWKXJPT6KEK8')->assertProblem(403);
+    $this->withUnlockedToken(User::factory()->create()->createToken('test', ['auth:me'])->plainTextToken)->putJson('/v1/reminders/01KAXQ6PH4B7MYFWKXJPT6KEK8')->assertProblem(403);
 });

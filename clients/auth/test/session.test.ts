@@ -172,7 +172,13 @@ describe("client sessions", () => {
             transport,
         );
         await session.register(
-            { name: user.name, email: user.email, password: "secret-password" },
+            {
+                name: user.name,
+                email: user.email,
+                password: "secret-password",
+                pin: "012345",
+                pin_confirmation: "012345",
+            },
             "logical-action-1",
         );
         expect(

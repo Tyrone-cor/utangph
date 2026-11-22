@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, InputHTMLAttributes, ReactNode } from "react";
-import { describeError } from "@untangph/auth";
+import { describeError, pinError } from "@untangph/auth";
+import { PinField } from "./PinSecurity";
 import { useAuth } from "@untangph/auth/react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Icon } from "./Icons";
@@ -40,8 +41,11 @@ function Notice({
 }
 
 export function AccountAccess() {
-    const { session, status, user, message, expiresAt } = useAuth();
-    const workspaceAvatar = useWorkspaceAvatar(session.api, user?.id);
+    const { session, status, user, message, expiresAt, pinStatus } = useAuth();
+    const workspaceAvatar = useWorkspaceAvatar(
+        session.api,
+        pinStatus === "unlocked" ? user?.id : undefined,
+    );
     const location = useLocation();
     const navigate = useNavigate();
     const [params] = useSearchParams();
@@ -61,6 +65,9 @@ export function AccountAccess() {
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+    const [pinStep, setPinStep] = useState(false);
+    const [pin, setPin] = useState("");
+    const [pinConfirmation, setPinConfirmation] = useState("");
     const registration = useRef<{ body: string; key: string } | null>(null);
     const titles = {
         login: "Welcome back.",
@@ -84,6 +91,9 @@ export function AccountAccess() {
                 : "",
         );
         setShowPassword(false);
+        setPinStep(false);
+        setPin("");
+        setPinConfirmation("");
         document.title = `${{ login: "Sign in", register: "Create an account", forgot: "Forgot password", reset: "Reset password" }[mode]} — UtangPH`;
         window.scrollTo(0, 0);
     }, [location.key, location.state?.notice, mode]);
@@ -105,6 +115,19 @@ export function AccountAccess() {
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (busy) return;
+        if (mode === "register" && !pinStep) {
+            setPinStep(true);
+            setError("");
+            return;
+        }
+        if (mode === "register") {
+            const invalid = pinError(pin, pinConfirmation);
+            if (invalid) {
+                setError(invalid);
+                return;
+            }
+        }
         const data = new FormData(event.currentTarget);
         const email = String(data.get("email") ?? "")
             .trim()
@@ -125,6 +148,8 @@ export function AccountAccess() {
                     name: String(data.get("name") ?? "").trim(),
                     email,
                     password,
+                    pin,
+                    pin_confirmation: pinConfirmation,
                     device_name: "web-browser",
                 };
                 const body = JSON.stringify(input);
@@ -132,6 +157,8 @@ export function AccountAccess() {
                     registration.current = { body, key: crypto.randomUUID() };
                 await session.register(input, registration.current.key);
                 registration.current = null;
+                setPin("");
+                setPinConfirmation("");
             } else if (mode === "forgot") {
                 const response = await session.api.auth.forgotPassword(email);
                 setNotice(response.message);
@@ -396,117 +423,183 @@ export function AccountAccess() {
                                                 className="access-fields"
                                             >
                                                 {mode === "register" && (
-                                                    <Field
-                                                        label="Your name"
-                                                        name="name"
-                                                        autoComplete="name"
-                                                        placeholder="Juan Dela Cruz"
-                                                        required
-                                                        maxLength={255}
-                                                    />
-                                                )}
-                                                <Field
-                                                    label="Email address"
-                                                    name="email"
-                                                    type="email"
-                                                    autoComplete="email"
-                                                    placeholder="you@example.com"
-                                                    required
-                                                    defaultValue={
-                                                        mode === "reset"
-                                                            ? recovery.email
-                                                            : undefined
-                                                    }
-                                                    readOnly={mode === "reset"}
-                                                    maxLength={255}
-                                                />
-                                                {mode !== "forgot" && (
-                                                    <div className="access-password">
-                                                        <Field
-                                                            label={
-                                                                mode === "reset"
-                                                                    ? "New password"
-                                                                    : "Password"
-                                                            }
-                                                            name="password"
-                                                            type={
-                                                                showPassword
-                                                                    ? "text"
-                                                                    : "password"
-                                                            }
-                                                            autoComplete={
-                                                                mode === "login"
-                                                                    ? "current-password"
-                                                                    : "new-password"
-                                                            }
-                                                            placeholder={
-                                                                mode ===
-                                                                "register"
-                                                                    ? "Create a strong password"
-                                                                    : "Enter your password"
-                                                            }
-                                                            required
-                                                            minLength={
-                                                                mode === "login"
-                                                                    ? 1
-                                                                    : 8
-                                                            }
-                                                            maxLength={255}
-                                                        />
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setShowPassword(
-                                                                    !showPassword,
-                                                                )
-                                                            }
-                                                            aria-label={
-                                                                showPassword
-                                                                    ? "Hide password"
-                                                                    : "Show password"
-                                                            }
-                                                            aria-pressed={
-                                                                showPassword
-                                                            }
-                                                        >
-                                                            {showPassword
-                                                                ? "Hide"
-                                                                : "Show"}
-                                                        </button>
-                                                    </div>
-                                                )}
-                                                {mode === "register" && (
                                                     <p className="access-password-hint">
-                                                        At least 8 characters.
-                                                        Make it something only
-                                                        you know.
+                                                        Step{" "}
+                                                        {pinStep
+                                                            ? "2 of 2 · Secure your account"
+                                                            : "1 of 2 · Your account"}
                                                     </p>
                                                 )}
-                                                {mode === "reset" && (
+                                                <div
+                                                    hidden={
+                                                        mode === "register" &&
+                                                        pinStep
+                                                    }
+                                                >
+                                                    {mode === "register" && (
+                                                        <Field
+                                                            label="Your name"
+                                                            name="name"
+                                                            autoComplete="name"
+                                                            placeholder="Juan Dela Cruz"
+                                                            required
+                                                            maxLength={255}
+                                                        />
+                                                    )}
                                                     <Field
-                                                        label="Confirm new password"
-                                                        name="password_confirmation"
-                                                        type="password"
-                                                        autoComplete="new-password"
+                                                        label="Email address"
+                                                        name="email"
+                                                        type="email"
+                                                        autoComplete="email"
+                                                        placeholder="you@example.com"
                                                         required
-                                                        minLength={8}
+                                                        defaultValue={
+                                                            mode === "reset"
+                                                                ? recovery.email
+                                                                : undefined
+                                                        }
+                                                        readOnly={
+                                                            mode === "reset"
+                                                        }
                                                         maxLength={255}
                                                     />
-                                                )}
-                                                {mode === "login" && (
-                                                    <div className="access-forgot">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                changeMode(
-                                                                    "forgot",
-                                                                )
-                                                            }
-                                                        >
-                                                            Forgot password?
-                                                        </button>
-                                                    </div>
-                                                )}
+                                                    {mode !== "forgot" && (
+                                                        <div className="access-password">
+                                                            <Field
+                                                                label={
+                                                                    mode ===
+                                                                    "reset"
+                                                                        ? "New password"
+                                                                        : "Password"
+                                                                }
+                                                                name="password"
+                                                                type={
+                                                                    showPassword
+                                                                        ? "text"
+                                                                        : "password"
+                                                                }
+                                                                autoComplete={
+                                                                    mode ===
+                                                                    "login"
+                                                                        ? "current-password"
+                                                                        : "new-password"
+                                                                }
+                                                                placeholder={
+                                                                    mode ===
+                                                                    "register"
+                                                                        ? "Create a strong password"
+                                                                        : "Enter your password"
+                                                                }
+                                                                required
+                                                                minLength={
+                                                                    mode ===
+                                                                    "login"
+                                                                        ? 1
+                                                                        : 8
+                                                                }
+                                                                maxLength={255}
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setShowPassword(
+                                                                        !showPassword,
+                                                                    )
+                                                                }
+                                                                aria-label={
+                                                                    showPassword
+                                                                        ? "Hide password"
+                                                                        : "Show password"
+                                                                }
+                                                                aria-pressed={
+                                                                    showPassword
+                                                                }
+                                                            >
+                                                                {showPassword
+                                                                    ? "Hide"
+                                                                    : "Show"}
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                    {mode === "register" && (
+                                                        <p className="access-password-hint">
+                                                            At least 8
+                                                            characters. Make it
+                                                            something only you
+                                                            know.
+                                                        </p>
+                                                    )}
+                                                    {mode === "reset" && (
+                                                        <Field
+                                                            label="Confirm new password"
+                                                            name="password_confirmation"
+                                                            type="password"
+                                                            autoComplete="new-password"
+                                                            required
+                                                            minLength={8}
+                                                            maxLength={255}
+                                                        />
+                                                    )}
+                                                    {mode === "login" && (
+                                                        <div className="access-forgot">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    changeMode(
+                                                                        "forgot",
+                                                                    )
+                                                                }
+                                                            >
+                                                                Forgot password?
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {mode === "register" &&
+                                                    pinStep && (
+                                                        <>
+                                                            <p>
+                                                                Create a 6-digit
+                                                                PIN. You’ll
+                                                                enter it
+                                                                whenever you
+                                                                open UtangPH.
+                                                            </p>
+                                                            <PinField
+                                                                label="Create your 6-digit PIN"
+                                                                value={pin}
+                                                                onChange={
+                                                                    setPin
+                                                                }
+                                                                autoFocus
+                                                            />
+                                                            <PinField
+                                                                label="Confirm your PIN"
+                                                                value={
+                                                                    pinConfirmation
+                                                                }
+                                                                onChange={
+                                                                    setPinConfirmation
+                                                                }
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                className="text-button"
+                                                                onClick={() => {
+                                                                    setPinStep(
+                                                                        false,
+                                                                    );
+                                                                    setPin("");
+                                                                    setPinConfirmation(
+                                                                        "",
+                                                                    );
+                                                                }}
+                                                            >
+                                                                Back to account
+                                                                details
+                                                            </button>
+                                                        </>
+                                                    )}
                                                 <button
                                                     type="submit"
                                                     className="public-button access-submit"
@@ -516,8 +609,9 @@ export function AccountAccess() {
                                                         ? "Please wait…"
                                                         : {
                                                               login: "Sign in",
-                                                              register:
-                                                                  "Create account",
+                                                              register: pinStep
+                                                                  ? "Create account"
+                                                                  : "Continue to PIN setup",
                                                               forgot: "Send reset link",
                                                               reset: "Reset password",
                                                           }[mode]}

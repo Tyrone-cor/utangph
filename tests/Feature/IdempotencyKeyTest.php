@@ -16,6 +16,8 @@ it('replays register responses when idempotency key is reused with same payload'
         'name' => 'Idempotent User',
         'email' => 'idempotent@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'ios-app',
     ];
 
@@ -57,6 +59,8 @@ it('rejects a reused key with a different payload', function (): void {
             'name' => 'First User',
             'email' => 'first-idempotency@example.com',
             'password' => 'password123',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
             'device_name' => 'ios-app',
         ])
         ->assertCreated();
@@ -66,6 +70,8 @@ it('rejects a reused key with a different payload', function (): void {
             'name' => 'Second User',
             'email' => 'second-idempotency@example.com',
             'password' => 'password123',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
             'device_name' => 'ios-app',
         ])
         ->assertProblemType('https://apiguide.dev/errors/idempotency-key-conflict', 422);
@@ -112,6 +118,8 @@ it('localizes idempotency conflict problems', function (): void {
             'name' => 'Usuario Uno',
             'email' => 'idempotency-es-1@example.com',
             'password' => 'password123',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
             'device_name' => 'ios-app',
         ])
         ->assertCreated();
@@ -123,6 +131,8 @@ it('localizes idempotency conflict problems', function (): void {
         'name' => 'Usuario Dos',
         'email' => 'idempotency-es-2@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'ios-app',
     ])
         ->assertProblemType('https://apiguide.dev/errors/idempotency-key-conflict', 422)

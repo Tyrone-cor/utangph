@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Support\HeaderDescriptionsOpenApiGenerator;
 use App\Support\NoContentOpenApiGenerator;
+use App\Support\PinSecurityOpenApiGenerator;
 use App\Support\ProblemDetailsOpenApiGenerator;
 use App\Support\ResponseFieldsOpenApiGenerator;
 use Knuckles\Scribe\Config\AuthIn;
@@ -182,6 +183,7 @@ return [
         // Additional generators to use when generating the OpenAPI spec.
         // Should extend `Knuckles\Scribe\Writing\OpenApiSpecGenerators\OpenApiGenerator`.
         'generators' => [
+            PinSecurityOpenApiGenerator::class,
             ProblemDetailsOpenApiGenerator::class,
             NoContentOpenApiGenerator::class,
             ResponseFieldsOpenApiGenerator::class,

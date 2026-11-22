@@ -1,5 +1,6 @@
 import type { ServerReminder } from "../../shared/reminders";
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     cleanup,
@@ -47,6 +48,7 @@ const actor = {
     name: "Ana Sender",
     username: "ana_sender",
     email: "ana@example.test",
+    has_pin: true,
     email_verified_at: "2026-11-01T00:00:00Z",
     created_at: null,
     updated_at: null,
@@ -104,13 +106,18 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 async function mount(fetcher: typeof fetch, path = "/utang") {
-    const session = new Session(createMemoryStorage(), baseUrl, fetcher);
+    const session = new Session(
+        createMemoryStorage(),
+        baseUrl,
+        pinTransport(fetcher),
+    );
     await session.restore();
     await session.login({
         email: actor.email,
         password: "secret-password",
         device_name: "test",
     });
+    await unlockFixture(session);
     window.history.replaceState({}, "", path);
     render(
         <AuthProvider session={session}>
@@ -391,13 +398,18 @@ it("lets an unverified account request verification and refresh its status in se
         if (path.endsWith("/auth/me")) return json({ data: actor });
         throw new Error("Unexpected request " + path);
     });
-    const session = new Session(createMemoryStorage(), baseUrl, fetcher);
+    const session = new Session(
+        createMemoryStorage(),
+        baseUrl,
+        pinTransport(fetcher),
+    );
     await session.restore();
     await session.login({
         email: actor.email,
         password: "secret-password",
         device_name: "test",
     });
+    await unlockFixture(session);
     render(
         <AuthProvider session={session}>
             <PublicAccountSettings />

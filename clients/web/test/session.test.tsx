@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pinTransport, unlockFixture } from "./pin-fixture";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -23,6 +24,7 @@ const user = {
     id: "01JTESTUSER",
     name: "Jane Doe",
     email: "jane@example.test",
+    has_pin: true,
     email_verified_at: null,
     created_at: null,
     updated_at: null,
@@ -47,12 +49,20 @@ const workspaceResponse = () =>
             ),
         },
     });
-const login = (session: Session) =>
-    session.login({
+const login = async (session: Session) => {
+    await session.login({
         email: user.email,
         password: "secret-password",
         device_name: "web-browser",
     });
+    await unlockFixture(session);
+};
+async function unlockScreen() {
+    fireEvent.change(await screen.findByLabelText("Your 6-digit PIN"), {
+        target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Unlock" }));
+}
 function mount(session: Session) {
     return render(
         <StrictMode>
@@ -79,10 +89,13 @@ afterEach(() => {
 
 describe("web session persistence", () => {
     it("restores the signed-in workspace after closing the tab and waits for API validation", async () => {
-        const first = createWebSession(baseUrl, async (url) =>
-            String(url).endsWith("/auth/login")
-                ? loginResponse()
-                : workspaceResponse(),
+        const first = createWebSession(
+            baseUrl,
+            pinTransport(async (url) =>
+                String(url).endsWith("/auth/login")
+                    ? loginResponse()
+                    : workspaceResponse(),
+            ),
         );
         mount(first);
         fireEvent.change(await screen.findByLabelText("Email address"), {
@@ -92,6 +105,7 @@ describe("web session persistence", () => {
             target: { value: "secret-password" },
         });
         fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+        await unlockScreen();
         await screen.findByRole("heading", { name: /Jane/ });
         expect(window.location.pathname).toBe("/dashboard");
         expect(JSON.parse(localStorage.getItem(key)!)).toEqual(saved);
@@ -109,7 +123,7 @@ describe("web session persistence", () => {
         );
         // A previously bookmarked login URL must also restore the existing session.
         window.history.replaceState({}, "", "/login");
-        mount(createWebSession(baseUrl, transport));
+        mount(createWebSession(baseUrl, pinTransport(transport)));
         expect(screen.getByText("Restoring your session…")).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
         expect(screen.queryByRole("heading", { name: /Joaquin/ })).toBeNull();
@@ -120,6 +134,8 @@ describe("web session persistence", () => {
             ),
         ).toBe("Bearer test-token");
         await act(async () => validate(json({ data: user })));
+        expect(transport).toHaveBeenCalledTimes(1);
+        await unlockScreen();
         await screen.findByRole("heading", { name: /Jane/ });
         expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
         const requested = transport.mock.calls.map(([url]) => String(url));
@@ -138,7 +154,7 @@ describe("web session persistence", () => {
                 return new Response(null, { status: 204 });
             return workspaceResponse();
         });
-        const first = createWebSession(baseUrl, transport);
+        const first = createWebSession(baseUrl, pinTransport(transport));
         await first.restore();
         await login(first);
         mount(first);
@@ -183,7 +199,7 @@ describe("web session persistence", () => {
                     401,
                 ),
             );
-            const session = createWebSession(baseUrl, transport);
+            const session = createWebSession(baseUrl, pinTransport(transport));
             await session.restore();
             expect(session.getSnapshot().status).toBe("anonymous");
             expect(sessionStorage.getItem(key)).toBeNull();
@@ -233,7 +249,7 @@ describe("web session persistence", () => {
                 ? json({ data: user })
                 : json({ message: "Password reset." }),
         );
-        const session = createWebSession(baseUrl, transport);
+        const session = createWebSession(baseUrl, pinTransport(transport));
         mount(session);
         fireEvent.change(await screen.findByLabelText("New password"), {
             target: { value: "new-password" },

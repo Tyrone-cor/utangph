@@ -26,6 +26,8 @@ it('rejects duplicate registration emails', function (): void {
         'name' => 'Existing User',
         'email' => 'existing@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'ios-app',
     ])
         ->assertUnprocessable()
@@ -86,7 +88,7 @@ it('returns already verified message when verification email is not needed', fun
 
     $token = $user->createToken('verified-device')->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->postJson('/v1/auth/email/verification-notification')
         ->assertOk()
         ->assertJsonPath('message', __('api.auth.email_already_verified'));
@@ -137,7 +139,7 @@ it('revokes only the current token on logout', function (): void {
     $firstToken = $user->createToken('device-a');
     $secondToken = $user->createToken('device-b');
 
-    $this->withToken($firstToken->plainTextToken)
+    $this->withUnlockedToken($firstToken->plainTextToken)
         ->postJson('/v1/auth/logout')
         ->assertNoContent();
 
@@ -153,7 +155,7 @@ it('forbids me endpoint when token lacks required ability', function (): void {
     $user = User::factory()->create();
     $token = $user->createToken('limited-me', ['auth:logout'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->getJson('/v1/auth/me')
         ->assertProblem(403)
         ->assertJsonPath('detail', __('api.errors.forbidden'));
@@ -163,7 +165,7 @@ it('forbids logout when token lacks required ability', function (): void {
     $user = User::factory()->create();
     $token = $user->createToken('limited-logout', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->postJson('/v1/auth/logout')
         ->assertProblem(403)
         ->assertJsonPath('detail', __('api.errors.forbidden'));
@@ -173,7 +175,7 @@ it('forbids resend verification when token lacks required ability', function ():
     $user = User::factory()->unverified()->create();
     $token = $user->createToken('limited-verification', ['auth:me'])->plainTextToken;
 
-    $this->withToken($token)
+    $this->withUnlockedToken($token)
         ->postJson('/v1/auth/email/verification-notification')
         ->assertProblem(403)
         ->assertJsonPath('detail', __('api.errors.forbidden'));
@@ -226,6 +228,8 @@ it('throttles repeated registration attempts from the same ip', function (): voi
             'name' => 'Rate Limited',
             'email' => sprintf('rate-%d@example.com', $i),
             'password' => 'password123',
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
             'device_name' => 'rate-test',
         ])->assertCreated();
     }
@@ -234,6 +238,8 @@ it('throttles repeated registration attempts from the same ip', function (): voi
         'name' => 'Rate Limited',
         'email' => 'rate-over-limit@example.com',
         'password' => 'password123',
+        'pin' => '123456',
+        'pin_confirmation' => '123456',
         'device_name' => 'rate-test',
     ])->assertTooManyRequests();
 });

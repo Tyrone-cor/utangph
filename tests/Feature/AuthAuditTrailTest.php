@@ -63,7 +63,7 @@ it('logs token revocation events on logout', function (): void {
     $user = User::factory()->create();
     $token = $user->createToken('audit-logout');
 
-    $this->withToken($token->plainTextToken)
+    $this->withUnlockedToken($token->plainTextToken)
         ->postJson('/v1/auth/logout')
         ->assertNoContent();
 

@@ -25,6 +25,8 @@ use SensitiveParameter;
  * @property string|null $username
  * @property string|null $public_name
  * @property string|null $public_avatar
+ * @property string|null $pin_hash
+ * @property string|null $pin_version
  */
 final class User extends Authenticatable implements MustVerifyEmail
 {
@@ -46,7 +48,7 @@ final class User extends Authenticatable implements MustVerifyEmail
      * @var list<string>
      */
     #[Override]
-    protected $hidden = ['password', 'remember_token', 'username'];
+    protected $hidden = ['password', 'remember_token', 'username', 'pin_hash', 'pin_version'];
 
     public function accountName(): string
     {

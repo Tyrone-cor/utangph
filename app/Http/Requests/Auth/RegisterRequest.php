@@ -24,6 +24,8 @@ final class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', Password::defaults()],
+            'pin' => ['required', 'string', 'regex:/\A[0-9]{6}\z/', 'confirmed'],
+            'pin_confirmation' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:255'],
         ];
     }

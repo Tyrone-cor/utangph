@@ -54,7 +54,7 @@ it('delivers overdue reminders without an active sender and only once', function
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');
@@ -72,7 +72,7 @@ it('delivers overdue reminders without an active sender and only once', function
     expect(AccountNotification::query()->count())->toBe(1);
     Queue::assertPushed(DeliverAccountPush::class, 1);
     app('auth')->forgetGuards();
-    $this->withToken($debt->debtor->createToken('offline-recipient', ['notifications:read'])->plainTextToken)->getJson('/v1/notifications')->assertJsonFragment(['id' => $reminder->notification_id, 'message' => $input['message']]);
+    $this->withUnlockedToken($debt->debtor->createToken('offline-recipient', ['notifications:read'])->plainTextToken)->getJson('/v1/notifications')->assertJsonFragment(['id' => $reminder->notification_id, 'message' => $input['message']]);
 });
 
 it('cancels delivery when the debt or verified recipient is no longer eligible', function (string $case): void {
@@ -80,7 +80,7 @@ it('cancels delivery when the debt or verified recipient is no longer eligible',
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');
@@ -103,7 +103,7 @@ it('honours edits and cancellations even when an old job is already queued', fun
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');
@@ -122,7 +122,7 @@ it('defers a due reminder during cooldown without claiming an earlier notificati
     $this->travelTo(now()->startOfSecond());
     $sender = User::factory()->create();
     $debt = SharedDebt::factory()->create(['creator_id' => $sender->id, 'creditor_id' => $sender->id, 'status' => 'acknowledged']);
-    $this->withToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
+    $this->withUnlockedToken($sender->createToken('test', ['debts:remind', 'debts:read'])->plainTextToken);
     $input = ['debt_id' => $debt->id, 'recipient_id' => $debt->debtor_id, 'client_id' => (string) Str::uuid(), 'message' => 'Hi Juan, please update me about dinner.', 'timezone' => 'Asia/Manila', 'delivery' => 'later', 'scheduled_at' => now()->addHour()->toAtomString()];
 
     $id = $this->postJson('/v1/reminders', $input)->assertCreated()->json('data.id');

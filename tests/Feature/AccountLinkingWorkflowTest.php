@@ -50,7 +50,7 @@ it('uses public identity and exact verified email without exposing workspace con
     $juan = User::factory()->create(['username' => 'juan_cruz', 'public_name' => 'Juan Public', 'email' => 'juan@example.test']);
     User::factory()->unverified()->create(['username' => 'juan_unverified', 'public_name' => 'Juan Waiting']);
     app(WorkspaceLedger::class)->write($juan, 0, linkingWorkspace());
-    $this->withToken(linkingToken($actor))->getJson('/v1/users/search?q=juan')->assertOk()->assertJsonCount(2)->assertJsonPath('0.id', $juan->id)->assertJsonPath('0.display_name', 'Juan Public')->assertJsonMissingPath('0.email')->assertJsonPath('0.avatar', null)->assertJsonPath('0.email_verified', true)->assertJsonPath('1.email_verified', false);
+    $this->withUnlockedToken(linkingToken($actor))->getJson('/v1/users/search?q=juan')->assertOk()->assertJsonCount(2)->assertJsonPath('0.id', $juan->id)->assertJsonPath('0.display_name', 'Juan Public')->assertJsonMissingPath('0.email')->assertJsonPath('0.avatar', null)->assertJsonPath('0.email_verified', true)->assertJsonPath('1.email_verified', false);
     $this->getJson('/v1/users/search?q=juan%40example.test')->assertJsonPath('0.id', $juan->id);
     $this->getJson('/v1/users/search?q=juan_cr')->assertJsonCount(0);
     $this->getJson('/v1/users/search?q=juan%40example')->assertJsonCount(0);
@@ -61,7 +61,7 @@ it('uses public identity and exact verified email without exposing workspace con
 it('requires explicit public profile changes and protects unique usernames and image content', function (): void {
     $owner = User::factory()->create();
     $taken = User::factory()->create(['username' => 'reserved_name']);
-    $this->withToken(linkingToken($owner))->putJson('/v1/account/profile', ['username' => $taken->username, 'display_name' => 'New Name', 'avatar' => null])->assertProblem(422);
+    $this->withUnlockedToken(linkingToken($owner))->putJson('/v1/account/profile', ['username' => $taken->username, 'display_name' => 'New Name', 'avatar' => null])->assertProblem(422);
     $this->putJson('/v1/account/profile', ['username' => 'new_name', 'display_name' => 'New Name', 'avatar' => 'data:image/png;base64,' . base64_encode('not an image')])->assertProblem(422);
     $this->putJson('/v1/account/profile', ['username' => 'new_name', 'display_name' => 'New Name', 'avatar' => null])->assertOk()->assertJsonPath('data.username', 'new_name');
     $this->getJson('/v1/auth/me')->assertOk()->assertJsonPath('data.username', 'new_name');
@@ -73,19 +73,19 @@ it('shares pending proposals only with the counterparty and activates both balan
     $recipient = User::factory()->create();
     $stranger = User::factory()->create();
     $input = [...linkingProposal($recipient), 'direction' => $direction];
-    $created = $this->withToken(linkingToken($sender))->postJson('/v1/debts', $input)->assertCreated()->assertJsonPath('data.status', 'pending')->assertJsonPath('data.outstanding', 0);
+    $created = $this->withUnlockedToken(linkingToken($sender))->postJson('/v1/debts', $input)->assertCreated()->assertJsonPath('data.status', 'pending')->assertJsonPath('data.outstanding', 0);
     $created->assertJsonMissingPath('data.creditor.username')->assertJsonMissingPath('data.debtor.username');
     $id = $created->json('data.id');
     $this->postJson('/v1/debts/' . $id . '/response', ['action' => 'accept'])->assertProblem(403);
     $this->postJson('/v1/debts/' . $id . '/reminders')->assertProblem('lent' === $direction ? 409 : 403);
-    $this->withToken(linkingToken($stranger))->getJson('/v1/debts/' . $id)->assertProblem(404);
+    $this->withUnlockedToken(linkingToken($stranger))->getJson('/v1/debts/' . $id)->assertProblem(404);
     $this->getJson('/v1/debts')->assertJsonCount(0);
     $this->getJson('/v1/notifications')->assertJsonCount(0);
-    $this->withToken(linkingToken($recipient))->getJson('/v1/debts')->assertJsonPath('0.id', $id)->assertJsonPath('0.outstanding', 0)->assertJsonMissingPath('0.creditor.username')->assertJsonMissingPath('0.debtor.username');
+    $this->withUnlockedToken(linkingToken($recipient))->getJson('/v1/debts')->assertJsonPath('0.id', $id)->assertJsonPath('0.outstanding', 0)->assertJsonMissingPath('0.creditor.username')->assertJsonMissingPath('0.debtor.username');
     $this->getJson('/v1/notifications')->assertJsonCount(1)->assertJsonPath('0.sender_id', $sender->id);
     $accepted = $this->postJson('/v1/debts/' . $id . '/response', ['action' => 'accept'])->assertOk()->assertJsonPath('data.outstanding', 50000)->json('data');
     $this->postJson('/v1/debts/' . $id . '/response', ['action' => 'accept'])->assertOk();
-    $this->withToken(linkingToken($sender))->getJson('/v1/debts/' . $id)->assertJsonPath('data', $accepted);
+    $this->withUnlockedToken(linkingToken($sender))->getJson('/v1/debts/' . $id)->assertJsonPath('data', $accepted);
     expect(AccountNotification::query()->count())->toBe(2);
     Queue::assertPushed(DeliverAccountPush::class, 2);
 })->with(['lent', 'borrowed']);
@@ -94,7 +94,7 @@ it('deduplicates logical proposals and refuses changed replay terms or self link
     $owner = User::factory()->create();
     $other = User::factory()->create();
     $input = linkingProposal($other);
-    $id = $this->withToken(linkingToken($owner))->postJson('/v1/debts', $input)->assertCreated()->json('data.id');
+    $id = $this->withUnlockedToken(linkingToken($owner))->postJson('/v1/debts', $input)->assertCreated()->json('data.id');
     $this->postJson('/v1/debts', $input)->assertCreated()->assertJsonPath('data.id', $id);
     $this->postJson('/v1/debts', [...$input, 'amount' => 60000])->assertProblem(409);
     $this->postJson('/v1/debts', [...$input, 'client_id' => (string) Str::uuid(), 'counterparty_id' => $owner->id])->assertProblem(422);
@@ -120,7 +120,7 @@ it('rejects invalid financial inputs and unverified senders atomically', functio
     } else {
         $owner->forceFill(['email_verified_at' => null])->save();
     }
-    $this->withToken(linkingToken($owner))->postJson('/v1/debts', $input)->assertProblem('missing' === $case ? 404 : ('unverified' === $case ? 403 : 422));
+    $this->withUnlockedToken(linkingToken($owner))->postJson('/v1/debts', $input)->assertProblem('missing' === $case ? 404 : ('unverified' === $case ? 403 : 422));
     expect(SharedDebt::query()->count())->toBe(0);
 })->with(['string', 'zero', 'fraction', 'future', 'due', 'missing', 'unverified']);
 
@@ -131,18 +131,18 @@ it('reserves submitted payments and changes both balances only after creditor re
     app(SharedDebts::class)->respond($debtor, $debt, 'accept');
     $input = ['client_id' => (string) Str::uuid(), 'amount' => 20000, 'method' => 'GCash', 'date' => now('Asia/Manila')->toDateString(), 'reference' => 'TX-42'];
     $path = '/v1/debts/' . $debt->id;
-    $response = $this->withToken(linkingToken($debtor))->postJson($path . '/payments', $input)->assertOk()->assertJsonPath('data.outstanding', 50000)->assertJsonPath('data.payments.0.status', 'submitted');
+    $response = $this->withUnlockedToken(linkingToken($debtor))->postJson($path . '/payments', $input)->assertOk()->assertJsonPath('data.outstanding', 50000)->assertJsonPath('data.payments.0.status', 'submitted');
     $paymentId = $response->json('data.payments.0.id');
     $this->postJson($path . '/payments', $input)->assertOk()->assertJsonCount(1, 'data.payments');
     $this->postJson($path . '/payments', [...$input, 'amount' => 10000])->assertProblem(409);
     $this->postJson($path . '/payments', [...$input, 'client_id' => (string) Str::uuid(), 'amount' => 40000, 'reference' => 'TX-43'])->assertProblem(422);
     $this->postJson($path . '/payments/' . $paymentId . '/review', ['action' => 'confirm'])->assertProblem(403);
-    $this->withToken(linkingToken($creditor))->postJson($path . '/payments/' . $paymentId . '/review', ['action' => 'confirm'])->assertOk()->assertJsonPath('data.outstanding', 30000);
+    $this->withUnlockedToken(linkingToken($creditor))->postJson($path . '/payments/' . $paymentId . '/review', ['action' => 'confirm'])->assertOk()->assertJsonPath('data.outstanding', 30000);
     $this->postJson($path . '/payments/' . $paymentId . '/review', ['action' => 'confirm'])->assertOk();
     $this->postJson($path . '/payments', [...$input, 'client_id' => (string) Str::uuid(), 'reference' => ' tx-42 '])->assertProblem(422);
     $this->postJson($path . '/payments', [...$input, 'client_id' => (string) Str::uuid(), 'amount' => 30000, 'reference' => 'TX-44'])->assertOk()->assertJsonPath('data.outstanding', 0)->assertJsonPath('data.payments.1.status', 'confirmed');
-    $this->withToken(linkingToken($debtor))->getJson($path)->assertJsonPath('data.outstanding', 0)->assertJsonCount(2, 'data.payments');
-    $this->withToken(linkingToken($creditor))->postJson($path . '/reminders')->assertProblem(409);
+    $this->withUnlockedToken(linkingToken($debtor))->getJson($path)->assertJsonPath('data.outstanding', 0)->assertJsonCount(2, 'data.payments');
+    $this->withUnlockedToken(linkingToken($creditor))->postJson($path . '/reminders')->assertProblem(409);
 });
 
 it('supports disputes and refuses cancellation while a payment is awaiting review', function (): void {
@@ -152,11 +152,11 @@ it('supports disputes and refuses cancellation while a payment is awaiting revie
     app(SharedDebts::class)->respond($debtor, $debt, 'accept');
     $input = ['client_id' => (string) Str::uuid(), 'amount' => 10000, 'method' => 'Cash', 'date' => now('Asia/Manila')->toDateString()];
     $path = '/v1/debts/' . $debt->id;
-    $id = $this->withToken(linkingToken($debtor))->postJson($path . '/payments', $input)->assertOk()->json('data.payments.0.id');
-    $this->withToken(linkingToken($creditor))->postJson($path . '/response', ['action' => 'cancel'])->assertProblem(409);
+    $id = $this->withUnlockedToken(linkingToken($debtor))->postJson($path . '/payments', $input)->assertOk()->json('data.payments.0.id');
+    $this->withUnlockedToken(linkingToken($creditor))->postJson($path . '/response', ['action' => 'cancel'])->assertProblem(409);
     $this->postJson($path . '/payments/' . $id . '/review', ['action' => 'dispute'])->assertOk()->assertJsonPath('data.outstanding', 50000);
     $this->postJson($path . '/payments/' . $id . '/review', ['action' => 'confirm'])->assertProblem(409);
-    $this->withToken(linkingToken($debtor))->postJson($path . '/payments', [...$input, 'client_id' => (string) Str::uuid()])->assertOk()->assertJsonCount(2, 'data.payments');
+    $this->withUnlockedToken(linkingToken($debtor))->postJson($path . '/payments', [...$input, 'client_id' => (string) Str::uuid()])->assertOk()->assertJsonCount(2, 'data.payments');
 });
 
 it('delivers contextual reminders only to the debtor and deduplicates repeated sends', function (): void {
@@ -166,13 +166,13 @@ it('delivers contextual reminders only to the debtor and deduplicates repeated s
     $debt = app(SharedDebts::class)->create($creditor, linkingProposal($debtor));
     app(SharedDebts::class)->respond($debtor, $debt, 'accept');
     $path = '/v1/debts/' . $debt->id . '/reminders';
-    $notice = $this->withToken(linkingToken($creditor))->postJson($path)->assertOk()->assertJsonPath('data.sender_id', $creditor->id)->assertJsonPath('data.outstanding', 50000)->assertJsonPath('data.description', 'Shared dinner')->json('data.id');
+    $notice = $this->withUnlockedToken(linkingToken($creditor))->postJson($path)->assertOk()->assertJsonPath('data.sender_id', $creditor->id)->assertJsonPath('data.outstanding', 50000)->assertJsonPath('data.description', 'Shared dinner')->json('data.id');
     $this->postJson($path)->assertOk()->assertJsonPath('data.id', $notice);
-    $this->withToken(linkingToken($debtor))->getJson('/v1/notifications')->assertJsonPath('0.id', $notice)->assertJsonPath('0.url', '/utang/linked-' . $debt->id);
+    $this->withUnlockedToken(linkingToken($debtor))->getJson('/v1/notifications')->assertJsonPath('0.id', $notice)->assertJsonPath('0.url', '/utang/linked-' . $debt->id);
     $this->postJson($path)->assertProblem(403);
     $this->postJson('/v1/notifications/read', ['ids' => [$notice]])->assertOk()->assertJsonPath('data.updated', 1);
     $this->postJson('/v1/notifications/read', ['ids' => [$notice]])->assertJsonPath('data.updated', 0);
-    $this->withToken(linkingToken($unrelated))->getJson('/v1/notifications')->assertJsonCount(0);
+    $this->withUnlockedToken(linkingToken($unrelated))->getJson('/v1/notifications')->assertJsonCount(0);
     $this->postJson('/v1/notifications/read', ['ids' => [$notice]])->assertJsonPath('data.updated', 0);
     $this->postJson($path)->assertProblem(404);
     expect(AccountNotification::query()->where('kind', 'reminder')->count())->toBe(1);
@@ -185,12 +185,12 @@ it('transfers only remaining balance while preserving private history and preven
     app(WorkspaceLedger::class)->write($owner, 0, $state);
     expect(SharedDebt::query()->count())->toBe(0);
     $input = [...linkingProposal($other), 'source_record_id' => 'manual-1'];
-    $path = '/v1/debts/' . $this->withToken(linkingToken($owner))->postJson('/v1/debts', $input)->assertCreated()->assertJsonPath('data.amount', 40000)->assertJsonPath('data.description', 'Old dinner')->json('data.id');
+    $path = '/v1/debts/' . $this->withUnlockedToken(linkingToken($owner))->postJson('/v1/debts', $input)->assertCreated()->assertJsonPath('data.amount', 40000)->assertJsonPath('data.description', 'Old dinner')->json('data.id');
     $modified = $state;
     $modified['debts'][0]['amount'] = 60000;
     $this->putJson('/v1/workspace', ['revision' => 1, 'state' => $modified])->assertProblem(409);
-    $this->withToken(linkingToken($other))->postJson($path . '/response', ['action' => 'accept'])->assertOk()->assertJsonPath('data.outstanding', 40000)->assertJsonPath('data.source_record_id', null)->assertJsonCount(0, 'data.payments')->assertJsonMissingPath('data.notes');
-    $this->withToken(linkingToken($owner))->getJson($path)->assertJsonPath('data.source_record_id', 'manual-1');
+    $this->withUnlockedToken(linkingToken($other))->postJson($path . '/response', ['action' => 'accept'])->assertOk()->assertJsonPath('data.outstanding', 40000)->assertJsonPath('data.source_record_id', null)->assertJsonCount(0, 'data.payments')->assertJsonMissingPath('data.notes');
+    $this->withUnlockedToken(linkingToken($owner))->getJson($path)->assertJsonPath('data.source_record_id', 'manual-1');
     $this->getJson('/v1/workspace')->assertJsonPath('data.state', $state);
     $this->postJson('/v1/debts', [...$input, 'client_id' => (string) Str::uuid()])->assertProblem(409);
     $this->postJson($path . '/response', ['action' => 'cancel'])->assertOk();
@@ -204,9 +204,9 @@ it('releases a rejected private proposal for further manual edits', function ():
     $state = linkingWorkspace();
     app(WorkspaceLedger::class)->write($owner, 0, $state);
     $debt = app(SharedDebts::class)->create($owner, [...linkingProposal($other), 'source_record_id' => 'manual-1']);
-    $this->withToken(linkingToken($other))->postJson('/v1/debts/' . $debt->id . '/response', ['action' => 'reject'])->assertOk();
+    $this->withUnlockedToken(linkingToken($other))->postJson('/v1/debts/' . $debt->id . '/response', ['action' => 'reject'])->assertOk();
     $state['debts'][0]['amount'] = 60000;
-    $this->withToken(linkingToken($owner))->putJson('/v1/workspace', ['revision' => 1, 'state' => $state])->assertOk();
+    $this->withUnlockedToken(linkingToken($owner))->putJson('/v1/workspace', ['revision' => 1, 'state' => $state])->assertOk();
 });
 
 it('binds invitations to a verified email, hashes tokens and accepts only once', function (): void {
@@ -215,32 +215,32 @@ it('binds invitations to a verified email, hashes tokens and accepts only once',
     $stranger = User::factory()->create();
     $state = linkingWorkspace();
     app(WorkspaceLedger::class)->write($owner, 0, $state);
-    $url = $this->withToken(linkingToken($owner))->postJson('/v1/debt-invitations', ['action' => 'create', 'source_record_id' => 'manual-1', 'email' => $other->email])->assertOk()->json('data.url');
+    $url = $this->withUnlockedToken(linkingToken($owner))->postJson('/v1/debt-invitations', ['action' => 'create', 'source_record_id' => 'manual-1', 'email' => $other->email])->assertOk()->json('data.url');
     $token = basename($url);
     $path = '/v1/debt-invitations/' . $token;
     expect(DebtInvitation::query()->firstOrFail()->token_hash)->toBe(hash('sha256', $token))->and(DB::table('debt_invitations')->value('recipient_email'))->not->toBe($other->email);
-    $this->withToken(linkingToken($stranger))->getJson($path)->assertProblem(403);
+    $this->withUnlockedToken(linkingToken($stranger))->getJson($path)->assertProblem(403);
     $other->forceFill(['email_verified_at' => null])->save();
-    $this->withToken(linkingToken($other))->getJson($path)->assertProblem(403);
+    $this->withUnlockedToken(linkingToken($other))->getJson($path)->assertProblem(403);
     $other->forceFill(['email_verified_at' => now()])->save();
-    $this->withToken(linkingToken($other))->getJson($path)->assertOk()->assertJsonPath('data.amount', 40000)->assertJsonMissingPath('data.notes')->assertJsonMissingPath('data.sender.username');
+    $this->withUnlockedToken(linkingToken($other))->getJson($path)->assertOk()->assertJsonPath('data.amount', 40000)->assertJsonMissingPath('data.notes')->assertJsonMissingPath('data.sender.username');
     $id = $this->postJson($path . '/claim')->assertOk()->assertJsonPath('data.status', 'acknowledged')->assertJsonPath('data.outstanding', 40000)->json('data.id');
     $this->postJson($path . '/claim')->assertOk()->assertJsonPath('data.id', $id);
     expect(SharedDebt::query()->count())->toBe(1)->and(AccountNotification::query()->count())->toBe(1);
-    $this->withToken(linkingToken($owner))->getJson('/v1/workspace')->assertJsonPath('data.state', $state);
+    $this->withUnlockedToken(linkingToken($owner))->getJson('/v1/workspace')->assertJsonPath('data.state', $state);
 });
 
 it('revokes and expires invitations without creating shared records', function (string $action): void {
     $owner = User::factory()->create();
     $other = User::factory()->create();
     app(WorkspaceLedger::class)->write($owner, 0, linkingWorkspace());
-    $url = $this->withToken(linkingToken($owner))->postJson('/v1/debt-invitations', ['action' => 'create', 'source_record_id' => 'manual-1', 'email' => $other->email])->assertOk()->json('data.url');
+    $url = $this->withUnlockedToken(linkingToken($owner))->postJson('/v1/debt-invitations', ['action' => 'create', 'source_record_id' => 'manual-1', 'email' => $other->email])->assertOk()->json('data.url');
     if ('revoke' === $action) {
         $this->postJson('/v1/debt-invitations', ['action' => 'revoke', 'source_record_id' => 'manual-1'])->assertOk();
     } else {
         $this->travel(8)->days();
     }
-    $this->withToken(linkingToken($other))->postJson('/v1/debt-invitations/' . basename($url) . '/claim')->assertProblem(410);
+    $this->withUnlockedToken(linkingToken($other))->postJson('/v1/debt-invitations/' . basename($url) . '/claim')->assertProblem(410);
     expect(SharedDebt::query()->count())->toBe(0)->and(AccountNotification::query()->count())->toBe(0);
 })->with(['revoke', 'expire']);
 
@@ -249,11 +249,11 @@ it('encrypts and reassigns device subscriptions to the current signed-in account
     $first = User::factory()->create();
     $second = User::factory()->create();
     $input = ['kind' => 'expo', 'credentials' => ['token' => 'ExponentPushToken[test_device]']];
-    $id = $this->withToken(linkingToken($first))->putJson('/v1/push/subscriptions', $input)->assertOk()->json('data.id');
+    $id = $this->withUnlockedToken(linkingToken($first))->putJson('/v1/push/subscriptions', $input)->assertOk()->json('data.id');
     expect(DB::table('push_subscriptions')->value('credentials'))->not->toContain('test_device');
-    $this->withToken(linkingToken($second))->putJson('/v1/push/subscriptions', $input)->assertOk()->assertJsonPath('data.id', $id);
-    $this->withToken(linkingToken($first))->deleteJson('/v1/push/subscriptions/' . $id)->assertProblem(404);
-    $this->withToken(linkingToken($second))->deleteJson('/v1/push/subscriptions/' . $id)->assertNoContent();
+    $this->withUnlockedToken(linkingToken($second))->putJson('/v1/push/subscriptions', $input)->assertOk()->assertJsonPath('data.id', $id);
+    $this->withUnlockedToken(linkingToken($first))->deleteJson('/v1/push/subscriptions/' . $id)->assertProblem(404);
+    $this->withUnlockedToken(linkingToken($second))->deleteJson('/v1/push/subscriptions/' . $id)->assertNoContent();
     $this->putJson('/v1/push/subscriptions', ['kind' => 'expo', 'credentials' => ['token' => 'bad-token']])->assertProblem(422);
     $this->getJson('/v1/push/config')->assertJsonMissingPath('data.private_key')->assertJsonMissingPath('data.access_token');
 });
@@ -261,7 +261,7 @@ it('encrypts and reassigns device subscriptions to the current signed-in account
 it('refuses unsafe push endpoints and malformed keys', function (string $endpoint): void {
     config(['sharing.web_push.enabled' => true, 'sharing.web_push.public_key' => 'configured', 'sharing.web_push.private_key' => 'secret']);
     $owner = User::factory()->create();
-    $this->withToken(linkingToken($owner))->putJson('/v1/push/subscriptions', ['kind' => 'web', 'credentials' => ['endpoint' => $endpoint, 'keys' => ['p256dh' => 'invalid', 'auth' => 'invalid']]])->assertProblem(422);
+    $this->withUnlockedToken(linkingToken($owner))->putJson('/v1/push/subscriptions', ['kind' => 'web', 'credentials' => ['endpoint' => $endpoint, 'keys' => ['p256dh' => 'invalid', 'auth' => 'invalid']]])->assertProblem(422);
     expect(PushSubscription::query()->count())->toBe(0);
 })->with(['http://fcm.googleapis.com/test', 'https://127.0.0.1/test', 'https://fcm.googleapis.com.evil.test/test', 'https://user@fcm.googleapis.com/test', 'https://fcm.googleapis.com:444/test', 'https://fcm.googleapis.com/test']);
 
@@ -337,7 +337,7 @@ it('encrypts and signs browser push through the real library and disables gone s
     });
     $owner = User::factory()->create();
     $input = ['kind' => 'web', 'credentials' => ['endpoint' => 'https://fcm.googleapis.com/fcm/send/test-device', 'keys' => ['p256dh' => $device['publicKey'], 'auth' => mb_rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=')]]];
-    $id = $this->withToken(linkingToken($owner))->putJson('/v1/push/subscriptions', $input)->assertOk()->json('data.id');
+    $id = $this->withUnlockedToken(linkingToken($owner))->putJson('/v1/push/subscriptions', $input)->assertOk()->json('data.id');
     $notice = AccountNotification::factory()->create(['recipient_id' => $owner->id]);
     Http::preventStrayRequests();
     Http::fake(['fcm.googleapis.com/*' => Http::sequence()->push('', 201)->push('', 410)]);

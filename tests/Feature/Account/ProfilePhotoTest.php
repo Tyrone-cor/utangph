@@ -39,7 +39,7 @@ it('saves and reloads a profile photo at the 5 MB limit', function (string $endp
     $token = $user->createToken('photos', ['workspace:write', 'workspace:read', 'account:write', 'auth:me'])->plainTextToken;
     $avatar = profilePhotoData(5 * 1024 * 1024);
 
-    $response = $this->withToken($token)->putJson($endpoint, photoUpdateBody($endpoint, $avatar))->assertOk();
+    $response = $this->withUnlockedToken($token)->putJson($endpoint, photoUpdateBody($endpoint, $avatar))->assertOk();
     if ('/v1/workspace' === $endpoint) {
         $response->assertJsonPath('data.state.profile.avatar', $avatar);
         $this->getJson('/v1/workspace')->assertOk()->assertJsonPath('data.state.profile.avatar', $avatar);
@@ -56,7 +56,7 @@ it('rejects a profile photo one byte above 5 MB', function (string $endpoint): v
     $avatar = profilePhotoData(5 * 1024 * 1024 + 1);
     $field = '/v1/workspace' === $endpoint ? 'state.profile.avatar' : 'avatar';
 
-    $this->withToken($token)->putJson($endpoint, photoUpdateBody($endpoint, $avatar))
+    $this->withUnlockedToken($token)->putJson($endpoint, photoUpdateBody($endpoint, $avatar))
         ->assertProblem(422)->assertJsonValidationErrors($field);
     expect($user->refresh()->public_avatar)->toBeNull();
     $this->assertDatabaseCount('workspaces', 0);
@@ -66,7 +66,7 @@ it('rejects invalid or mislabeled profile photo content', function (string $endp
     $token = User::factory()->create()->createToken('photos', ['workspace:write', 'account:write'])->plainTextToken;
     $field = '/v1/workspace' === $endpoint ? 'state.profile.avatar' : 'avatar';
 
-    $this->withToken($token)->putJson($endpoint, photoUpdateBody($endpoint, $avatar))
+    $this->withUnlockedToken($token)->putJson($endpoint, photoUpdateBody($endpoint, $avatar))
         ->assertProblem(422)->assertJsonValidationErrors($field);
 })->with('profile photo endpoints')->with([
     'mislabeled HTML' => 'data:image/png;base64,' . base64_encode('<html>not a photo</html>'),
@@ -79,7 +79,7 @@ it('allows clearing a profile photo', function (string $endpoint): void {
     $user = User::factory()->create(['public_avatar' => profilePhotoData(100)]);
     $token = $user->createToken('photos', ['workspace:write', 'account:write'])->plainTextToken;
 
-    $this->withToken($token)->putJson($endpoint, photoUpdateBody($endpoint, null))->assertOk();
+    $this->withUnlockedToken($token)->putJson($endpoint, photoUpdateBody($endpoint, null))->assertOk();
     expect($user->refresh()->public_avatar)->toBeNull();
 })->with('profile photo endpoints');
 
