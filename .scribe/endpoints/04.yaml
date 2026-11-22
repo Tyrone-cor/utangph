@@ -67,7 +67,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m7vphqa2qv02kxqb78x01bgv","username":"u_01m7vphqa2qv02kxqb78x01bgv","display_name":"Ms. Elisabeth Okuneva","avatar":null}}'
+        content: '{"data":{"id":"01m7yga4bzv111n5yfmg6hgk8r","username":"u_01m7yga4bzv111n5yfmg6hgk8r","display_name":"Ms. Elisabeth Okuneva","avatar":null}}'
         headers: []
         description: ''
       -

@@ -215,7 +215,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7VPHQMRJZ3PHV12EBD8PQ1N","creator_id":"01m7vphqmrjz3phv12ebd8pq1p","creditor":{"id":"01m7vphqmrjz3phv12ebd8pq1p","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphr3nygxbg0zz7ht0sx2z","display_name":"Miss Marianna Predovic","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:27+00:00","updated_at":"2026-11-20T05:23:27+00:00"}}'
+        content: '{"data":{"id":"01M7YGA4CAXDBQXZPQBYWRNJNH","creator_id":"01m7yga4caxdbqxzpqbywrnjnj","creditor":{"id":"01m7yga4caxdbqxzpqbywrnjnj","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7yga4cb2ywd611q7tgchzv5","display_name":"Miss Marianna Predovic","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-21","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-21T07:32:10+00:00","updated_at":"2026-11-21T07:32:10+00:00"}}'
         headers: []
         description: ''
       -
@@ -461,7 +461,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"data":{"id":"01M7VPHRFCYBRE3HT7D1XY0AWA","creator_id":"01m7vphrfcybre3ht7d1xy0awb","creditor":{"id":"01m7vphrfcybre3ht7d1xy0awb","display_name":"Macey Rempel PhD","avatar":null},"debtor":{"id":"01m7vphrrpc3d8963rhmxaz7j8","display_name":"Mittie Considine","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:28+00:00","updated_at":"2026-11-20T05:23:28+00:00"}}'
+        content: '{"data":{"id":"01M7YGA4CQ8J9NG6AJJ4G1WQB4","creator_id":"01m7yga4cq8j9ng6ajj4g1wqb5","creditor":{"id":"01m7yga4cq8j9ng6ajj4g1wqb5","display_name":"Macey Rempel PhD","avatar":null},"debtor":{"id":"01m7yga4csk5p51yq2d86wrxst","display_name":"Mittie Considine","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-21","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-21T07:32:10+00:00","updated_at":"2026-11-21T07:32:10+00:00"}}'
         headers: []
         description: ''
       -
@@ -635,7 +635,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7VPHS7KNC2EKTRYSK8123A7","creator_id":"01m7vphs7knc2ektrysk8123a8","creditor":{"id":"01m7vphs7knc2ektrysk8123a8","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphshazbnd5re94jrgt3pj","display_name":"Carey Smitham","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:29+00:00","updated_at":"2026-11-20T05:23:29+00:00"}}'
+        content: '{"data":{"id":"01M7YGA4D1JNCD43D0833HTCAD","creator_id":"01m7yga4d1jncd43d0833htcae","creditor":{"id":"01m7yga4d1jncd43d0833htcae","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7yga4d2vd69kwj4rc3t2fhg","display_name":"Carey Smitham","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-21","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-21T07:32:10+00:00","updated_at":"2026-11-21T07:32:10+00:00"}}'
         headers: []
         description: ''
       -
@@ -893,7 +893,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7VPHSVWCFHH3B2SH14Z8EVK","creator_id":"01m7vphsvwcfhh3b2sh14z8evm","creditor":{"id":"01m7vphsvwcfhh3b2sh14z8evm","display_name":"Ramiro Okuneva","avatar":null},"debtor":{"id":"01m7vpht58p27s8ygtq7sr0qfs","display_name":"Mya DuBuque","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:29+00:00","updated_at":"2026-11-20T05:23:29+00:00"}}'
+        content: '{"data":{"id":"01M7YGA4E3XYJG6V0HSS8MZ9HW","creator_id":"01m7yga4e3xyjg6v0hss8mz9hx","creditor":{"id":"01m7yga4e3xyjg6v0hss8mz9hx","display_name":"Ramiro Okuneva","avatar":null},"debtor":{"id":"01m7yga4e4atksqyra5j66nc00","display_name":"Mya DuBuque","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-21","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-21T07:32:10+00:00","updated_at":"2026-11-21T07:32:10+00:00"}}'
         headers: []
         description: ''
       -
@@ -1079,7 +1079,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01M7VPHTFRYEW9E3RRQ6N3ZFKJ","creator_id":"01m7vphtfryew9e3rrq6n3zfkk","creditor":{"id":"01m7vphtfryew9e3rrq6n3zfkk","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7vphtsnwfz0bjnqq4w0fdt0","display_name":"Shayna Raynor Jr.","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-20","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-20T05:23:30+00:00","updated_at":"2026-11-20T05:23:30+00:00"}}'
+        content: '{"data":{"id":"01M7YGA4ED6TBPRTP3JNB48PPZ","creator_id":"01m7yga4ed6tbprtp3jnb48pq0","creditor":{"id":"01m7yga4ed6tbprtp3jnb48pq0","display_name":"Miss Pearl Hauck","avatar":null},"debtor":{"id":"01m7yga4ee2xfa464bcfrsjwcn","display_name":"Shayna Raynor Jr.","avatar":null},"description":"Shared dinner","amount":50000,"outstanding":0,"status":"pending","date":"2026-11-21","due_date":null,"acknowledged_at":null,"source_record_id":null,"source_linked_at":null,"payments":[],"created_at":"2026-11-21T07:32:10+00:00","updated_at":"2026-11-21T07:32:10+00:00"}}'
         headers: []
         description: ''
       -
