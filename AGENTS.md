@@ -243,4 +243,6 @@ package someone has read, and releases younger than 7 days are held back.
 - `CLAUDE.md`: the text between `<laravel-boost-guidelines>` tags is rewritten by
   `php artisan boost:update`. Edit this file instead; `CLAUDE.md` imports it.
 - `public/docs/` and `.scribe/`: written by `scribe:generate`, which the test suite also runs. Commit
-  them when an endpoint or its documentation changed, not for timestamp churn after a test run.
+  them when an endpoint or its documentation changed. Use `factoryStates: ['documentation']` on
+  `#[ResponseFromApiResource]` and fixed example data in each factory's `documentation()` state,
+  including related models, so repeated generation does not create random ID or timestamp churn.

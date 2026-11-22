@@ -39,6 +39,19 @@ final class UserFactory extends Factory
         ]);
     }
 
+    public function documentation(): static
+    {
+        return $this->state(fn(): array => [
+            'id' => '01kaxq6ph4b7myfwkxjpt6kek4',
+            'name' => 'Jane Doe',
+            'username' => 'jane_doe',
+            'email' => 'jane@example.com',
+            'email_verified_at' => '2026-01-01T12:00:00+00:00',
+            'created_at' => '2026-01-01T12:00:00+00:00',
+            'updated_at' => '2026-01-01T12:00:00+00:00',
+        ]);
+    }
+
     public function withoutPin(): static
     {
         return $this->state(fn(): array => ['pin_hash' => null, 'pin_version' => null]);

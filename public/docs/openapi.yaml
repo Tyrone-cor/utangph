@@ -69,9 +69,9 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7yga4bzv111n5yfmg6hgk8r
-                    username: u_01m7yga4bzv111n5yfmg6hgk8r
-                    display_name: 'Ms. Elisabeth Okuneva'
+                    id: 01kaxq6ph4b7myfwkxjpt6kek4
+                    username: jane_doe
+                    display_name: 'Jane Doe'
                     avatar: null
                 properties:
                   data:
@@ -79,13 +79,13 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7yga4bzv111n5yfmg6hgk8r
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       username:
                         type: string
-                        example: u_01m7yga4bzv111n5yfmg6hgk8r
+                        example: jane_doe
                       display_name:
                         type: string
-                        example: 'Ms. Elisabeth Okuneva'
+                        example: 'Jane Doe'
                       avatar:
                         type: string
                         example: null
@@ -345,16 +345,16 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7yga3mbf33080xp66rfw2sg
-                    name: 'Justina Gaylord'
-                    username: u_01m7yga3mbf33080xp66rfw2sg
-                    public_display_name: 'Justina Gaylord'
+                    id: 01kaxq6ph4b7myfwkxjpt6kek4
+                    name: 'Jane Doe'
+                    username: jane_doe
+                    public_display_name: 'Jane Doe'
                     public_avatar: null
-                    email: gulgowski.asia@example.com
+                    email: jane@example.com
                     has_pin: true
-                    email_verified_at: '2026-11-21T07:32:09+00:00'
-                    created_at: null
-                    updated_at: null
+                    email_verified_at: '2026-01-01T12:00:00+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                   meta:
                     token: 1|example-token
                     token_type: Bearer
@@ -365,37 +365,35 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7yga3mbf33080xp66rfw2sg
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       name:
                         type: string
-                        example: 'Justina Gaylord'
+                        example: 'Jane Doe'
                       username:
                         type: string
-                        example: u_01m7yga3mbf33080xp66rfw2sg
+                        example: jane_doe
                       public_display_name:
                         type: string
-                        example: 'Justina Gaylord'
+                        example: 'Jane Doe'
                       public_avatar:
                         type: string
                         example: null
                         nullable: true
                       email:
                         type: string
-                        example: gulgowski.asia@example.com
+                        example: jane@example.com
                       has_pin:
                         type: boolean
                         example: true
                       email_verified_at:
                         type: string
-                        example: '2026-11-21T07:32:09+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       created_at:
                         type: string
-                        example: null
-                        nullable: true
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: null
-                        nullable: true
+                        example: '2026-01-01T12:00:00+00:00'
                   meta:
                     type: object
                     properties:
@@ -500,16 +498,16 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7yga3w90qhregcya1jabd64
-                    name: 'Justina Gaylord'
-                    username: u_01m7yga3w90qhregcya1jabd64
-                    public_display_name: 'Justina Gaylord'
+                    id: 01kaxq6ph4b7myfwkxjpt6kek4
+                    name: 'Jane Doe'
+                    username: jane_doe
+                    public_display_name: 'Jane Doe'
                     public_avatar: null
-                    email: lafayette.considine@example.com
+                    email: jane@example.com
                     has_pin: true
-                    email_verified_at: '2026-11-21T07:25:58+00:00'
-                    created_at: null
-                    updated_at: null
+                    email_verified_at: '2026-01-01T12:00:00+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                   meta:
                     token: 1|example-token
                     token_type: Bearer
@@ -520,37 +518,35 @@ paths:
                     properties:
                       id:
                         type: string
-                        example: 01m7yga3w90qhregcya1jabd64
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       name:
                         type: string
-                        example: 'Justina Gaylord'
+                        example: 'Jane Doe'
                       username:
                         type: string
-                        example: u_01m7yga3w90qhregcya1jabd64
+                        example: jane_doe
                       public_display_name:
                         type: string
-                        example: 'Justina Gaylord'
+                        example: 'Jane Doe'
                       public_avatar:
                         type: string
                         example: null
                         nullable: true
                       email:
                         type: string
-                        example: lafayette.considine@example.com
+                        example: jane@example.com
                       has_pin:
                         type: boolean
                         example: true
                       email_verified_at:
                         type: string
-                        example: '2026-11-21T07:25:58+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       created_at:
                         type: string
-                        example: null
-                        nullable: true
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: null
-                        nullable: true
+                        example: '2026-01-01T12:00:00+00:00'
                   meta:
                     type: object
                     properties:
@@ -980,53 +976,51 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01m7yga40f9zh9y303gaaf9x6k
-                    name: 'Morgan Hirthe'
-                    username: u_01m7yga40f9zh9y303gaaf9x6k
-                    public_display_name: 'Morgan Hirthe'
+                    id: 01kaxq6ph4b7myfwkxjpt6kek4
+                    name: 'Jane Doe'
+                    username: jane_doe
+                    public_display_name: 'Jane Doe'
                     public_avatar: null
-                    email: dare.emelie@example.com
+                    email: jane@example.com
                     has_pin: true
-                    email_verified_at: '2026-11-21T07:25:58+00:00'
-                    created_at: null
-                    updated_at: null
+                    email_verified_at: '2026-01-01T12:00:00+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01m7yga40f9zh9y303gaaf9x6k
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       name:
                         type: string
-                        example: 'Morgan Hirthe'
+                        example: 'Jane Doe'
                       username:
                         type: string
-                        example: u_01m7yga40f9zh9y303gaaf9x6k
+                        example: jane_doe
                       public_display_name:
                         type: string
-                        example: 'Morgan Hirthe'
+                        example: 'Jane Doe'
                       public_avatar:
                         type: string
                         example: null
                         nullable: true
                       email:
                         type: string
-                        example: dare.emelie@example.com
+                        example: jane@example.com
                       has_pin:
                         type: boolean
                         example: true
                       email_verified_at:
                         type: string
-                        example: '2026-11-21T07:25:58+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       created_at:
                         type: string
-                        example: null
-                        nullable: true
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: null
-                        nullable: true
+                        example: '2026-01-01T12:00:00+00:00'
         401:
           description: 'Authentication failed.'
           content:
@@ -1778,7 +1772,7 @@ paths:
                     has_pin: true
                   meta:
                     unlock_token: example-unlock-credential
-                    expires_at: '2026-11-21T18:00:00+00:00'
+                    expires_at: '2026-11-22T18:00:00+00:00'
                 properties:
                   data:
                     type: object
@@ -1794,7 +1788,7 @@ paths:
                         example: example-unlock-credential
                       expires_at:
                         type: string
-                        example: '2026-11-21T18:00:00+00:00'
+                        example: '2026-11-22T18:00:00+00:00'
         401:
           description: 'Authentication failed.'
           content:
@@ -1953,7 +1947,7 @@ paths:
                     has_pin: true
                   meta:
                     unlock_token: example-unlock-credential
-                    expires_at: '2026-11-21T18:00:00+00:00'
+                    expires_at: '2026-11-22T18:00:00+00:00'
                 properties:
                   data:
                     type: object
@@ -1969,7 +1963,7 @@ paths:
                         example: example-unlock-credential
                       expires_at:
                         type: string
-                        example: '2026-11-21T18:00:00+00:00'
+                        example: '2026-11-22T18:00:00+00:00'
         401:
           description: 'Authentication failed.'
           content:
@@ -2130,7 +2124,7 @@ paths:
                     has_pin: true
                   meta:
                     unlock_token: example-unlock-credential
-                    expires_at: '2026-11-21T18:00:00+00:00'
+                    expires_at: '2026-11-22T18:00:00+00:00'
                 properties:
                   data:
                     type: object
@@ -2146,7 +2140,7 @@ paths:
                         example: example-unlock-credential
                       expires_at:
                         type: string
-                        example: '2026-11-21T18:00:00+00:00'
+                        example: '2026-11-22T18:00:00+00:00'
         401:
           description: 'Authentication failed.'
           content:
@@ -2734,47 +2728,47 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7YGA4CQ8J9NG6AJJ4G1WQB4
-                    creator_id: 01m7yga4cq8j9ng6ajj4g1wqb5
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    creator_id: 01kaxq6ph4b7myfwkxjpt6kek4
                     creditor:
-                      id: 01m7yga4cq8j9ng6ajj4g1wqb5
-                      display_name: 'Macey Rempel PhD'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek4
+                      display_name: 'Jane Doe'
                       avatar: null
                     debtor:
-                      id: 01m7yga4csk5p51yq2d86wrxst
-                      display_name: 'Mittie Considine'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek5
+                      display_name: 'John Doe'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-21'
+                    date: '2026-01-01'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-21T07:32:10+00:00'
-                    updated_at: '2026-11-21T07:32:10+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7YGA4CQ8J9NG6AJJ4G1WQB4
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
                       creator_id:
                         type: string
-                        example: 01m7yga4cq8j9ng6ajj4g1wqb5
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4cq8j9ng6ajj4g1wqb5
+                            example: 01kaxq6ph4b7myfwkxjpt6kek4
                           display_name:
                             type: string
-                            example: 'Macey Rempel PhD'
+                            example: 'Jane Doe'
                           avatar:
                             type: string
                             example: null
@@ -2787,10 +2781,10 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4csk5p51yq2d86wrxst
+                            example: 01kaxq6ph4b7myfwkxjpt6kek5
                           display_name:
                             type: string
-                            example: 'Mittie Considine'
+                            example: 'John Doe'
                           avatar:
                             type: string
                             example: null
@@ -2812,7 +2806,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-21'
+                        example: '2026-01-01'
                       due_date:
                         type: string
                         example: null
@@ -2838,10 +2832,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -3122,47 +3116,47 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7YGA4CAXDBQXZPQBYWRNJNH
-                    creator_id: 01m7yga4caxdbqxzpqbywrnjnj
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    creator_id: 01kaxq6ph4b7myfwkxjpt6kek4
                     creditor:
-                      id: 01m7yga4caxdbqxzpqbywrnjnj
-                      display_name: 'Miss Pearl Hauck'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek4
+                      display_name: 'Jane Doe'
                       avatar: null
                     debtor:
-                      id: 01m7yga4cb2ywd611q7tgchzv5
-                      display_name: 'Miss Marianna Predovic'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek5
+                      display_name: 'John Doe'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-21'
+                    date: '2026-01-01'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-21T07:32:10+00:00'
-                    updated_at: '2026-11-21T07:32:10+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7YGA4CAXDBQXZPQBYWRNJNH
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
                       creator_id:
                         type: string
-                        example: 01m7yga4caxdbqxzpqbywrnjnj
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4caxdbqxzpqbywrnjnj
+                            example: 01kaxq6ph4b7myfwkxjpt6kek4
                           display_name:
                             type: string
-                            example: 'Miss Pearl Hauck'
+                            example: 'Jane Doe'
                           avatar:
                             type: string
                             example: null
@@ -3175,10 +3169,10 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4cb2ywd611q7tgchzv5
+                            example: 01kaxq6ph4b7myfwkxjpt6kek5
                           display_name:
                             type: string
-                            example: 'Miss Marianna Predovic'
+                            example: 'John Doe'
                           avatar:
                             type: string
                             example: null
@@ -3200,7 +3194,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-21'
+                        example: '2026-01-01'
                       due_date:
                         type: string
                         example: null
@@ -3226,10 +3220,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -3480,47 +3474,47 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7YGA4D1JNCD43D0833HTCAD
-                    creator_id: 01m7yga4d1jncd43d0833htcae
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    creator_id: 01kaxq6ph4b7myfwkxjpt6kek4
                     creditor:
-                      id: 01m7yga4d1jncd43d0833htcae
-                      display_name: 'Miss Pearl Hauck'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek4
+                      display_name: 'Jane Doe'
                       avatar: null
                     debtor:
-                      id: 01m7yga4d2vd69kwj4rc3t2fhg
-                      display_name: 'Carey Smitham'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek5
+                      display_name: 'John Doe'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-21'
+                    date: '2026-01-01'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-21T07:32:10+00:00'
-                    updated_at: '2026-11-21T07:32:10+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7YGA4D1JNCD43D0833HTCAD
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
                       creator_id:
                         type: string
-                        example: 01m7yga4d1jncd43d0833htcae
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4d1jncd43d0833htcae
+                            example: 01kaxq6ph4b7myfwkxjpt6kek4
                           display_name:
                             type: string
-                            example: 'Miss Pearl Hauck'
+                            example: 'Jane Doe'
                           avatar:
                             type: string
                             example: null
@@ -3533,10 +3527,10 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4d2vd69kwj4rc3t2fhg
+                            example: 01kaxq6ph4b7myfwkxjpt6kek5
                           display_name:
                             type: string
-                            example: 'Carey Smitham'
+                            example: 'John Doe'
                           avatar:
                             type: string
                             example: null
@@ -3558,7 +3552,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-21'
+                        example: '2026-01-01'
                       due_date:
                         type: string
                         example: null
@@ -3584,10 +3578,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -3851,47 +3845,47 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7YGA4E3XYJG6V0HSS8MZ9HW
-                    creator_id: 01m7yga4e3xyjg6v0hss8mz9hx
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    creator_id: 01kaxq6ph4b7myfwkxjpt6kek4
                     creditor:
-                      id: 01m7yga4e3xyjg6v0hss8mz9hx
-                      display_name: 'Ramiro Okuneva'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek4
+                      display_name: 'Jane Doe'
                       avatar: null
                     debtor:
-                      id: 01m7yga4e4atksqyra5j66nc00
-                      display_name: 'Mya DuBuque'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek5
+                      display_name: 'John Doe'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-21'
+                    date: '2026-01-01'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-21T07:32:10+00:00'
-                    updated_at: '2026-11-21T07:32:10+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7YGA4E3XYJG6V0HSS8MZ9HW
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
                       creator_id:
                         type: string
-                        example: 01m7yga4e3xyjg6v0hss8mz9hx
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4e3xyjg6v0hss8mz9hx
+                            example: 01kaxq6ph4b7myfwkxjpt6kek4
                           display_name:
                             type: string
-                            example: 'Ramiro Okuneva'
+                            example: 'Jane Doe'
                           avatar:
                             type: string
                             example: null
@@ -3904,10 +3898,10 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4e4atksqyra5j66nc00
+                            example: 01kaxq6ph4b7myfwkxjpt6kek5
                           display_name:
                             type: string
-                            example: 'Mya DuBuque'
+                            example: 'John Doe'
                           avatar:
                             type: string
                             example: null
@@ -3929,7 +3923,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-21'
+                        example: '2026-01-01'
                       due_date:
                         type: string
                         example: null
@@ -3955,10 +3949,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -4254,47 +4248,47 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7YGA4ED6TBPRTP3JNB48PPZ
-                    creator_id: 01m7yga4ed6tbprtp3jnb48pq0
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    creator_id: 01kaxq6ph4b7myfwkxjpt6kek4
                     creditor:
-                      id: 01m7yga4ed6tbprtp3jnb48pq0
-                      display_name: 'Miss Pearl Hauck'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek4
+                      display_name: 'Jane Doe'
                       avatar: null
                     debtor:
-                      id: 01m7yga4ee2xfa464bcfrsjwcn
-                      display_name: 'Shayna Raynor Jr.'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek5
+                      display_name: 'John Doe'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-21'
+                    date: '2026-01-01'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-21T07:32:10+00:00'
-                    updated_at: '2026-11-21T07:32:10+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7YGA4ED6TBPRTP3JNB48PPZ
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
                       creator_id:
                         type: string
-                        example: 01m7yga4ed6tbprtp3jnb48pq0
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4ed6tbprtp3jnb48pq0
+                            example: 01kaxq6ph4b7myfwkxjpt6kek4
                           display_name:
                             type: string
-                            example: 'Miss Pearl Hauck'
+                            example: 'Jane Doe'
                           avatar:
                             type: string
                             example: null
@@ -4307,10 +4301,10 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4ee2xfa464bcfrsjwcn
+                            example: 01kaxq6ph4b7myfwkxjpt6kek5
                           display_name:
                             type: string
-                            example: 'Shayna Raynor Jr.'
+                            example: 'John Doe'
                           avatar:
                             type: string
                             example: null
@@ -4332,7 +4326,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-21'
+                        example: '2026-01-01'
                       due_date:
                         type: string
                         example: null
@@ -4358,10 +4352,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                     required:
                       - due_date
                       - acknowledged_at
@@ -5524,47 +5518,47 @@ paths:
                 type: object
                 example:
                   data:
-                    id: 01M7YGA4FY7YP8Q6KK1AXHD451
-                    creator_id: 01m7yga4fy7yp8q6kk1axhd452
+                    id: 01KAXQ6PH4B7MYFWKXJPT6KEK6
+                    creator_id: 01kaxq6ph4b7myfwkxjpt6kek4
                     creditor:
-                      id: 01m7yga4fy7yp8q6kk1axhd452
-                      display_name: 'Miss Pearl Hauck'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek4
+                      display_name: 'Jane Doe'
                       avatar: null
                     debtor:
-                      id: 01m7yga4g0j1bt4s0pq4r07bsr
-                      display_name: 'Prof. Annabelle Kshlerin'
+                      id: 01kaxq6ph4b7myfwkxjpt6kek5
+                      display_name: 'John Doe'
                       avatar: null
                     description: 'Shared dinner'
                     amount: 50000
                     outstanding: 0
                     status: pending
-                    date: '2026-11-21'
+                    date: '2026-01-01'
                     due_date: null
                     acknowledged_at: null
                     source_record_id: null
                     source_linked_at: null
                     payments: []
-                    created_at: '2026-11-21T07:32:10+00:00'
-                    updated_at: '2026-11-21T07:32:10+00:00'
+                    created_at: '2026-01-01T12:00:00+00:00'
+                    updated_at: '2026-01-01T12:00:00+00:00'
                 properties:
                   data:
                     type: object
                     properties:
                       id:
                         type: string
-                        example: 01M7YGA4FY7YP8Q6KK1AXHD451
+                        example: 01KAXQ6PH4B7MYFWKXJPT6KEK6
                       creator_id:
                         type: string
-                        example: 01m7yga4fy7yp8q6kk1axhd452
+                        example: 01kaxq6ph4b7myfwkxjpt6kek4
                       creditor:
                         type: object
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4fy7yp8q6kk1axhd452
+                            example: 01kaxq6ph4b7myfwkxjpt6kek4
                           display_name:
                             type: string
-                            example: 'Miss Pearl Hauck'
+                            example: 'Jane Doe'
                           avatar:
                             type: string
                             example: null
@@ -5577,10 +5571,10 @@ paths:
                         properties:
                           id:
                             type: string
-                            example: 01m7yga4g0j1bt4s0pq4r07bsr
+                            example: 01kaxq6ph4b7myfwkxjpt6kek5
                           display_name:
                             type: string
-                            example: 'Prof. Annabelle Kshlerin'
+                            example: 'John Doe'
                           avatar:
                             type: string
                             example: null
@@ -5602,7 +5596,7 @@ paths:
                         example: pending
                       date:
                         type: string
-                        example: '2026-11-21'
+                        example: '2026-01-01'
                       due_date:
                         type: string
                         example: null
@@ -5628,10 +5622,10 @@ paths:
                         example: []
                       created_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                       updated_at:
                         type: string
-                        example: '2026-11-21T07:32:10+00:00'
+                        example: '2026-01-01T12:00:00+00:00'
                     required:
                       - due_date
                       - acknowledged_at

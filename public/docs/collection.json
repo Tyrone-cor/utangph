@@ -49,7 +49,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":\"01m7yga4bzv111n5yfmg6hgk8r\",\"username\":\"u_01m7yga4bzv111n5yfmg6hgk8r\",\"display_name\":\"Ms. Elisabeth Okuneva\",\"avatar\":null}}",
+                            "body": "{\"data\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"username\":\"jane_doe\",\"display_name\":\"Jane Doe\",\"avatar\":null}}",
                             "name": ""
                         },
                         {
@@ -143,7 +143,7 @@
                                 {
                                     "header": [],
                                     "code": 201,
-                                    "body": "{\"data\":{\"id\":\"01m7yga3mbf33080xp66rfw2sg\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7yga3mbf33080xp66rfw2sg\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"gulgowski.asia@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-11-21T07:32:09+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"name\":\"Jane Doe\",\"username\":\"jane_doe\",\"public_display_name\":\"Jane Doe\",\"public_avatar\":null,\"email\":\"jane@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-01-01T12:00:00+00:00\",\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
                                     "name": "Registration succeeded."
                                 },
                                 {
@@ -187,7 +187,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"data\":{\"id\":\"01m7yga3w90qhregcya1jabd64\",\"name\":\"Justina Gaylord\",\"username\":\"u_01m7yga3w90qhregcya1jabd64\",\"public_display_name\":\"Justina Gaylord\",\"public_avatar\":null,\"email\":\"lafayette.considine@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-11-21T07:25:58+00:00\",\"created_at\":null,\"updated_at\":null},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"name\":\"Jane Doe\",\"username\":\"jane_doe\",\"public_display_name\":\"Jane Doe\",\"public_avatar\":null,\"email\":\"jane@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-01-01T12:00:00+00:00\",\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"},\"meta\":{\"token\":\"1|example-token\",\"token_type\":\"Bearer\",\"expires_at\":null}}",
                                     "name": "Login succeeded."
                                 },
                                 {
@@ -229,7 +229,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"data\":{\"id\":\"01m7yga40f9zh9y303gaaf9x6k\",\"name\":\"Morgan Hirthe\",\"username\":\"u_01m7yga40f9zh9y303gaaf9x6k\",\"public_display_name\":\"Morgan Hirthe\",\"public_avatar\":null,\"email\":\"dare.emelie@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-11-21T07:25:58+00:00\",\"created_at\":null,\"updated_at\":null}}",
+                                    "body": "{\"data\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"name\":\"Jane Doe\",\"username\":\"jane_doe\",\"public_display_name\":\"Jane Doe\",\"public_avatar\":null,\"email\":\"jane@example.com\",\"has_pin\":true,\"email_verified_at\":\"2026-01-01T12:00:00+00:00\",\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                                     "name": "Authenticated user profile."
                                 },
                                 {
@@ -785,7 +785,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-21T18:00:00+00:00\"}}",
+                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-22T18:00:00+00:00\"}}",
                             "name": "PIN accepted. Keep the unlock token only in memory."
                         },
                         {
@@ -850,7 +850,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-21T18:00:00+00:00\"}}",
+                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-22T18:00:00+00:00\"}}",
                             "name": "PIN accepted. Keep the unlock token only in memory."
                         },
                         {
@@ -919,7 +919,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-21T18:00:00+00:00\"}}",
+                            "body": "{\"data\":{\"has_pin\":true},\"meta\":{\"unlock_token\":\"example-unlock-credential\",\"expires_at\":\"2026-11-22T18:00:00+00:00\"}}",
                             "name": "PIN accepted. Keep the unlock token only in memory."
                         },
                         {
@@ -1130,7 +1130,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":\"01M7YGA4CAXDBQXZPQBYWRNJNH\",\"creator_id\":\"01m7yga4caxdbqxzpqbywrnjnj\",\"creditor\":{\"id\":\"01m7yga4caxdbqxzpqbywrnjnj\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7yga4cb2ywd611q7tgchzv5\",\"display_name\":\"Miss Marianna Predovic\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-21\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-21T07:32:10+00:00\",\"updated_at\":\"2026-11-21T07:32:10+00:00\"}}",
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"creator_id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"creditor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"display_name\":\"Jane Doe\",\"avatar\":null},\"debtor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek5\",\"display_name\":\"John Doe\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-01-01\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                             "name": ""
                         },
                         {
@@ -1211,7 +1211,7 @@
                         {
                             "header": [],
                             "code": 201,
-                            "body": "{\"data\":{\"id\":\"01M7YGA4CQ8J9NG6AJJ4G1WQB4\",\"creator_id\":\"01m7yga4cq8j9ng6ajj4g1wqb5\",\"creditor\":{\"id\":\"01m7yga4cq8j9ng6ajj4g1wqb5\",\"display_name\":\"Macey Rempel PhD\",\"avatar\":null},\"debtor\":{\"id\":\"01m7yga4csk5p51yq2d86wrxst\",\"display_name\":\"Mittie Considine\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-21\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-21T07:32:10+00:00\",\"updated_at\":\"2026-11-21T07:32:10+00:00\"}}",
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"creator_id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"creditor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"display_name\":\"Jane Doe\",\"avatar\":null},\"debtor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek5\",\"display_name\":\"John Doe\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-01-01\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                             "name": ""
                         },
                         {
@@ -1300,7 +1300,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":\"01M7YGA4D1JNCD43D0833HTCAD\",\"creator_id\":\"01m7yga4d1jncd43d0833htcae\",\"creditor\":{\"id\":\"01m7yga4d1jncd43d0833htcae\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7yga4d2vd69kwj4rc3t2fhg\",\"display_name\":\"Carey Smitham\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-21\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-21T07:32:10+00:00\",\"updated_at\":\"2026-11-21T07:32:10+00:00\"}}",
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"creator_id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"creditor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"display_name\":\"Jane Doe\",\"avatar\":null},\"debtor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek5\",\"display_name\":\"John Doe\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-01-01\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                             "name": ""
                         },
                         {
@@ -1389,7 +1389,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":\"01M7YGA4E3XYJG6V0HSS8MZ9HW\",\"creator_id\":\"01m7yga4e3xyjg6v0hss8mz9hx\",\"creditor\":{\"id\":\"01m7yga4e3xyjg6v0hss8mz9hx\",\"display_name\":\"Ramiro Okuneva\",\"avatar\":null},\"debtor\":{\"id\":\"01m7yga4e4atksqyra5j66nc00\",\"display_name\":\"Mya DuBuque\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-21\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-21T07:32:10+00:00\",\"updated_at\":\"2026-11-21T07:32:10+00:00\"}}",
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"creator_id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"creditor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"display_name\":\"Jane Doe\",\"avatar\":null},\"debtor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek5\",\"display_name\":\"John Doe\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-01-01\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                             "name": ""
                         },
                         {
@@ -1484,7 +1484,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":\"01M7YGA4ED6TBPRTP3JNB48PPZ\",\"creator_id\":\"01m7yga4ed6tbprtp3jnb48pq0\",\"creditor\":{\"id\":\"01m7yga4ed6tbprtp3jnb48pq0\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7yga4ee2xfa464bcfrsjwcn\",\"display_name\":\"Shayna Raynor Jr.\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-21\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-21T07:32:10+00:00\",\"updated_at\":\"2026-11-21T07:32:10+00:00\"}}",
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"creator_id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"creditor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"display_name\":\"Jane Doe\",\"avatar\":null},\"debtor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek5\",\"display_name\":\"John Doe\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-01-01\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                             "name": ""
                         },
                         {
@@ -1828,7 +1828,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":\"01M7YGA4FY7YP8Q6KK1AXHD451\",\"creator_id\":\"01m7yga4fy7yp8q6kk1axhd452\",\"creditor\":{\"id\":\"01m7yga4fy7yp8q6kk1axhd452\",\"display_name\":\"Miss Pearl Hauck\",\"avatar\":null},\"debtor\":{\"id\":\"01m7yga4g0j1bt4s0pq4r07bsr\",\"display_name\":\"Prof. Annabelle Kshlerin\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-11-21\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-11-21T07:32:10+00:00\",\"updated_at\":\"2026-11-21T07:32:10+00:00\"}}",
+                            "body": "{\"data\":{\"id\":\"01KAXQ6PH4B7MYFWKXJPT6KEK6\",\"creator_id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"creditor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek4\",\"display_name\":\"Jane Doe\",\"avatar\":null},\"debtor\":{\"id\":\"01kaxq6ph4b7myfwkxjpt6kek5\",\"display_name\":\"John Doe\",\"avatar\":null},\"description\":\"Shared dinner\",\"amount\":50000,\"outstanding\":0,\"status\":\"pending\",\"date\":\"2026-01-01\",\"due_date\":null,\"acknowledged_at\":null,\"source_record_id\":null,\"source_linked_at\":null,\"payments\":[],\"created_at\":\"2026-01-01T12:00:00+00:00\",\"updated_at\":\"2026-01-01T12:00:00+00:00\"}}",
                             "name": ""
                         },
                         {

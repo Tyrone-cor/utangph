@@ -28,7 +28,7 @@ use Knuckles\Scribe\Attributes\ResponseFromApiResource;
 #[BodyParam('username', type: 'string', description: 'Private username visible only to the account owner.', required: true, example: 'juan_cruz')]
 #[BodyParam('display_name', type: 'string', description: 'Validated display name for this operation.', required: true, example: 'Juan Cruz')]
 #[BodyParam('avatar', type: 'string', description: 'Account photo as a JPEG, PNG or WebP data URL with decoded image content up to 5 MB (5,242,880 bytes), or null to remove the photo throughout the application.', required: true, example: null)]
-#[ResponseFromApiResource(AccountProfileResource::class, model: User::class, status: 200)]
+#[ResponseFromApiResource(AccountProfileResource::class, model: User::class, status: 200, factoryStates: ['documentation'])]
 #[ResponseField('data.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[Response(content: ['type' => 'https://apiguide.dev/errors/unauthorized', 'title' => 'Unauthorized', 'status' => 401, 'detail' => 'Authentication is required.'], status: 401, description: 'Authentication is required.')]
 #[Response(content: ['type' => 'https://apiguide.dev/errors/forbidden', 'title' => 'Forbidden', 'status' => 403, 'detail' => 'The token ability or account role does not permit this action.'], status: 403, description: 'The token ability or account role does not permit this action.')]

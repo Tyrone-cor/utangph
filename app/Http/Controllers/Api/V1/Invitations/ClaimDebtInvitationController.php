@@ -26,7 +26,7 @@ use Knuckles\Scribe\Attributes\UrlParam;
 #[Authenticated]
 #[UrlParam('token', type: 'string', description: 'The opaque 64-character invitation token from the privately shared claim URL.', example: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')]
 #[Header('Idempotency-Key', '"debt-request-1"')]
-#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200)]
+#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200, factoryStates: ['documentation'])]
 #[ResponseField('data.creditor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.debtor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.due_date', 'string', 'Optional value; null while unavailable.', nullable: true)]

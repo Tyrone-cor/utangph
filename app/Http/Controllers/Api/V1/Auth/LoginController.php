@@ -31,13 +31,7 @@ use Knuckles\Scribe\Attributes\Unauthenticated;
 #[BodyParam('email', type: 'string', description: 'User email address.', required: true, example: 'jane@example.com')]
 #[BodyParam('password', type: 'string', description: 'User password.', required: true, example: 'password123')]
 #[BodyParam('device_name', type: 'string', description: 'Client device label for token tracking.', required: true, example: 'ios-app')]
-#[ResponseFromApiResource(
-    name: UserResource::class,
-    model: User::class,
-    status: 200,
-    description: 'Login succeeded.',
-    additional: ['meta' => ['token' => '1|example-token', 'token_type' => 'Bearer', 'expires_at' => null]],
-)]
+#[ResponseFromApiResource(name: UserResource::class, model: User::class, status: 200, description: 'Login succeeded.', factoryStates: ['documentation'], additional: ['meta' => ['token' => '1|example-token', 'token_type' => 'Bearer', 'expires_at' => null]])]
 #[Response(
     content: [
         'type' => 'https://apiguide.dev/errors/validation-failed',

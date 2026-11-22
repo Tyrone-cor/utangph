@@ -33,7 +33,7 @@ use Knuckles\Scribe\Attributes\ResponseFromApiResource;
 #[BodyParam('direction', type: 'string', description: 'lent means the creator is creditor; borrowed means the creator is debtor.', required: true, example: 'lent')]
 #[BodyParam('date', type: 'string', description: 'Validated date for this operation.', required: true, example: '2026-11-15')]
 #[BodyParam('due_date', type: 'string', description: 'Validated due date for this operation.', required: false, example: null)]
-#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 201)]
+#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 201, factoryStates: ['documentation'])]
 #[ResponseField('data.creditor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.debtor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.due_date', 'string', 'Optional value; null while unavailable.', nullable: true)]

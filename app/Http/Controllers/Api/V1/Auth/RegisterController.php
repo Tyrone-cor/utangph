@@ -38,13 +38,7 @@ use Knuckles\Scribe\Attributes\Unauthenticated;
 #[BodyParam('pin', type: 'string', description: 'Required six ASCII digits, including leading zeros. Stored only as a secure hash.', required: true, example: '012345')]
 #[BodyParam('pin_confirmation', type: 'string', description: 'Repeat the six-digit PIN exactly.', required: true, example: '012345')]
 #[BodyParam('device_name', type: 'string', description: 'Client device label for token tracking.', required: false, example: 'ios-app')]
-#[ResponseFromApiResource(
-    name: UserResource::class,
-    model: User::class,
-    status: 201,
-    description: 'Registration succeeded.',
-    additional: ['meta' => ['token' => '1|example-token', 'token_type' => 'Bearer', 'expires_at' => null]],
-)]
+#[ResponseFromApiResource(name: UserResource::class, model: User::class, status: 201, description: 'Registration succeeded.', factoryStates: ['documentation'], additional: ['meta' => ['token' => '1|example-token', 'token_type' => 'Bearer', 'expires_at' => null]])]
 #[Response(
     content: [
         'type' => 'https://apiguide.dev/errors/validation-failed',

@@ -103,7 +103,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"data":{"id":"01m7yga3mbf33080xp66rfw2sg","name":"Justina Gaylord","username":"u_01m7yga3mbf33080xp66rfw2sg","public_display_name":"Justina Gaylord","public_avatar":null,"email":"gulgowski.asia@example.com","has_pin":true,"email_verified_at":"2026-11-21T07:32:09+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
+        content: '{"data":{"id":"01kaxq6ph4b7myfwkxjpt6kek4","name":"Jane Doe","username":"jane_doe","public_display_name":"Jane Doe","public_avatar":null,"email":"jane@example.com","has_pin":true,"email_verified_at":"2026-01-01T12:00:00+00:00","created_at":"2026-01-01T12:00:00+00:00","updated_at":"2026-01-01T12:00:00+00:00"},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
         headers: []
         description: 'Registration succeeded.'
       -
@@ -182,7 +182,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m7yga3w90qhregcya1jabd64","name":"Justina Gaylord","username":"u_01m7yga3w90qhregcya1jabd64","public_display_name":"Justina Gaylord","public_avatar":null,"email":"lafayette.considine@example.com","has_pin":true,"email_verified_at":"2026-11-21T07:25:58+00:00","created_at":null,"updated_at":null},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
+        content: '{"data":{"id":"01kaxq6ph4b7myfwkxjpt6kek4","name":"Jane Doe","username":"jane_doe","public_display_name":"Jane Doe","public_avatar":null,"email":"jane@example.com","has_pin":true,"email_verified_at":"2026-01-01T12:00:00+00:00","created_at":"2026-01-01T12:00:00+00:00","updated_at":"2026-01-01T12:00:00+00:00"},"meta":{"token":"1|example-token","token_type":"Bearer","expires_at":null}}'
         headers: []
         description: 'Login succeeded.'
       -
@@ -514,7 +514,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":"01m7yga40f9zh9y303gaaf9x6k","name":"Morgan Hirthe","username":"u_01m7yga40f9zh9y303gaaf9x6k","public_display_name":"Morgan Hirthe","public_avatar":null,"email":"dare.emelie@example.com","has_pin":true,"email_verified_at":"2026-11-21T07:25:58+00:00","created_at":null,"updated_at":null}}'
+        content: '{"data":{"id":"01kaxq6ph4b7myfwkxjpt6kek4","name":"Jane Doe","username":"jane_doe","public_display_name":"Jane Doe","public_avatar":null,"email":"jane@example.com","has_pin":true,"email_verified_at":"2026-01-01T12:00:00+00:00","created_at":"2026-01-01T12:00:00+00:00","updated_at":"2026-01-01T12:00:00+00:00"}}'
         headers: []
         description: 'Authenticated user profile.'
       -
@@ -974,7 +974,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-21T18:00:00+00:00"}}'
+        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-22T18:00:00+00:00"}}'
         headers: []
         description: 'PIN accepted. Keep the unlock token only in memory.'
       -
@@ -1057,7 +1057,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-21T18:00:00+00:00"}}'
+        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-22T18:00:00+00:00"}}'
         headers: []
         description: 'PIN accepted. Keep the unlock token only in memory.'
       -
@@ -1165,7 +1165,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-21T18:00:00+00:00"}}'
+        content: '{"data":{"has_pin":true},"meta":{"unlock_token":"example-unlock-credential","expires_at":"2026-11-22T18:00:00+00:00"}}'
         headers: []
         description: 'PIN accepted. Keep the unlock token only in memory.'
       -

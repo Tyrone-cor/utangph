@@ -27,7 +27,7 @@ use Knuckles\Scribe\Attributes\ResponseFromApiResource;
 #[Authenticated]
 #[Header('Idempotency-Key', '"debt-request-1"')]
 #[BodyParam('action', type: 'string', description: 'Validated action for this operation.', required: true, example: 'accept')]
-#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200)]
+#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200, factoryStates: ['documentation'])]
 #[ResponseField('data.creditor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.debtor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.due_date', 'string', 'Optional value; null while unavailable.', nullable: true)]

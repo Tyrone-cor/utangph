@@ -31,7 +31,7 @@ use Knuckles\Scribe\Attributes\ResponseFromApiResource;
 #[BodyParam('date', type: 'string', description: 'Validated date for this operation.', required: true, example: '2026-11-15')]
 #[BodyParam('reference', type: 'string', description: 'Validated reference for this operation.', required: false, example: null)]
 #[BodyParam('attachment', type: 'object', description: 'Validated attachment for this operation.', required: false, example: null)]
-#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200)]
+#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200, factoryStates: ['documentation'])]
 #[ResponseField('data.creditor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.debtor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.due_date', 'string', 'Optional value; null while unavailable.', nullable: true)]

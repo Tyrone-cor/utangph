@@ -22,7 +22,9 @@ That writes:
 | `.scribe/` | Scribe's intermediate files |
 
 Commit `public/docs/` and `.scribe/` along with the endpoint change that caused them. The test
-suite runs Scribe too, so a test run leaves timestamp churn behind. Leave that out of your commits.
+suite runs Scribe too. Examples use fixed documentation factory states, the Postman collection
+keeps a fixed ID and the HTML omits the generation date, so repeated generation with unchanged
+API code and configuration produces the same files.
 
 The API catalog at `/.well-known/api-catalog` advertises the spec, so a tool that finds your API
 finds its description with it.
@@ -46,6 +48,7 @@ skeleton; `LoginController` is a finished example.
     model: User::class,
     status: 200,
     description: 'Login succeeded.',
+    factoryStates: ['documentation'],
     additional: ['meta' => ['token' => '1|example-token', 'token_type' => 'Bearer', 'expires_at' => null]],
 )]
 // ...a #[Response] for each error status
@@ -62,6 +65,11 @@ final class LoginController
 
 The three-sentence description is the one people skimp on, and it matters most. An agent choosing
 between your endpoints as tools reads exactly those sentences and very little else.
+
+Use `factoryStates: ['documentation']` with `#[ResponseFromApiResource]`. Each model's factory
+should provide a `documentation()` state with fixed IDs, names, dates and any related models
+the resource reads. Scribe's `examples.faker_seed` stabilizes generated parameter examples;
+it does not freeze factory timestamps or ULIDs. Keep regular factory defaults random for tests.
 
 ## What Kit adds to Scribe
 

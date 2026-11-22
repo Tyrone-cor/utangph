@@ -22,7 +22,7 @@ use Knuckles\Scribe\Attributes\ResponseFromApiResource;
 #[Group(name: 'Debts')]
 #[Endpoint(title: 'Show Debt', description: 'Read one shared debt and its payment history as either participant. Use it when following a notification or reviewing an account-linked ledger entry. Returns public participant identities and shared financial fields; unrelated accounts receive no record.')]
 #[Authenticated]
-#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200)]
+#[ResponseFromApiResource(SharedDebtResource::class, model: SharedDebt::class, status: 200, factoryStates: ['documentation'])]
 #[ResponseField('data.creditor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.debtor.avatar', 'string', 'Optional value; null while unavailable.', nullable: true)]
 #[ResponseField('data.due_date', 'string', 'Optional value; null while unavailable.', nullable: true)]

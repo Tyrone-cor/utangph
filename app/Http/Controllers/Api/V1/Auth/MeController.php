@@ -25,7 +25,7 @@ use Knuckles\Scribe\Attributes\Subgroup;
 )]
 #[Authenticated]
 #[Header('If-None-Match', '"a1b2c3d4e5f6"')]
-#[ResponseFromApiResource(name: UserResource::class, model: User::class, status: 200, description: 'Authenticated user profile.')]
+#[ResponseFromApiResource(name: UserResource::class, model: User::class, status: 200, description: 'Authenticated user profile.', factoryStates: ['documentation'])]
 #[Response(
     content: [
         'type' => 'https://apiguide.dev/errors/unauthorized',
