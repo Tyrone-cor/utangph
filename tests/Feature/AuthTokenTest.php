@@ -11,6 +11,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 uses(RefreshDatabase::class);
 
 it('registers a user and returns a bearer token', function (): void {
+    $this->freezeTime();
     Notification::fake();
 
     $response = $this->postJson('/v1/auth/register', [
@@ -28,6 +29,7 @@ it('registers a user and returns a bearer token', function (): void {
             'data' => ['id', 'name', 'email', 'email_verified_at', 'created_at', 'updated_at'],
         ])
         ->assertJsonPath('meta.token_type', 'Bearer')
+        ->assertJsonPath('meta.expires_at', now()->addDays(30)->toAtomString())
         ->assertJsonPath('data.email', 'jane@example.com');
 
     $user = User::query()->where('email', 'jane@example.com')->first();
@@ -37,7 +39,9 @@ it('registers a user and returns a bearer token', function (): void {
     Notification::assertSentTo($user, VerifyEmail::class);
 });
 
-it('logs in and returns a bearer token', function (): void {
+it('logs in and returns a bearer token lasting thirty days', function (string $deviceName): void {
+    $this->freezeTime();
+
     User::factory()->create([
         'email' => 'john@example.com',
         'password' => 'password123',
@@ -46,17 +50,18 @@ it('logs in and returns a bearer token', function (): void {
     $response = $this->postJson('/v1/auth/login', [
         'email' => 'john@example.com',
         'password' => 'password123',
-        'device_name' => 'ios-app',
+        'device_name' => $deviceName,
     ]);
 
     $response
         ->assertOk()
         ->assertHeader('Content-Type', 'application/json')
         ->assertJsonPath('meta.token_type', 'Bearer')
+        ->assertJsonPath('meta.expires_at', now()->addDays(30)->toAtomString())
         ->assertJsonPath('data.email', 'john@example.com');
 
     expect(PersonalAccessToken::query()->count())->toBe(1);
-});
+})->with(['web-browser', 'ios-app', 'android-app']);
 
 it('issues scoped tokens without wildcard ability', function (): void {
     $response = $this->postJson('/v1/auth/register', [

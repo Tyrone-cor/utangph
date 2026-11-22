@@ -101,7 +101,7 @@ Automatic reminder delivery, receipt scanning and paid Plus subscriptions are al
 Account email changes and deletion currently require the application administrator.
 
 Sign-in, registration, reset-password forms, verification actions, and account refresh use the
-real API. The token and expiry stay in this tab's `sessionStorage`, scoped to the configured
+real API. The token and expiry persist in `localStorage` across browser restarts, scoped to the configured
 API URL. Reloading validates the saved token with `/auth/me` before opening the workspace.
 Sign-out, expired tokens and revoked tokens clear the saved session. Closing the tab ends its
 browser session; there is no refresh-token endpoint. Serve the production `dist` directory

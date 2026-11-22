@@ -71,7 +71,7 @@ async function signIn() {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 }
 function saveSession() {
-    sessionStorage.setItem(
+    localStorage.setItem(
         `utangph.session.v1:${baseUrl}`,
         JSON.stringify(credentials),
     );
@@ -356,6 +356,9 @@ describe("SPA routing", () => {
         await screen.findByRole("button", { name: "Sign in" });
         expect(window.location.pathname).toBe("/login");
         expect(sessionStorage.length).toBe(0);
+        expect(
+            localStorage.getItem(`utangph.session.v1:${baseUrl}`),
+        ).toBeNull();
         expect(screen.queryByRole("heading", { name: /Joaquin/ })).toBeNull();
     });
 

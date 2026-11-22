@@ -29,7 +29,8 @@ runtime needs `pdo_pgsql`. See [full stack setup](full-stack-setup.md).
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `SANCTUM_EXPIRATION` | `120` | Minutes a session token from register or login lasts |
+| `SANCTUM_EXPIRATION` | `43200` | Minutes a web or mobile session token from register or login lasts (30 days) |
+| `SESSION_LIFETIME` | `43200` | Inactivity timeout in minutes for Laravel cookie sessions (30 days) |
 | `API_KEY_DEFAULT_DAYS` | `90` | Days an API key lasts when it is created without `expires_at` |
 | `API_KEY_MAX_DAYS` | `365` | The furthest away an API key's `expires_at` can be |
 | `IDEMPOTENCY_TTL` | `86400` | Seconds an idempotent response is kept for replay |

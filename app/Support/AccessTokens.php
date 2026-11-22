@@ -21,7 +21,7 @@ final class AccessTokens
      */
     public function issueSession(User $user, string $deviceName): NewAccessToken
     {
-        $minutes = config()->integer('sanctum.lifetimes.session_minutes', 120);
+        $minutes = config()->integer('sanctum.lifetimes.session_minutes', 43_200);
 
         return $user->createToken(
             $deviceName,

@@ -96,8 +96,8 @@ manages SPA navigation, Back/Forward history, and protected-route redirects. Kee
 requests directed to Laravel instead of the HTML fallback. See the [web route and hosting
 notes](../clients/web/README.md#spa-routes).
 
-The web app uses the existing bearer-token API and saves the token and expiry in tab-scoped
-`sessionStorage`, keyed by the API URL. Reloading restores and validates the session with
+The web app uses the existing bearer-token API and saves the token and expiry in persistent
+`localStorage`, keyed by the API URL. Restarting the browser restores and validates the session with
 `/auth/me` before displaying the workspace. Sign-out or invalid/expired credentials clear the
 saved session. Browser scripts can access this storage; for deployments that require HttpOnly
 credentials, use Sanctum's cookie/CSRF flow or a frontend server that holds API tokens.
@@ -199,7 +199,7 @@ If `PUSH_QUEUE` is customized, update the launcher's queue arguments to match.
 
 The npm workspace links `@untangph/api-client` and `@untangph/auth` directly into both apps.
 `clients/auth` handles storage adapters, token expiry, restoration, remote revocation, and stale
-responses after sign-out. The web adapter preserves sessions across same-tab refreshes; native
+responses after sign-out. The web adapter preserves sessions across browser restarts; native
 storage uses SecureStore. Both have focused tests.
 
 ```powershell

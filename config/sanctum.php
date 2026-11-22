@@ -66,7 +66,7 @@ return [
     */
 
     'lifetimes' => [
-        'session_minutes' => (int) env('SANCTUM_EXPIRATION', 120),
+        'session_minutes' => (int) env('SANCTUM_EXPIRATION', 43_200),
         'api_key_default_days' => (int) env('API_KEY_DEFAULT_DAYS', 90),
         'api_key_max_days' => (int) env('API_KEY_MAX_DAYS', 365),
     ],

@@ -272,9 +272,9 @@ export function AccountAccess() {
                     </section>
                     <p className="access-session-note">
                         {expiresAt
-                            ? `This session ends at ${new Date(expiresAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}.`
+                            ? `This session ends on ${new Date(expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.`
                             : "You’re signed in."}{" "}
-                        Your session survives refreshes in this browser tab.
+                        Your session survives browser restarts until it expires.
                     </p>
                 </main>
             ) : (

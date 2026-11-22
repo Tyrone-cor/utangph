@@ -2,8 +2,9 @@
 
 Kit authenticates with Sanctum bearer tokens, and there are two kinds. A session token comes from
 registering or signing in. It carries the default abilities and expires after `SANCTUM_EXPIRATION`
-minutes, two hours unless you change it. An API key is something a signed-in client creates for a
-script, an integration or an agent: it holds only the abilities it was given, and lasts for days.
+minutes, 30 days (43,200 minutes) unless you change it. Web and mobile clients use this same lifetime.
+An API key is something a signed-in client creates for a script, an integration or an agent:
+it holds only the abilities it was given, and lasts for days.
 
 Under the hood both are ordinary personal access tokens, sent as `Authorization: Bearer <token>`,
 and each one carries its own `expires_at`. Sanctum's global `expiration` is switched off on purpose.
@@ -30,6 +31,12 @@ It caps every token, so with it on no API key could outlive a session.
 Register and login return the user, with the token in `meta.token` and its expiry in
 `meta.expires_at`. Name the client in `device_name`. That is how a user tells their tokens apart in
 `GET /v1/auth/tokens`, where `is_current` marks the one making the request.
+
+Web credentials persist across browser restarts in `localStorage`; mobile credentials use SecureStore.
+The expiry is fixed from sign-in and does not extend with activity. Changing the configured lifetime
+applies to newly issued tokens; existing tokens keep their original expiry and need a new sign-in
+to receive the longer lifetime. Laravel cookie sessions use `SESSION_LIFETIME`, also 43,200 minutes
+by default, as an inactivity timeout; the supplied clients authenticate with bearer tokens.
 
 ## Abilities
 

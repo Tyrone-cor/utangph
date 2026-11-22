@@ -10,7 +10,7 @@ import {
     waitFor,
 } from "@testing-library/react";
 import type { Session } from "@untangph/auth";
-import { AuthProvider } from "@untangph/auth/react";
+import { AuthProvider, useAuth } from "@untangph/auth/react";
 import { BrowserRouter } from "react-router";
 import { App } from "../src/App";
 import { createWebSession } from "../src/session";
@@ -73,11 +73,12 @@ beforeEach(() => {
 });
 afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.restoreAllMocks();
 });
 
 describe("web session persistence", () => {
-    it("restores the signed-in workspace after a full app remount and waits for API validation", async () => {
+    it("restores the signed-in workspace after closing the tab and waits for API validation", async () => {
         const first = createWebSession(baseUrl, async (url) =>
             String(url).endsWith("/auth/login")
                 ? loginResponse()
@@ -93,9 +94,10 @@ describe("web session persistence", () => {
         fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
         await screen.findByRole("heading", { name: /Jane/ });
         expect(window.location.pathname).toBe("/dashboard");
-        expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual(saved);
-        expect(localStorage.length).toBe(0);
+        expect(JSON.parse(localStorage.getItem(key)!)).toEqual(saved);
+        expect(sessionStorage.length).toBe(0);
         cleanup();
+        sessionStorage.clear();
 
         let validate!: (response: Response) => void;
         const transport = vi.fn<typeof fetch>(async (url) =>
@@ -147,6 +149,7 @@ describe("web session persistence", () => {
         fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
         await screen.findByRole("button", { name: "Sign in" });
         expect(sessionStorage.getItem(key)).toBeNull();
+        expect(localStorage.getItem(key)).toBeNull();
         cleanup();
         const afterReload = vi.fn<typeof fetch>();
         const restored = createWebSession(baseUrl, afterReload);
@@ -158,7 +161,7 @@ describe("web session persistence", () => {
     it.each(["expired", "corrupt", "revoked"])(
         "clears %s stored credentials instead of restoring the account",
         async (reason) => {
-            sessionStorage.setItem(
+            localStorage.setItem(
                 key,
                 reason === "corrupt"
                     ? "invalid-json"
@@ -184,6 +187,7 @@ describe("web session persistence", () => {
             await session.restore();
             expect(session.getSnapshot().status).toBe("anonymous");
             expect(sessionStorage.getItem(key)).toBeNull();
+            expect(localStorage.getItem(key)).toBeNull();
             expect(transport).toHaveBeenCalledTimes(
                 reason === "revoked" ? 1 : 0,
             );
@@ -191,12 +195,12 @@ describe("web session persistence", () => {
     );
 
     it("retains the saved session through a temporary network error", async () => {
-        sessionStorage.setItem(key, JSON.stringify(saved));
+        localStorage.setItem(key, JSON.stringify(saved));
         const unavailable = createWebSession(baseUrl, async () => {
             throw new TypeError("Offline");
         });
         await unavailable.restore();
-        expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual(saved);
+        expect(JSON.parse(localStorage.getItem(key)!)).toEqual(saved);
         const afterReload = createWebSession(baseUrl, async () =>
             json({ data: user }),
         );
@@ -205,7 +209,7 @@ describe("web session persistence", () => {
     });
 
     it("does not send a saved credential to a different API", async () => {
-        sessionStorage.setItem(key, JSON.stringify(saved));
+        localStorage.setItem(key, JSON.stringify(saved));
         const transport = vi.fn<typeof fetch>();
         const other = createWebSession(
             "https://other.example.test/v1",
@@ -214,11 +218,11 @@ describe("web session persistence", () => {
         await other.restore();
         expect(other.getSnapshot().status).toBe("anonymous");
         expect(transport).not.toHaveBeenCalled();
-        expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual(saved);
+        expect(JSON.parse(localStorage.getItem(key)!)).toEqual(saved);
     });
 
     it("allows an emailed password reset while a saved session exists and clears it after success", async () => {
-        sessionStorage.setItem(key, JSON.stringify(saved));
+        localStorage.setItem(key, JSON.stringify(saved));
         window.history.replaceState(
             {},
             "",
@@ -241,6 +245,47 @@ describe("web session persistence", () => {
         await screen.findByRole("button", { name: "Sign in" });
         expect(session.getSnapshot().status).toBe("anonymous");
         expect(sessionStorage.getItem(key)).toBeNull();
+        expect(localStorage.getItem(key)).toBeNull();
         expect(window.location.search).toBe("");
+    });
+
+    it("moves an existing tab session into persistent storage without extending its expiry", async () => {
+        sessionStorage.setItem(key, JSON.stringify(saved));
+        const session = createWebSession(baseUrl, async () =>
+            json({ data: user }),
+        );
+
+        await session.restore();
+
+        expect(session.getSnapshot().status).toBe("authenticated");
+        expect(JSON.parse(localStorage.getItem(key)!)).toEqual(saved);
+        expect(sessionStorage.getItem(key)).toBeNull();
+    });
+
+    it("keeps a thirty-day session active through timer limits and clears it at expiry", async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-22T00:00:00Z"));
+        const expiresAt = "2026-12-22T00:00:00Z";
+        localStorage.setItem(key, JSON.stringify({ ...saved, expiresAt }));
+        const session = createWebSession(baseUrl, async () =>
+            json({ data: user }),
+        );
+        await session.restore();
+        function Status() {
+            return <span>{useAuth().status}</span>;
+        }
+        render(
+            <AuthProvider session={session}>
+                <Status />
+            </AuthProvider>,
+        );
+
+        await act(async () => vi.advanceTimersByTimeAsync(29 * 86_400_000));
+        expect(screen.getByText("authenticated")).toBeTruthy();
+        expect(localStorage.getItem(key)).not.toBeNull();
+
+        await act(async () => vi.advanceTimersByTimeAsync(86_400_000));
+        expect(screen.getByText("anonymous")).toBeTruthy();
+        expect(localStorage.getItem(key)).toBeNull();
     });
 });

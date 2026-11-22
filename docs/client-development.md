@@ -104,9 +104,9 @@ to browser CORS; a browser or embedded web view is. Host validation still applie
    If the device is offline, clear local state and tell the user server revocation has not completed.
 
 The existing API issues expiring personal access tokens, including when called from a browser.
-The supplied web app uses tab-scoped `sessionStorage` so refreshes can restore the session;
+The supplied web app uses persistent `localStorage` so browser restarts can restore the session;
 the native app uses a platform-backed Keychain/Keystore adapter. Browser scripts can access
-`sessionStorage`. For HttpOnly browser credentials, a frontend server can keep the API token
+`localStorage`. For HttpOnly browser credentials, a frontend server can keep the API token
 server-side and authenticate the browser with a secure cookie, or use Sanctum's cookie flow.
 Long-lived API keys are intended for integrations rather than interactive app sessions.
 
