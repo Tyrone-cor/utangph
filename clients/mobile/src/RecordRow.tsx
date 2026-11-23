@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { Debt } from "../../shared/finance";
 import {
     debtOutstanding,
@@ -7,7 +7,7 @@ import {
     money,
 } from "../../shared/finance";
 import { Avatar } from "./Avatar";
-import { Badge, colors, s } from "./ui";
+import { Badge, Touch as Pressable, colors, s } from "./ui";
 
 export function DebtRow({
     debt,
@@ -17,6 +17,8 @@ export function DebtRow({
     onPress: () => void;
 }) {
     const status = debtStatus(debt);
+    const { width, fontScale } = useWindowDimensions();
+    const stacked = width < 360 || fontScale > 1.3;
     return (
         <Pressable
             accessibilityRole="button"
@@ -24,7 +26,7 @@ export function DebtRow({
             onPress={onPress}
             style={({ pressed }) => [rowStyle.debtRow, pressed && s.dim]}
         >
-            <Avatar name={debt.person} src={debt.avatar} />
+            {!stacked && <Avatar name={debt.person} src={debt.avatar} />}
             <View style={{ flex: 1, gap: 4 }}>
                 <Text style={s.bold} numberOfLines={1}>
                     {debt.person}
@@ -32,15 +34,23 @@ export function DebtRow({
                 <Text style={s.caption} numberOfLines={1}>
                     {debt.description}
                 </Text>
-                <Text style={[s.caption, { fontSize: 10 }]}>
+                <Text style={s.caption}>
                     {debt.shared ? "Shared" : "Personal"} ·{" "}
                     {formatDate(debt.dueDate ?? debt.date)}
                 </Text>
             </View>
-            <View style={{ alignItems: "flex-end", gap: 7 }}>
+            <View
+                style={{
+                    alignItems: "flex-end",
+                    gap: 7,
+                    flexShrink: 1,
+                    maxWidth: "50%",
+                }}
+            >
                 <Text
                     style={[
                         s.bold,
+                        s.amount,
                         {
                             color:
                                 debt.direction === "lent"
@@ -67,7 +77,7 @@ const rowStyle = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
-        paddingVertical: 13,
+        paddingVertical: 16,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: colors.line,
         minHeight: 88,

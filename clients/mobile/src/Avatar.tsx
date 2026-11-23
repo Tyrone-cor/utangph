@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppState, Image, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@untangph/auth/react";
 import { subscribeAvatar } from "./avatarEvents";
+import { colors } from "./theme";
 
 const ProfileContext = createContext<{
     userId?: string;
@@ -117,10 +118,12 @@ const styles = StyleSheet.create({
         overflow: "hidden",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#e9eedf",
+        backgroundColor: colors.sage,
+        borderWidth: 1,
+        borderColor: colors.line,
     },
-    large: { width: 64, height: 64, borderRadius: 20, marginBottom: 8 },
+    large: { width: 80, height: 80, borderRadius: 40, marginBottom: 4 },
     photo: { width: "100%", height: "100%" },
-    initials: { fontSize: 16, color: "#164f44" },
-    largeInitials: { fontSize: 30 },
+    initials: { fontSize: 14, fontWeight: "600", color: colors.dark },
+    largeInitials: { fontSize: 28 },
 });

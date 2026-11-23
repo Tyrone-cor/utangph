@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, AppState, Linking, View } from "react-native";
+import { ActivityIndicator, AppState, Linking, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as Crypto from "expo-crypto";
@@ -12,7 +12,8 @@ import { PinGate } from "./src/PinSecurity";
 import { WorkspaceApp } from "./src/WorkspaceApp";
 import { parseAppLink } from "./src/links";
 import type { AppLink } from "./src/links";
-import { colors } from "./src/ui";
+import { colors, s } from "./src/ui";
+import { WalletLogo } from "./src/Icons";
 
 configureFinanceIds(Crypto.randomUUID);
 
@@ -52,9 +53,12 @@ function AppContent() {
                     alignItems: "center",
                     justifyContent: "center",
                     backgroundColor: colors.paper,
+                    gap: 20,
                 }}
             >
-                <ActivityIndicator size="large" color={colors.teal} />
+                <WalletLogo size={52} />
+                <ActivityIndicator color={colors.teal} />
+                <Text style={s.caption}>Opening your workspace…</Text>
             </View>
         );
     if (!user || link?.type === "reset")

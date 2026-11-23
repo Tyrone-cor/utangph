@@ -4,7 +4,7 @@ import {
     scheduledInstant,
 } from "../../shared/reminders";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Share, Text, View } from "react-native";
+import { Share, Text, View } from "react-native";
 import { ApiError } from "@untangph/api-client";
 import { useAuth } from "@untangph/auth/react";
 import { errorMessage as describeError } from "./errors";
@@ -37,7 +37,18 @@ import {
 import type { Workspace } from "./useWorkspace";
 import { Avatar } from "./Avatar";
 import { AttachmentInput, PhotoEditor, copyText } from "./media";
-import { Badge, Button, Card, Check, Choice, Field, Notice, s } from "./ui";
+import {
+    Badge,
+    Button,
+    Card,
+    Check,
+    Choice,
+    Field,
+    Notice,
+    Touch as Pressable,
+    s,
+} from "./ui";
+import { colors } from "./theme";
 
 type Props = {
     workspace: Workspace;
@@ -108,7 +119,16 @@ function Footer({
     disabled?: boolean;
 }) {
     return (
-        <View style={s.stack}>
+        <View
+            style={[
+                s.stack,
+                {
+                    paddingTop: 12,
+                    borderTopWidth: 1,
+                    borderTopColor: colors.line,
+                },
+            ]}
+        >
             <Notice error>{error || workspace.error}</Notice>
             <Button
                 title={title}
@@ -627,6 +647,7 @@ export function DebtForm(props: Props & { debt?: Debt; link?: boolean }) {
             )}
             <Choice
                 label="Direction"
+                segmented
                 value={direction}
                 onChange={setDirection}
                 options={[
@@ -643,6 +664,7 @@ export function DebtForm(props: Props & { debt?: Debt; link?: boolean }) {
             />
             <Field
                 label="Amount (PHP)"
+                prominent
                 value={amount}
                 onChangeText={setAmount}
                 keyboardType="decimal-pad"
@@ -754,6 +776,7 @@ export function PaymentForm(props: Props & { debt: Debt }) {
             </Card>
             <Field
                 label="Payment amount (PHP)"
+                prominent
                 value={amount}
                 onChangeText={setAmount}
                 keyboardType="decimal-pad"
@@ -1006,6 +1029,7 @@ export function SplitForm(props: Props & { groupId?: string }) {
             {mode !== "itemized" && (
                 <Field
                     label="Bill amount (PHP)"
+                    prominent
                     value={amount}
                     onChangeText={setAmount}
                     keyboardType="decimal-pad"

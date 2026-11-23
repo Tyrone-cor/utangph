@@ -17,6 +17,7 @@ import { WorkspaceApp } from "../../mobile/src/WorkspaceApp";
 import { AuthScreen } from "../../mobile/src/AuthScreen";
 
 const state = vi.hoisted(() => ({
+    viewport: { width: 390, height: 844, scale: 3, fontScale: 1 },
     notificationResponse: undefined as
         | undefined
         | ((event: {
@@ -108,18 +109,36 @@ vi.mock("react-native", async () => {
         children,
         accessibilityRole,
         accessibilityLabel,
+        accessibilityElementsHidden,
     }: {
         children: ReactNode;
         accessibilityRole?: string;
         accessibilityLabel?: string;
+        accessibilityElementsHidden?: boolean;
     }) =>
         createElement(
             "div",
-            { role: accessibilityRole, "aria-label": accessibilityLabel },
+            {
+                role: accessibilityRole,
+                "aria-label": accessibilityLabel,
+                hidden: accessibilityElementsHidden,
+            },
             children,
         );
     return {
         View,
+        useWindowDimensions: () => state.viewport,
+        AccessibilityInfo: {
+            isReduceMotionEnabled: async () => true,
+            addEventListener: () => ({ remove() {} }),
+        },
+        Animated: {
+            View,
+            Value: class {
+                setValue() {}
+            },
+            timing: () => ({ start() {}, stop() {} }),
+        },
         Text: ({
             children,
             accessibilityRole,
@@ -150,7 +169,11 @@ vi.mock("react-native", async () => {
             disabled?: boolean;
             accessibilityRole?: string;
             accessibilityLabel?: string;
-            accessibilityState?: { selected?: boolean; checked?: boolean };
+            accessibilityState?: {
+                selected?: boolean;
+                checked?: boolean;
+                expanded?: boolean;
+            };
         }) =>
             createElement(
                 "button",
@@ -159,6 +182,7 @@ vi.mock("react-native", async () => {
                     "aria-label": accessibilityLabel,
                     "aria-selected": accessibilityState?.selected,
                     "aria-checked": accessibilityState?.checked,
+                    "aria-expanded": accessibilityState?.expanded,
                     disabled,
                     onClick: onPress,
                 },
@@ -196,6 +220,7 @@ vi.mock("react-native", async () => {
             createElement("div", { role: "dialog" }, children),
         KeyboardAvoidingView: View,
         Keyboard: {
+            dismiss() {},
             addListener: () => ({ remove() {} }),
             metrics: () => undefined,
             isVisible: () => false,
@@ -215,6 +240,7 @@ vi.mock("react-native", async () => {
 beforeEach(() => {
     vi.clearAllMocks();
     state.lastResponse = null;
+    state.viewport = { width: 390, height: 844, scale: 3, fontScale: 1 };
     const record = addGroup(
         addDebt(
             createEmptyState({
@@ -317,10 +343,95 @@ it("navigates all five tabs and the report page with real native screen componen
     fireEvent.click(screen.getByRole("tab", { name: "Groups" }));
     expect(screen.getByText("Your groups")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Reminders" }));
-    expect(screen.getByText("Friendly reminders")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Reminders" })).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "More" }));
     fireEvent.click(screen.getByRole("button", { name: /Reports & insights/ }));
-    expect(screen.getByText("Your money, clearer.")).toBeTruthy();
+    expect(
+        screen.getByRole("heading", { name: "Reports & insights" }),
+    ).toBeTruthy();
+});
+
+it("returns from secondary pages to their originating tab", () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("tab", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: /Reports & insights/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(
+        screen.getByRole("tab", { name: "More" }).getAttribute("aria-selected"),
+    ).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "Home" }));
+    fireEvent.click(screen.getByRole("button", { name: "Your account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("heading", { name: "Hello, Ana." })).toBeTruthy();
+});
+
+it("masks and restores dashboard balances without changing the saved ledger", () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Hide balances" }));
+    expect(screen.getAllByText("••••")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Show balances" }));
+    expect(screen.queryByText("••••")).toBeNull();
+    expect(state.workspace.save).not.toHaveBeenCalled();
+});
+
+it("keeps account edits when a settings section is collapsed and reopened", () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Your account" }));
+    const section = screen.getByRole("button", { name: "Account identity" });
+    expect(section.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(section);
+    fireEvent.change(screen.getByLabelText("Public display name"), {
+        target: { value: "Ana C." },
+    });
+    fireEvent.click(section);
+    expect(
+        screen.queryByRole("button", { name: "Save account identity" }),
+    ).toBeNull();
+    fireEvent.click(section);
+    expect(
+        (screen.getByLabelText("Public display name") as HTMLInputElement)
+            .value,
+    ).toBe("Ana C.");
+    expect(state.session.api.request).not.toHaveBeenCalled();
+});
+
+it("backs out of a nested payment sheet and prevents dismissal during a save", () => {
+    const view = renderApp();
+    fireEvent.click(screen.getByRole("button", { name: /Bea, Lunch/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Record a payment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByText("Payment history")).toBeTruthy();
+    state.workspace.busy = true;
+    view.rerender(<WorkspaceApp link={null} clearLink={vi.fn()} />);
+    expect(
+        (screen.getByRole("button", { name: "Close" }) as HTMLButtonElement)
+            .disabled,
+    ).toBe(true);
+    state.workspace.busy = false;
+    view.rerender(<WorkspaceApp link={null} clearLink={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("keeps all primary routes and record controls reachable with large text on a narrow phone", () => {
+    state.viewport = { width: 320, height: 640, scale: 2, fontScale: 1.5 };
+    renderApp();
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: /Bea, Lunch/ }));
+    expect(
+        screen.getByRole("button", { name: "Record a payment" }),
+    ).toBeTruthy();
+});
+
+it("reveals and hides the password while preserving its value", () => {
+    render(<AuthScreen clearReset={vi.fn()} />);
+    const password = screen.getByLabelText("Password") as HTMLInputElement;
+    fireEvent.change(password, { target: { value: "example-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password.type).toBe("text");
+    expect(password.value).toBe("example-password");
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password.type).toBe("password");
 });
 
 it("opens a debt, saves a payment, and returns to its details", async () => {
@@ -413,6 +524,7 @@ it("prevents removing a group member with a balance and adds unique members", as
 it("removes the public photo and keeps account security and JSON export available", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: "Your account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Account identity" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove photo" }));
     fireEvent.click(
         screen.getByRole("button", { name: "Save account identity" }),
@@ -425,6 +537,7 @@ it("removes the public photo and keeps account security and JSON export availabl
             }),
         ),
     );
+    fireEvent.click(screen.getByRole("button", { name: "Account & security" }));
     await waitFor(() =>
         expect(
             screen
@@ -520,6 +633,7 @@ it("sends a saved account reminder once and retries saving its delivery history"
 it("preserves the required avatar field when changing public identity", async () => {
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: "Your account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Account identity" }));
     fireEvent.change(screen.getByLabelText("Public display name"), {
         target: { value: "Ana C." },
     });

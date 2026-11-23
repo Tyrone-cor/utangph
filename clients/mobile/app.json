@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f5f8f6",
+    "backgroundColor": "#f4f7f8",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.untangph.app",
@@ -20,23 +20,29 @@
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#e4f4ec"
+        "backgroundColor": "#e8f2ee"
       }
     },
     "plugins": [
       "expo-secure-store",
-      ["expo-notifications", {
-        "icon": "./assets/notification-icon.png",
-        "defaultChannel": "debts",
-        "color": "#087f72",
-        "enableRemoteNotifications": true
-      }],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "defaultChannel": "debts",
+          "color": "#146f61",
+          "enableRemoteNotifications": true
+        }
+      ],
       "expo-sharing",
-      ["expo-image-picker", {
-        "photosPermission": "Choose a profile or group photo for UtangPH.",
-        "cameraPermission": "Take a profile or group photo for UtangPH.",
-        "microphonePermission": false
-      }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a profile or group photo for UtangPH.",
+          "cameraPermission": "Take a profile or group photo for UtangPH.",
+          "microphonePermission": false
+        }
+      ],
       "expo-document-picker"
     ],
     "extra": {

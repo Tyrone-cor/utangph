@@ -116,25 +116,27 @@ export function TrackerFilters({
     const [expanded, setExpanded] = useState(false);
     return (
         <>
-            <Choice
-                label="Sort transactions"
-                value={value.sort}
-                onChange={(sort) => onChange({ ...value, sort })}
-                options={[
-                    { value: "newest", label: "Newest first" },
-                    { value: "oldest", label: "Oldest first" },
-                    { value: "amount", label: "Highest balance" },
-                    { value: "name", label: "Name A–Z" },
-                ]}
-            />
             <Button
-                title={expanded ? "Hide filters" : "Filters"}
+                title={
+                    expanded ? "Hide filters & sorting" : "Filters & sorting"
+                }
                 icon="filter"
                 secondary
                 onPress={() => setExpanded(!expanded)}
             />
             {expanded && (
                 <Card>
+                    <Choice
+                        label="Sort transactions"
+                        value={value.sort}
+                        onChange={(sort) => onChange({ ...value, sort })}
+                        options={[
+                            { value: "newest", label: "Newest first" },
+                            { value: "oldest", label: "Oldest first" },
+                            { value: "amount", label: "Highest balance" },
+                            { value: "name", label: "Name A–Z" },
+                        ]}
+                    />
                     {(
                         [
                             ["from", "From"],
@@ -417,8 +419,32 @@ export function MonthlyChart({ debts }: { debts: Debt[] }) {
         <Card>
             <Heading
                 title="Lending & borrowing"
-                subtitle="Original amounts recorded during the selected period. Teal: lent · Sand: borrowed."
+                subtitle="Original amounts in the selected period, over the last six months."
             />
+            <View style={s.wrap}>
+                <View style={[s.row, { gap: 6 }]}>
+                    <View
+                        style={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: 3,
+                            backgroundColor: colors.teal,
+                        }}
+                    />
+                    <Text style={s.caption}>Lent</Text>
+                </View>
+                <View style={[s.row, { gap: 6 }]}>
+                    <View
+                        style={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: 3,
+                            backgroundColor: colors.amber,
+                        }}
+                    />
+                    <Text style={s.caption}>Borrowed</Text>
+                </View>
+            </View>
             <View
                 style={[
                     s.row,
@@ -446,7 +472,7 @@ export function MonthlyChart({ debts }: { debts: Debt[] }) {
                         >
                             <View
                                 style={{
-                                    width: 12,
+                                    width: 9,
                                     height: Math.max(1, (m.lent / peak) * 125),
                                     backgroundColor: colors.teal,
                                     borderRadius: 3,
@@ -454,12 +480,12 @@ export function MonthlyChart({ debts }: { debts: Debt[] }) {
                             />
                             <View
                                 style={{
-                                    width: 12,
+                                    width: 9,
                                     height: Math.max(
                                         1,
                                         (m.borrowed / peak) * 125,
                                     ),
-                                    backgroundColor: "#d6bb7a",
+                                    backgroundColor: colors.amber,
                                     borderRadius: 3,
                                 }}
                             />

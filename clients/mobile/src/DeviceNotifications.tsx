@@ -1,6 +1,6 @@
 import { Linking, Text } from "react-native";
 import type { DevicePush } from "./useDevicePush";
-import { Button, Card, Heading, Notice, s } from "./ui";
+import { Button, Disclosure, Notice, s } from "./ui";
 
 export function DeviceNotifications({
     push,
@@ -11,11 +11,12 @@ export function DeviceNotifications({
 }) {
     if (prompt && push.status !== "permission") return null;
     return (
-        <Card>
-            <Heading
-                title={prompt ? "Stay in the loop" : "Push notifications"}
-                subtitle="Debt proposals, repayments, and reminders on your phone."
-            />
+        <Disclosure
+            title={prompt ? "Stay in the loop" : "Push notifications"}
+            subtitle="Debt proposals, repayments, and reminders on your phone."
+            icon="bell"
+            initiallyOpen={prompt}
+        >
             <Notice error={push.status === "error"}>{push.message}</Notice>
             {push.status === "enabled" ? (
                 <Button
@@ -63,6 +64,6 @@ export function DeviceNotifications({
                     </Text>
                 </>
             )}
-        </Card>
+        </Disclosure>
     );
 }

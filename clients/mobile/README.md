@@ -4,6 +4,9 @@ React Native + Expo SDK 58 + TypeScript, using the same Laravel API and saved wo
 web app. The interface uses native controls, a five-tab navigation bar, keyboard-aware sheets,
 pull-to-refresh, and Android back navigation.
 
+The shared [native design system](DESIGN.md) defines the palette, typography, controls,
+responsive layouts, and navigation conventions used throughout the app.
+
 Run commands from the repository root (use `npm.cmd` if PowerShell blocks `npm.ps1`):
 
 ```powershell

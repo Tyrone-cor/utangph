@@ -19,11 +19,11 @@ import { useEffect, useState } from "react";
 import {
     Alert,
     Image,
-    Pressable,
     StyleSheet,
     Switch,
     Text,
     View,
+    useWindowDimensions,
 } from "react-native";
 import { useAuth } from "@untangph/auth/react";
 import { errorMessage as describeError } from "./errors";
@@ -55,13 +55,17 @@ import {
     Card,
     Check,
     Choice,
+    Disclosure,
     Empty,
     Field,
     Heading,
     Notice,
+    ScreenTitle,
+    Touch as Pressable,
     colors,
     s,
 } from "./ui";
+import { radius, space } from "./theme";
 
 export type Page =
     | "home"
@@ -97,6 +101,10 @@ export function Dashboard({
     navigate,
 }: Props & { navigate: (page: Page, focus?: string) => void }) {
     const { state } = workspace;
+    const [balanceVisible, setBalanceVisible] = useState(true);
+    const { width, fontScale } = useWindowDimensions();
+    const stackedBalance = width < 350 || fontScale > 1.3;
+    const balance = (value: number) => (balanceVisible ? money(value) : "••••");
     const totals = getSummary(state);
     const name = state.profile.displayName || state.profile.name || "friend";
     const due = state.debts.filter((d) => isOverdue(d) && !d.archived);
@@ -105,25 +113,28 @@ export function Dashboard({
     );
     return (
         <>
-            <View style={{ gap: 7 }}>
-                <Text style={s.eyebrow}>A LITTLE CLARITY, EVERY DAY</Text>
-                <Text accessibilityRole="header" style={s.h1}>
-                    Hello, {name.split(" ")[0]}.
-                </Text>
-                <Text style={s.body}>
-                    Good friends. Clear balances. Peace of mind.
-                </Text>
-            </View>
+            <ScreenTitle
+                eyebrow="YOUR OVERVIEW"
+                title={`Hello, ${name.split(" ")[0]}.`}
+                subtitle="A clear view of what you share."
+            />
             <View style={t.balanceCard}>
                 <View style={s.between}>
-                    <Text style={t.balanceLabel}>YOUR NET BALANCE</Text>
-                    <View style={t.balanceIcon}>
+                    <Text style={t.balanceLabel}>NET BALANCE</Text>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                            balanceVisible ? "Hide balances" : "Show balances"
+                        }
+                        onPress={() => setBalanceVisible(!balanceVisible)}
+                        style={t.balanceIcon}
+                    >
                         <Icon
-                            name="arrowUpRight"
-                            size={25}
+                            name={balanceVisible ? "eye" : "eyeOff"}
+                            size={21}
                             color={colors.lime}
                         />
-                    </View>
+                    </Pressable>
                 </View>
                 <Text
                     style={t.balanceValue}
@@ -131,15 +142,20 @@ export function Dashboard({
                     minimumFontScale={0.55}
                     numberOfLines={1}
                 >
-                    {money(totals.net)}
+                    {balance(totals.net)}
                 </Text>
                 <Text style={t.balanceFoot}>
                     {totals.net >= 0
-                        ? "A little more coming your way."
-                        : "A little to settle, at your own pace."}
+                        ? "Across your outstanding balances"
+                        : "Your outstanding balances to settle"}
                 </Text>
                 <View style={t.balanceLine} />
-                <View style={t.balanceColumns}>
+                <View
+                    style={[
+                        t.balanceColumns,
+                        stackedBalance && { flexDirection: "column", gap: 16 },
+                    ]}
+                >
                     <Pressable
                         accessibilityRole="button"
                         onPress={() => navigate("tracker", "lent")}
@@ -152,14 +168,19 @@ export function Dashboard({
                             minimumFontScale={0.55}
                             numberOfLines={1}
                         >
-                            {money(totals.receivable)}
+                            {balance(totals.receivable)}
                         </Text>
                         <Text style={t.balanceFoot}>
                             {totals.peopleOwe}{" "}
                             {totals.peopleOwe === 1 ? "person" : "people"}
                         </Text>
                     </Pressable>
-                    <View style={t.balanceDivider} />
+                    <View
+                        style={[
+                            t.balanceDivider,
+                            stackedBalance && { width: "100%", height: 1 },
+                        ]}
+                    />
                     <Pressable
                         accessibilityRole="button"
                         onPress={() => navigate("tracker", "borrowed")}
@@ -172,7 +193,7 @@ export function Dashboard({
                             minimumFontScale={0.55}
                             numberOfLines={1}
                         >
-                            {money(totals.payable)}
+                            {balance(totals.payable)}
                         </Text>
                         <Text style={t.balanceFoot}>
                             {totals.peopleOwed}{" "}
@@ -325,13 +346,11 @@ export function Tracker({
           );
     return (
         <>
-            <View style={s.stack}>
-                <Text style={s.eyebrow}>KEEP THE LITTLE THINGS CLEAR</Text>
-                <Text style={s.h1}>Utang tracker</Text>
-                <Text style={s.body}>
-                    One place for every “I’ll pay you back.”
-                </Text>
-            </View>
+            <ScreenTitle
+                eyebrow="YOUR BALANCES"
+                title="Utang tracker"
+                subtitle="Every record, from lending to settling up."
+            />
             <Button
                 title="+ Add utang"
                 onPress={() => open({ type: "new-debt" })}
@@ -345,6 +364,7 @@ export function Tracker({
                 autoCorrect={false}
             />
             <Choice
+                segmented
                 value={direction}
                 onChange={setDirection}
                 options={[
@@ -354,6 +374,8 @@ export function Tracker({
                 ]}
             />
             <Choice
+                label="Status"
+                horizontal
                 value={filter}
                 onChange={setFilter}
                 options={[
@@ -453,6 +475,7 @@ export function GroupCard({ state, group }: { state: AppState; group: Group }) {
             {!!group.description && (
                 <Text style={s.body}>{group.description}</Text>
             )}
+            <View style={s.line} />
             <View style={s.between}>
                 <Text style={s.caption}>Total expenses</Text>
                 <Text style={s.bold}>{money(total.expenseTotal)}</Text>
@@ -488,13 +511,11 @@ export function Groups({
     if (!group)
         return (
             <>
-                <View style={s.stack}>
-                    <Text style={s.eyebrow}>BETTER, TOGETHER</Text>
-                    <Text style={s.h1}>Your groups</Text>
-                    <Text style={s.body}>
-                        Shared moments, with the math taken care of.
-                    </Text>
-                </View>
+                <ScreenTitle
+                    eyebrow="BETTER TOGETHER"
+                    title="Your groups"
+                    subtitle="Shared expenses, neatly in one place."
+                />
                 <Button
                     title="+ Create a group"
                     onPress={() => open({ type: "new-group" })}
@@ -1176,13 +1197,11 @@ export function Reminders({ workspace, open }: Props) {
         );
     return (
         <>
-            <View style={s.stack}>
-                <Text style={s.eyebrow}>A GENTLE NUDGE</Text>
-                <Text style={s.h1}>Friendly reminders</Text>
-                <Text style={s.body}>
-                    Keep things moving, with a little kindness.
-                </Text>
-            </View>
+            <ScreenTitle
+                eyebrow="STAY ON TRACK"
+                title="Reminders"
+                subtitle="A thoughtful nudge, right when it matters."
+            />
             <Button
                 title="+ Create a reminder"
                 onPress={() => open({ type: "reminder" })}
@@ -1324,9 +1343,13 @@ export function Notifications({
     const notifications = workspace.state.notifications;
     return (
         <>
+            <ScreenTitle
+                eyebrow="STAY IN THE LOOP"
+                title="Notifications"
+                subtitle="Payments, reminders, and updates in one place."
+            />
             <Heading
-                title="Your updates"
-                subtitle="A little heads-up, all in one place."
+                title={`${notifications.filter((notice) => !notice.read).length} unread`}
                 action="Read all"
                 onAction={() => {
                     void workspace.readNotifications(
@@ -1350,26 +1373,29 @@ export function Notifications({
                                 navigate("reminders");
                         }}
                     >
-                        <Card>
+                        <Card highlight={!notice.read}>
                             <View style={s.row}>
-                                <Icon
-                                    name={
-                                        notice.type === "payment"
-                                            ? "wallet"
-                                            : notice.type === "group"
-                                              ? "groups"
-                                              : "bell"
-                                    }
-                                />
+                                <View style={s.menuIcon}>
+                                    <Icon
+                                        name={
+                                            notice.type === "payment"
+                                                ? "wallet"
+                                                : notice.type === "group"
+                                                  ? "groups"
+                                                  : "bell"
+                                        }
+                                    />
+                                </View>
                                 {!notice.read && <View style={t.unreadDot} />}
                                 <Text style={[s.bold, s.flex]}>
                                     {notice.title}
                                 </Text>
-                                <Text style={s.caption}>
-                                    {formatDate(notice.date)}
-                                </Text>
                             </View>
                             <Text style={s.body}>{notice.message}</Text>
+                            <Text style={s.caption}>
+                                {formatDate(notice.date)}
+                                {!notice.read ? " · Unread" : ""}
+                            </Text>
                             {notice.context && (
                                 <Text style={s.caption}>{notice.context}</Text>
                             )}
@@ -1379,6 +1405,7 @@ export function Notifications({
             ) : (
                 <Card>
                     <Empty
+                        icon="bell"
                         title="You’re all caught up"
                         description="Debt proposals, payments, and account reminders will appear here."
                     />
@@ -1438,13 +1465,11 @@ export function Reports({
     };
     return (
         <>
-            <View style={s.stack}>
-                <Text style={s.eyebrow}>SEE THE BIGGER PICTURE</Text>
-                <Text style={s.h1}>Your money, clearer.</Text>
-                <Text style={s.body}>
-                    A little perspective on what comes and goes.
-                </Text>
-            </View>
+            <ScreenTitle
+                eyebrow="THE BIGGER PICTURE"
+                title="Reports & insights"
+                subtitle="Understand your balances and shared spending."
+            />
             <ReportFilters
                 state={workspace.state}
                 period={period}
@@ -1604,36 +1629,46 @@ export function Settings({
     const profile = workspace.state.profile;
     return (
         <>
-            <View style={{ alignItems: "center", gap: 10 }}>
-                <Avatar
-                    name={profile.displayName || profile.name}
-                    accountId={user?.id}
-                    src={profile.avatar ?? user?.public_avatar}
-                    large
+            <ScreenTitle
+                eyebrow="YOUR PERSONAL SPACE"
+                title="Account settings"
+                subtitle="Manage your profile, preferences, and security."
+            />
+            <Card>
+                <View style={{ alignItems: "center", gap: 10 }}>
+                    <Avatar
+                        name={profile.displayName || profile.name}
+                        accountId={user?.id}
+                        src={profile.avatar ?? user?.public_avatar}
+                        large
+                    />
+                    <Text style={[s.h2, { textAlign: "center" }]}>
+                        {profile.displayName || profile.name}
+                    </Text>
+                    <Text style={s.body}>{user?.email}</Text>
+                    <Badge
+                        label={
+                            user?.email_verified_at
+                                ? "verified"
+                                : "verification pending"
+                        }
+                    />
+                </View>
+                <Button
+                    title="Edit profile & payment details"
+                    icon="edit"
+                    secondary
+                    onPress={() => open({ type: "profile" })}
                 />
-                <Text style={s.h1}>{profile.displayName || profile.name}</Text>
-                <Text style={s.body}>{user?.email}</Text>
-                <Badge
-                    label={
-                        user?.email_verified_at
-                            ? "verified"
-                            : "verification pending"
-                    }
-                />
-            </View>
+            </Card>
             <Notice error>{error}</Notice>
             <Notice>{message}</Notice>
-            <Button
-                title="Edit profile & payment details"
-                secondary
-                onPress={() => open({ type: "profile" })}
-            />
             <ChangePinSettings />
-            <Card>
-                <Heading
-                    title="Account identity"
-                    subtitle="Your display name and photo appear in account search. Your username is private."
-                />
+            <Disclosure
+                title="Account identity"
+                icon="user"
+                subtitle="Your display name and photo appear in account search. Your username is private."
+            >
                 <PhotoEditor
                     value={photo}
                     onChange={setPhoto}
@@ -1671,12 +1706,12 @@ export function Settings({
                         }, "Account identity saved.")
                     }
                 />
-            </Card>
-            <Card>
-                <Heading
-                    title="Email verification"
-                    subtitle="Verify your email to link debts with other accounts."
-                />
+            </Disclosure>
+            <Disclosure
+                title="Email verification"
+                icon="mail"
+                subtitle="Verify your email to link debts with other accounts."
+            >
                 <Button
                     title="Refresh verification status"
                     secondary
@@ -1701,9 +1736,8 @@ export function Settings({
                         }
                     />
                 )}
-            </Card>
-            <Card>
-                <Heading title="Reminders & notifications" />
+            </Disclosure>
+            <Disclosure title="Reminders & notifications" icon="bell">
                 <View style={s.between}>
                     <Text style={[s.body, s.flex]}>
                         Personal reminder prompts
@@ -1730,16 +1764,16 @@ export function Settings({
                         }}
                     />
                 </View>
-            </Card>
+            </Disclosure>
             <DeviceNotifications push={push} />
-            <Card>
-                <Heading title="Preferences & privacy" />
+            <Disclosure title="Preferences & privacy" icon="settings">
                 <View style={s.between}>
                     <Text style={[s.body, s.flex]}>
                         Weekly check-in preference
                     </Text>
                     <Switch
                         accessibilityLabel="Weekly check-in preference"
+                        trackColor={{ true: colors.teal }}
                         value={Boolean(profile.preferences?.weeklyDigest)}
                         disabled={workspace.busy}
                         onValueChange={(value) =>
@@ -1767,9 +1801,8 @@ export function Settings({
                 <Text style={s.caption}>
                     Your financial information stays in your private workspace.
                 </Text>
-            </Card>
-            <Card>
-                <Heading title="Account & security" />
+            </Disclosure>
+            <Disclosure title="Account & security" icon="shield">
                 <Button
                     title="Change password"
                     icon="lock"
@@ -1803,7 +1836,7 @@ export function Settings({
                     Contact your application administrator for account email
                     changes or deletion requests.
                 </Text>
-            </Card>
+            </Disclosure>
             <Card>
                 <Text style={s.h2}>Your records, connected</Text>
                 <Text style={s.body}>
@@ -1830,76 +1863,93 @@ export function Settings({
 export const t = StyleSheet.create({
     balanceCard: {
         backgroundColor: colors.dark,
-        padding: 24,
-        borderRadius: 25,
-        gap: 13,
+        padding: space.xxl,
+        borderRadius: radius.xxl,
+        gap: space.md,
         overflow: "hidden",
     },
     balanceLabel: {
-        color: "#b9d7c7",
-        fontSize: 10,
-        letterSpacing: 1.2,
+        color: colors.onDark,
+        fontSize: 11,
+        letterSpacing: 1,
         fontWeight: "600",
     },
     balanceIcon: {
-        height: 37,
-        width: 37,
-        borderRadius: 13,
-        backgroundColor: "#2d6456",
+        height: 44,
+        width: 44,
+        borderRadius: radius.pill,
+        backgroundColor: colors.darkSurface,
         alignItems: "center",
         justifyContent: "center",
     },
     balanceValue: {
         fontSize: 40,
-        color: colors.lime,
-        letterSpacing: -1.7,
+        color: colors.white,
+        letterSpacing: -1.4,
         fontWeight: "600",
+        fontVariant: ["tabular-nums"],
     },
-    balanceFoot: { color: "#b9d7c7", fontSize: 11, lineHeight: 18 },
-    balanceLine: { height: 1, backgroundColor: "#3c6c5b", marginVertical: 5 },
+    balanceFoot: { color: colors.onDark, fontSize: 12, lineHeight: 19 },
+    balanceLine: {
+        height: 1,
+        backgroundColor: colors.darkLine,
+        marginVertical: space.sm,
+    },
     balanceColumns: { flexDirection: "row", gap: 18 },
     balanceSmall: {
         color: colors.white,
-        fontSize: 22,
+        fontSize: 21,
         fontWeight: "600",
         marginTop: 9,
         marginBottom: 5,
         letterSpacing: -0.6,
+        fontVariant: ["tabular-nums"],
     },
-    balanceDivider: { width: 1, backgroundColor: "#3c6c5b" },
-    quickActions: { flexDirection: "row", gap: 13 },
-    quickAction: {
-        flex: 1,
-        alignItems: "center",
-        padding: 16,
-        paddingHorizontal: 5,
+    balanceDivider: { width: 1, backgroundColor: colors.darkLine },
+    quickActions: {
+        flexDirection: "row",
+        gap: space.sm,
         backgroundColor: colors.white,
         borderWidth: 1,
         borderColor: colors.line,
-        borderRadius: 18,
-        gap: 9,
+        borderRadius: radius.xl,
+        padding: space.md,
+    },
+    quickAction: {
+        flex: 1,
+        alignItems: "center",
+        padding: space.sm,
+        paddingHorizontal: 5,
+        backgroundColor: colors.white,
+        borderRadius: radius.md,
+        gap: space.sm,
     },
     quickIcon: {
-        width: 43,
-        height: 43,
+        width: 46,
+        height: 46,
         backgroundColor: colors.sage,
-        borderRadius: 15,
+        borderRadius: radius.lg,
         alignItems: "center",
         justifyContent: "center",
     },
-    quickLabel: { color: colors.ink, fontSize: 12, fontWeight: "600" },
+    quickLabel: {
+        color: colors.ink,
+        fontSize: 12,
+        fontWeight: "600",
+        textAlign: "center",
+    },
     nudge: {
         flexDirection: "row",
         gap: 13,
         alignItems: "center",
         backgroundColor: colors.sand,
-        padding: 18,
-        borderRadius: 18,
+        padding: space.lg,
+        borderRadius: radius.lg,
     },
     groupMark: {
         width: 48,
         height: 48,
-        borderRadius: 15,
+        borderRadius: radius.lg,
         backgroundColor: colors.sage,
         alignItems: "center",
         justifyContent: "center",

@@ -1,23 +1,36 @@
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@untangph/auth/react";
 import { errorMessage as describeError } from "./errors";
 import * as Crypto from "expo-crypto";
 import type { AppLink } from "./links";
-import { Button, Field, Notice, colors, s } from "./ui";
-import { WalletLogo } from "./Icons";
+import { Button, Field, Notice, Touch as Pressable, colors, s } from "./ui";
+import { Icon, WalletLogo } from "./Icons";
+import { radius, space } from "./theme";
 import { KeyboardScrollView } from "./KeyboardScrollView";
 import { PinField } from "./PinSecurity";
 import { pinError } from "@untangph/auth";
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand({
+    compact = false,
+    markOnly = false,
+}: {
+    compact?: boolean;
+    markOnly?: boolean;
+}) {
     return (
-        <View style={s.row}>
-            <WalletLogo size={compact ? 30 : 38} />
-            <Text style={[a.brand, compact && { fontSize: 21 }]}>
-                Utang<Text style={{ color: colors.teal }}>PH</Text>
-            </Text>
+        <View
+            accessible
+            accessibilityLabel="UtangPH"
+            style={[s.row, { gap: 9, flexShrink: 1 }]}
+        >
+            <WalletLogo size={compact ? 30 : 40} />
+            {!markOnly && (
+                <Text style={[a.brand, compact && { fontSize: 20 }]}>
+                    Utang<Text style={{ color: colors.teal }}>PH</Text>
+                </Text>
+            )}
         </View>
     );
 }
@@ -157,7 +170,7 @@ export function AuthScreen({
               ? "Let’s get you\nback in."
               : mode === "reset"
                 ? "A fresh start,\njust for you."
-                : "A little clarity.\nA lighter mind.";
+                : "Your money.\nA little clearer.";
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }}>
             <KeyboardScrollView contentContainerStyle={a.page}>
@@ -168,7 +181,7 @@ export function AuthScreen({
                             ? "WELCOME TO YOUR CIRCLE"
                             : mode === "forgot" || mode === "reset"
                               ? "ACCOUNT RECOVERY"
-                              : "THE LITTLE THINGS, UNTANGLED"}
+                              : "SHARE LIFE. STAY BALANCED."}
                     </Text>
                     <Text accessibilityRole="header" style={a.title}>
                         {title}
@@ -180,26 +193,56 @@ export function AuthScreen({
                               ? "We’ll send you a link to reset your password."
                               : mode === "reset"
                                 ? "Choose a new password for your account."
-                                : "Sign in to your everyday space for utang, shared bills, and a little peace of mind."}
+                                : "Keep track of utang, split bills, and settle up with confidence."}
                     </Text>
                 </View>
-                <View style={s.stack}>
+                <View style={a.form}>
+                    <Text style={s.h2}>
+                        {mode === "login"
+                            ? "Sign in to your account"
+                            : mode === "register"
+                              ? pinStep
+                                  ? "Secure your account"
+                                  : "Create your account"
+                              : mode === "forgot"
+                                ? "Reset your password"
+                                : "Set a new password"}
+                    </Text>
                     <Notice>{message}</Notice>
                     <Notice error>{error}</Notice>
                     <Notice>{notice}</Notice>
                     {mode === "register" && (
-                        <Text style={s.caption}>
-                            Step{" "}
-                            {pinStep
-                                ? "2 of 2 · Secure your account"
-                                : "1 of 2 · Your account"}
-                        </Text>
+                        <View style={{ gap: space.sm }}>
+                            <View style={{ flexDirection: "row", gap: 6 }}>
+                                <View
+                                    style={[
+                                        a.step,
+                                        { backgroundColor: colors.teal },
+                                    ]}
+                                />
+                                <View
+                                    style={[
+                                        a.step,
+                                        pinStep && {
+                                            backgroundColor: colors.teal,
+                                        },
+                                    ]}
+                                />
+                            </View>
+                            <Text style={s.caption}>
+                                Step{" "}
+                                {pinStep
+                                    ? "2 of 2 · Secure your account"
+                                    : "1 of 2 · Your account"}
+                            </Text>
+                        </View>
                     )}
                     {!(mode === "register" && pinStep) && (
                         <>
                             {mode === "register" && (
                                 <Field
                                     label="Your name"
+                                    icon="user"
                                     value={name}
                                     onChangeText={setName}
                                     placeholder="Juan Dela Cruz"
@@ -211,6 +254,7 @@ export function AuthScreen({
                             )}
                             <Field
                                 label="Email address"
+                                icon="mail"
                                 value={email}
                                 onChangeText={setEmail}
                                 placeholder="you@example.com"
@@ -231,6 +275,39 @@ export function AuthScreen({
                                                 : "Password"
                                         }
                                         value={password}
+                                        icon="lock"
+                                        trailing={
+                                            <Pressable
+                                                accessibilityRole="button"
+                                                accessibilityLabel={
+                                                    visible
+                                                        ? "Hide password"
+                                                        : "Show password"
+                                                }
+                                                accessibilityState={{
+                                                    disabled: busy,
+                                                }}
+                                                disabled={busy}
+                                                onPress={() =>
+                                                    setVisible(!visible)
+                                                }
+                                                style={{
+                                                    width: 44,
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                }}
+                                            >
+                                                <Icon
+                                                    name={
+                                                        visible
+                                                            ? "eyeOff"
+                                                            : "eye"
+                                                    }
+                                                    size={20}
+                                                    color={colors.muted}
+                                                />
+                                            </Pressable>
+                                        }
                                         onChangeText={setPassword}
                                         placeholder={
                                             mode === "register" ||
@@ -255,23 +332,7 @@ export function AuthScreen({
                                         onSubmitEditing={() => void submit()}
                                         returnKeyType="go"
                                     />
-                                    <View style={s.between}>
-                                        <Pressable
-                                            accessibilityRole="button"
-                                            accessibilityLabel={
-                                                visible
-                                                    ? "Hide password"
-                                                    : "Show password"
-                                            }
-                                            onPress={() => setVisible(!visible)}
-                                            style={s.textButton}
-                                        >
-                                            <Text style={s.caption}>
-                                                {visible
-                                                    ? "Hide password"
-                                                    : "Show password"}
-                                            </Text>
-                                        </Pressable>
+                                    <View style={{ alignItems: "flex-end" }}>
                                         {mode === "login" && (
                                             <Pressable
                                                 accessibilityRole="button"
@@ -360,16 +421,13 @@ export function AuthScreen({
                     />
                 </View>
                 <View style={a.footer}>
-                    <View style={s.line} />
+                    <View style={[s.row, { justifyContent: "center", gap: 6 }]}>
+                        <Icon name="shield" size={15} color={colors.muted} />
+                        <Text style={s.caption}>
+                            Your records. Your private space.
+                        </Text>
+                    </View>
                     <Text style={[s.caption, { textAlign: "center" }]}>
-                        Less awkward math. More good moments.
-                    </Text>
-                    <Text
-                        style={[
-                            s.caption,
-                            { textAlign: "center", color: colors.teal },
-                        ]}
-                    >
                         Made for the way we share.
                     </Text>
                 </View>
@@ -380,11 +438,11 @@ export function AuthScreen({
 
 const a = StyleSheet.create({
     page: {
-        padding: 28,
-        paddingTop: 25,
+        padding: space.xl,
+        paddingTop: space.xxl,
         paddingBottom: 35,
-        gap: 26,
-        maxWidth: 470,
+        gap: space.xxl,
+        maxWidth: 480,
         width: "100%",
         alignSelf: "center",
         flexGrow: 1,
@@ -398,18 +456,27 @@ const a = StyleSheet.create({
         justifyContent: "center",
     },
     brand: {
-        color: colors.ink,
-        fontSize: 24,
-        fontWeight: "800",
-        letterSpacing: -1.2,
+        color: colors.teal,
+        fontSize: 25,
+        fontWeight: "700",
+        letterSpacing: -0.8,
     },
-    intro: { gap: 15, marginTop: 26 },
+    intro: { gap: space.md, marginTop: space.xxl, marginBottom: space.xs },
     title: {
-        fontSize: 41,
-        fontWeight: "600",
-        letterSpacing: -1.8,
+        fontSize: 36,
+        fontWeight: "700",
+        letterSpacing: -1.3,
         color: colors.ink,
-        lineHeight: 47,
+        lineHeight: 43,
     },
-    footer: { marginTop: "auto", paddingTop: 20, gap: 10 },
+    form: {
+        gap: space.lg,
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: colors.line,
+        borderRadius: radius.xl,
+        padding: space.xl,
+    },
+    step: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.line },
+    footer: { marginTop: "auto", paddingTop: space.sm, gap: space.sm },
 });

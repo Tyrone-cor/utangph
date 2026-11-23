@@ -43,7 +43,10 @@ vi.mock("../../mobile/src/WorkspaceApp", () => ({
 vi.mock("../../mobile/src/Avatar", () => ({
     AvatarProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock("../../mobile/src/Icons", () => ({ Icon: () => null }));
+vi.mock("../../mobile/src/Icons", () => ({
+    Icon: () => null,
+    WalletLogo: () => null,
+}));
 vi.mock("../../mobile/src/KeyboardScrollView", () => ({
     KeyboardScrollView: ({ children }: { children: ReactNode }) =>
         createElement("div", null, children),

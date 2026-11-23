@@ -6,6 +6,8 @@ import { describeError, pinDigits, pinError } from "@untangph/auth";
 import { Brand } from "./AuthScreen";
 import { Button, Card, Field, Heading, Notice, colors, s } from "./ui";
 import { KeyboardScrollView } from "./KeyboardScrollView";
+import { Icon } from "./Icons";
+import { space } from "./theme";
 
 export function PinField({
     label,
@@ -181,7 +183,7 @@ export function PinGate() {
             <KeyboardScrollView
                 contentContainerStyle={{
                     flexGrow: 1,
-                    padding: 28,
+                    padding: space.xxl,
                     justifyContent: "center",
                     gap: 24,
                     width: "100%",
@@ -199,7 +201,12 @@ export function PinGate() {
                             : "Enter your 6-digit PIN to unlock your records."
                     }
                 />
-                <PinForm key={pinStatus} mode={setup ? "setup" : "verify"} />
+                <Card>
+                    <PinForm
+                        key={pinStatus}
+                        mode={setup ? "setup" : "verify"}
+                    />
+                </Card>
                 <Button
                     title="Sign out"
                     secondary

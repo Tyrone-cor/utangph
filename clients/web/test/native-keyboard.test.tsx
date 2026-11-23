@@ -63,6 +63,10 @@ vi.mock("react-native", async () => {
     });
     return {
         View,
+        AccessibilityInfo: {
+            isReduceMotionEnabled: async () => true,
+            addEventListener: () => ({ remove() {} }),
+        },
         Text: PlainView,
         Pressable: PlainView,
         ActivityIndicator: () => null,

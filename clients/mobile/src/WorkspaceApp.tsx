@@ -8,11 +8,11 @@ import {
     ActivityIndicator,
     Alert,
     BackHandler,
-    Pressable,
     RefreshControl,
     StyleSheet,
     Text,
     View,
+    useWindowDimensions,
 } from "react-native";
 import type { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -48,7 +48,20 @@ import {
 import type { Page, Workflow } from "./screens";
 import { Invitation } from "./Invitation";
 import { disableNativePush } from "./notifications";
-import { Button, Card, Empty, Notice, Sheet, colors, s } from "./ui";
+import {
+    Button,
+    Card,
+    Empty,
+    MenuRow,
+    Notice,
+    ScreenTitle,
+    Sheet,
+    Touch as Pressable,
+    Transition,
+    colors,
+    s,
+} from "./ui";
+import { radius, space } from "./theme";
 import { KeyboardScrollView } from "./KeyboardScrollView";
 
 const tabs: { id: Page; label: string; icon: string }[] = [
@@ -59,22 +72,22 @@ const tabs: { id: Page; label: string; icon: string }[] = [
     { id: "more", label: "More", icon: "menu" },
 ];
 const titles: Record<Workflow["type"], string> = {
-    search: "Find a little clarity.",
-    add: "A little something to add?",
+    search: "Search your workspace",
+    add: "Create a record",
     "new-debt": "Add an utang",
     split: "Split a bill",
-    "new-group": "Create your circle",
-    profile: "Make yourself at home",
-    debt: "The details",
+    "new-group": "Create a group",
+    profile: "Edit profile",
+    debt: "Record details",
     payment: "Record a payment",
     "edit-debt": "Edit your record",
     link: "Share this balance",
     bill: "Bill breakdown",
-    reminder: "A friendly reminder",
-    goal: "A shared goal",
-    contribution: "Every little bit counts",
-    invitation: "A shared record, by agreement",
-    invite: "Invite the right person",
+    reminder: "Create a reminder",
+    goal: "Create a shared goal",
+    contribution: "Record a contribution",
+    invitation: "Review invitation",
+    invite: "Send a private invitation",
 };
 
 export function WorkspaceApp({
@@ -85,6 +98,7 @@ export function WorkspaceApp({
     clearLink: () => void;
 }) {
     const { session, user } = useAuth();
+    const { width, fontScale } = useWindowDimensions();
     const workspace = useWorkspace();
     const push = useDevicePush(user!.id);
     const [page, setPage] = useState<Page>("home");
@@ -94,6 +108,7 @@ export function WorkspaceApp({
     const [submitting, setSubmitting] = useState(false);
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
     const handledPush = useRef<string | null>(null);
+    const pageHistory = useRef<{ page: Page; groupId: string | null; trackerDirection: string }[]>([]);
     const workflow = stack.at(-1);
     const open = useCallback(
         (next: Workflow) => setStack((history) => [...history, next]),
@@ -109,10 +124,28 @@ export function WorkspaceApp({
         setStack((history) => history.slice(0, -1));
         workspace.setError("");
     }, [workspace.setError]);
+    const dismiss = useCallback(() => {
+        if (!workspace.busy && !submitting) {
+            setStack([]);
+            workspace.setError("");
+        }
+    }, [workspace.busy, workspace.setError, submitting]);
     function navigate(next: Page, focus?: string) {
+        if (next !== page) {
+            if (["reports", "settings", "notifications", "plus"].includes(next))
+                pageHistory.current.push({ page, groupId, trackerDirection });
+            else pageHistory.current = [];
+        }
         setPage(next);
         setGroupId(next === "groups" ? (focus ?? null) : null);
         setTrackerDirection(next === "tracker" ? (focus ?? "all") : "all");
+        scroll.current?.scrollTo({ y: 0, animated: false });
+    }
+    function back() {
+        const previous = pageHistory.current.pop();
+        setPage(previous?.page ?? "home");
+        setGroupId(previous?.groupId ?? null);
+        setTrackerDirection(previous?.trackerDirection ?? "all");
         scroll.current?.scrollTo({ y: 0, animated: false });
     }
     useEffect(() => {
@@ -125,10 +158,11 @@ export function WorkspaceApp({
                 }
                 if (groupId) {
                     setGroupId(null);
+                    scroll.current?.scrollTo({ y: 0, animated: false });
                     return true;
                 }
                 if (page !== "home") {
-                    setPage("home");
+                    back();
                     return true;
                 }
                 return false;
@@ -138,6 +172,7 @@ export function WorkspaceApp({
     }, [workflow, close, groupId, page]);
     useEffect(() => {
         if (!workspace.ready || !link || link.type === "reset") return;
+        pageHistory.current = [];
         setPage("tracker");
         setStack([
             link.type === "debt"
@@ -162,6 +197,7 @@ export function WorkspaceApp({
                 /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(debtId)
             ) {
                 handledPush.current = request.identifier;
+                pageHistory.current = [];
                 setPage("tracker");
                 setStack([{ type: "debt", id: `linked-${debtId}` }]);
                 void workspace.refresh();
@@ -245,10 +281,37 @@ export function WorkspaceApp({
         onBusyChange: setSubmitting,
     };
     return (
-        <SafeAreaView edges={["top", "left", "right", "bottom"]} style={w.safe}>
+        <SafeAreaView edges={["top", "left", "right"]} style={w.safe}>
             <View style={w.header}>
-                <Brand compact />
-                <View style={[s.row, { gap: 9 }]}>
+                {["reports", "settings", "notifications", "plus"].includes(
+                    page,
+                ) ? (
+                    <View style={[s.row, s.flex, { gap: 8 }]}>
+                        <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="Back"
+                            onPress={back}
+                            style={s.iconButton}
+                        >
+                            <Icon name="arrowLeft" />
+                        </Pressable>
+                        <Text style={[s.bold, s.flex]}>
+                            {
+                                (
+                                    {
+                                        reports: "Reports",
+                                        settings: "Account",
+                                        notifications: "Updates",
+                                        plus: "Plus",
+                                    } as Record<string, string>
+                                )[page]
+                            }
+                        </Text>
+                    </View>
+                ) : (
+                    <Brand compact markOnly={width < 360 || fontScale > 1.3} />
+                )}
+                <View style={[s.row, { gap: 7 }]}>
                     <Pressable
                         accessibilityRole="button"
                         accessibilityLabel="Search"
@@ -273,6 +336,11 @@ export function WorkspaceApp({
                     <Pressable
                         accessibilityRole="button"
                         accessibilityLabel="Your account"
+                        style={{
+                            minWidth: 44,
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
                         onPress={() => navigate("settings")}
                     >
                         <Avatar
@@ -292,6 +360,7 @@ export function WorkspaceApp({
             </View>
             <KeyboardScrollView
                 ref={scroll}
+                style={{ backgroundColor: colors.paper }}
                 contentContainerStyle={s.page}
                 refreshControl={
                     <RefreshControl
@@ -340,11 +409,11 @@ export function WorkspaceApp({
                         )}
                     </View>
                 ) : (
-                    <>
+                    <Transition changeKey={`${page}:${groupId ?? ""}`}>
                         {page === "home" && (
                             <>
-                                <DeviceNotifications push={push} prompt />
                                 <Dashboard {...props} navigate={navigate} />
+                                <DeviceNotifications push={push} prompt />
                             </>
                         )}
                         {page === "tracker" && (
@@ -357,7 +426,13 @@ export function WorkspaceApp({
                             <Groups
                                 {...props}
                                 groupId={groupId}
-                                selectGroup={setGroupId}
+                                selectGroup={(id) => {
+                                    setGroupId(id);
+                                    scroll.current?.scrollTo({
+                                        y: 0,
+                                        animated: false,
+                                    });
+                                }}
                             />
                         )}
                         {page === "reminders" && <Reminders {...props} />}
@@ -373,61 +448,52 @@ export function WorkspaceApp({
                         )}
                         {page === "more" && (
                             <>
-                                <View style={s.stack}>
-                                    <Text style={s.eyebrow}>
-                                        YOUR EVERYDAY SPACE
-                                    </Text>
-                                    <Text style={s.h1}>A little more.</Text>
-                                    <Text style={s.body}>
-                                        The details that bring it all together.
-                                    </Text>
-                                </View>
-                                {[
-                                    {
-                                        title: "Reports & insights",
-                                        subtitle: "See what comes and goes.",
-                                        page: "reports",
-                                    },
-                                    {
-                                        title: "Your account",
-                                        subtitle:
-                                            "Profile, payment details, and preferences.",
-                                        page: "settings",
-                                    },
-                                    {
-                                        title: "UtangPH Plus",
-                                        subtitle:
-                                            "Thoughtful extras, coming soon.",
-                                        page: "plus",
-                                    },
-                                    {
-                                        title: "Notifications",
-                                        subtitle: `${unread} unread updates in your circle.`,
-                                        page: "notifications",
-                                    },
-                                ].map((item) => (
-                                    <Pressable
-                                        accessibilityRole="button"
-                                        key={item.page}
-                                        onPress={() =>
-                                            navigate(item.page as Page)
-                                        }
-                                    >
-                                        <Card>
-                                            <View style={s.between}>
-                                                <View style={s.flex}>
-                                                    <Text style={s.h2}>
-                                                        {item.title}
-                                                    </Text>
-                                                    <Text style={s.body}>
-                                                        {item.subtitle}
-                                                    </Text>
-                                                </View>
-                                                <Icon name="arrow" />
-                                            </View>
-                                        </Card>
-                                    </Pressable>
-                                ))}
+                                <ScreenTitle
+                                    eyebrow="YOUR WORKSPACE"
+                                    title="More"
+                                    subtitle="Insights, account details, and preferences."
+                                />
+                                <Card>
+                                    {[
+                                        {
+                                            title: "Reports & insights",
+                                            subtitle:
+                                                "See what comes and goes.",
+                                            page: "reports",
+                                            icon: "chart",
+                                        },
+                                        {
+                                            title: "Your account",
+                                            subtitle:
+                                                "Profile, payment details, and preferences.",
+                                            page: "settings",
+                                            icon: "user",
+                                        },
+                                        {
+                                            title: "UtangPH Plus",
+                                            subtitle:
+                                                "Thoughtful extras, coming soon.",
+                                            page: "plus",
+                                            icon: "crown",
+                                        },
+                                        {
+                                            title: "Notifications",
+                                            subtitle: `${unread} unread updates in your circle.`,
+                                            page: "notifications",
+                                            icon: "bell",
+                                        },
+                                    ].map((item) => (
+                                        <MenuRow
+                                            key={item.page}
+                                            title={item.title}
+                                            subtitle={item.subtitle}
+                                            icon={item.icon}
+                                            onPress={() =>
+                                                navigate(item.page as Page)
+                                            }
+                                        />
+                                    ))}
+                                </Card>
                                 <Button
                                     title="+ Split a bill"
                                     secondary
@@ -440,53 +506,62 @@ export function WorkspaceApp({
                                 />
                             </>
                         )}
-                    </>
+                    </Transition>
                 )}
             </KeyboardScrollView>
-            <View accessibilityRole="tablist" style={w.tabs}>
-                {tabs.map((tab) => (
-                    <Pressable
-                        key={tab.id}
-                        accessibilityRole="tab"
-                        accessibilityLabel={tab.label}
-                        accessibilityState={{ selected: activeTab === tab.id }}
-                        onPress={() => navigate(tab.id)}
-                        style={w.tab}
-                    >
-                        <View
-                            style={[
-                                w.tabIcon,
-                                activeTab === tab.id && w.activeTabIcon,
-                            ]}
+            <SafeAreaView
+                edges={["bottom"]}
+                style={{ backgroundColor: colors.white }}
+            >
+                <View accessibilityRole="tablist" style={w.tabs}>
+                    {tabs.map((tab) => (
+                        <Pressable
+                            key={tab.id}
+                            accessibilityRole="tab"
+                            accessibilityLabel={tab.label}
+                            accessibilityState={{
+                                selected: activeTab === tab.id,
+                            }}
+                            onPress={() => navigate(tab.id)}
+                            style={w.tab}
                         >
-                            <Icon
-                                name={tab.icon}
-                                size={23}
-                                color={
-                                    activeTab === tab.id
-                                        ? colors.teal
-                                        : "#7e8b84"
-                                }
-                            />
-                        </View>
-                        <Text
-                            style={[
-                                w.tabLabel,
-                                activeTab === tab.id && {
-                                    color: colors.teal,
-                                    fontWeight: "700",
-                                },
-                            ]}
-                        >
-                            {tab.label}
-                        </Text>
-                    </Pressable>
-                ))}
-            </View>
+                            <View
+                                style={[
+                                    w.tabIcon,
+                                    activeTab === tab.id && w.activeTabIcon,
+                                ]}
+                            >
+                                <Icon
+                                    name={tab.icon}
+                                    size={23}
+                                    color={
+                                        activeTab === tab.id
+                                            ? colors.teal
+                                            : colors.muted
+                                    }
+                                />
+                            </View>
+                            <Text
+                                style={[
+                                    w.tabLabel,
+                                    activeTab === tab.id && {
+                                        color: colors.teal,
+                                        fontWeight: "700",
+                                    },
+                                ]}
+                            >
+                                {tab.label}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            </SafeAreaView>
             {workflow && (
                 <Sheet
                     title={titles[workflow.type]}
-                    onClose={close}
+                    onClose={dismiss}
+                    onBack={stack.length > 1 ? close : undefined}
+                    contentKey={`${stack.length}:${workflow.type}:${"id" in workflow ? (workflow.id ?? "") : ""}`}
                     busy={workspace.busy || submitting}
                 >
                     {workflow.type === "search" && (
@@ -600,10 +675,15 @@ export function WorkspaceApp({
 }
 
 const w = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.paper },
+    safe: { flex: 1, backgroundColor: colors.white },
     header: {
-        paddingHorizontal: 14,
-        paddingVertical: 14,
+        paddingHorizontal: space.lg,
+        paddingVertical: space.md,
+        minHeight: 68,
+        gap: space.md,
+        width: "100%",
+        maxWidth: 720,
+        alignSelf: "center",
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
@@ -622,27 +702,34 @@ const w = StyleSheet.create({
         backgroundColor: colors.white,
         borderTopWidth: 1,
         borderTopColor: colors.line,
-        paddingHorizontal: 8,
-        paddingTop: 8,
-        paddingBottom: 6,
+        paddingHorizontal: space.sm,
+        paddingTop: space.sm,
+        paddingBottom: space.sm,
+        width: "100%",
+        maxWidth: 680,
+        alignSelf: "center",
     },
     tab: {
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        gap: 3,
-        minHeight: 57,
+        gap: 5,
+        minHeight: 56,
     },
     tabIcon: {
-        width: 48,
-        height: 29,
+        width: 46,
+        height: 30,
         alignItems: "center",
         justifyContent: "center",
-        borderRadius: 11,
+        borderRadius: radius.pill,
     },
     activeTabIcon: { backgroundColor: colors.sage },
-    tabSymbol: { fontSize: 23, color: "#7e8b84" },
-    tabLabel: { fontSize: 10, color: colors.muted, fontWeight: "500" },
+    tabLabel: {
+        fontSize: 11,
+        color: colors.muted,
+        fontWeight: "500",
+        textAlign: "center",
+    },
     notificationDot: {
         position: "absolute",
         right: 10,

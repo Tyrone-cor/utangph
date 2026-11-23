@@ -1,8 +1,12 @@
-# Rasterize the existing web wallet mark with Windows' built-in drawing library.
-# Run from any directory; no downloaded fonts or image dependencies are needed.
+# Rasterize the teal-and-gold wallet used by both clients' Icons.tsx components.
 Add-Type -AssemblyName System.Drawing
 $assetDirectory = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../assets'))
-New-Item -ItemType Directory -Path $assetDirectory -Force | Out-Null
+$appConfig = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../app.json') -Raw | ConvertFrom-Json
+$background = [System.Drawing.ColorTranslator]::FromHtml($appConfig.expo.android.adaptiveIcon.backgroundColor)
+
+function Get-Color([string]$hex) {
+    return [System.Drawing.ColorTranslator]::FromHtml($hex)
+}
 
 function New-RoundedPath([float]$x, [float]$y, [float]$width, [float]$height, [float]$radius) {
     $shape = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -21,60 +25,78 @@ function Write-WalletIcon([string]$filename, [bool]$adaptive) {
     $canvas.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     if ($adaptive) {
         $canvas.Clear([System.Drawing.Color]::Transparent)
-        $canvas.TranslateTransform(128, 128)
-        $canvas.ScaleTransform(12, 12)
+        $canvas.TranslateTransform(176, 176)
+        $canvas.ScaleTransform(14, 14)
     } else {
-        $canvas.Clear([System.Drawing.ColorTranslator]::FromHtml('#e4f4ec'))
-        $canvas.ScaleTransform(16, 16)
+        $canvas.Clear($background)
+        $canvas.TranslateTransform(80, 80)
+        $canvas.ScaleTransform(18, 18)
     }
-    $outline = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#05685f')), 2
-    $noteOutline = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#0b7669')), 2
-    $seam = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#40b49b')), 2
-    $note = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#ffdb68'))
-    $wallet = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#008a7a'))
-    $clasp = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#11b49c'))
-    $button = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#ffe273'))
-    $points = [System.Drawing.PointF[]]@(
-        [System.Drawing.PointF]::new(15, 22),
-        [System.Drawing.PointF]::new(45, 10),
-        [System.Drawing.PointF]::new(50, 25)
+    $bill = [System.Drawing.PointF[]]@(
+        [System.Drawing.PointF]::new(10, 14),
+        [System.Drawing.PointF]::new(34, 5),
+        [System.Drawing.PointF]::new(39, 16)
     )
-    $canvas.FillPolygon($note, $points)
-    $canvas.DrawLines($noteOutline, $points)
-    $body = New-RoundedPath 10 21 44 34 8
-    $canvas.FillPath($wallet, $body)
+    $innerBill = [System.Drawing.PointF[]]@(
+        [System.Drawing.PointF]::new(14, 14),
+        [System.Drawing.PointF]::new(34, 9),
+        [System.Drawing.PointF]::new(37, 16)
+    )
+    $gold = [System.Drawing.SolidBrush]::new((Get-Color '#ffd356'))
+    $paleGold = [System.Drawing.SolidBrush]::new((Get-Color '#ffea92'))
+    $billOutline = [System.Drawing.Pen]::new((Get-Color '#186657'), 1.5)
+    $innerOutline = [System.Drawing.Pen]::new((Get-Color '#186657'), 1.2)
+    $canvas.FillPolygon($gold, $bill)
+    $canvas.DrawLines($billOutline, $bill)
+    $canvas.FillPolygon($paleGold, $innerBill)
+    $canvas.DrawLines($innerOutline, $innerBill)
+
+    $gradient = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
+        [System.Drawing.PointF]::new(5, 13),
+        [System.Drawing.PointF]::new(41, 44),
+        (Get-Color '#00a18b'),
+        (Get-Color '#007c72')
+    )
+    $outline = [System.Drawing.Pen]::new((Get-Color '#00625d'), 1.4)
+    $seam = [System.Drawing.Pen]::new((Get-Color '#5dd5ba'), 1.5)
+    $accent = [System.Drawing.SolidBrush]::new((Get-Color '#10bba0'))
+    $stud = [System.Drawing.SolidBrush]::new((Get-Color '#ffe16b'))
+    $body = New-RoundedPath 5 13 36 31 7
+    $canvas.FillPath($gradient, $body)
     $canvas.DrawPath($outline, $body)
-    $canvas.DrawLine($seam, 10, 29, 54, 29)
-    $flap = New-RoundedPath 40 34 17 12 4
-    $canvas.FillPath($clasp, $flap)
-    $canvas.DrawPath($outline, $flap)
-    $canvas.FillEllipse($button, 44, 38, 4, 4)
+    $canvas.DrawLine($seam, 5, 20, 41, 20)
+    $clasp = New-RoundedPath 29 25 15 10 4
+    $canvas.FillPath($accent, $clasp)
+    $canvas.DrawPath($outline, $clasp)
+    $canvas.FillEllipse($stud, 33, 28, 4, 4)
     $bitmap.Save((Join-Path $assetDirectory $filename), [System.Drawing.Imaging.ImageFormat]::Png)
-    $body.Dispose(); $flap.Dispose()
-    $outline.Dispose(); $noteOutline.Dispose(); $seam.Dispose()
-    $note.Dispose(); $wallet.Dispose(); $clasp.Dispose(); $button.Dispose()
+    $gold.Dispose(); $paleGold.Dispose(); $billOutline.Dispose(); $innerOutline.Dispose()
+    $body.Dispose(); $clasp.Dispose(); $outline.Dispose(); $seam.Dispose()
+    $gradient.Dispose(); $accent.Dispose(); $stud.Dispose()
     $canvas.Dispose(); $bitmap.Dispose()
 }
-
 Write-WalletIcon 'icon.png' $false
 Write-WalletIcon 'adaptive-icon.png' $true
 
-# Android status-bar icons use a white silhouette on transparency.
+# Android notification icons are white silhouettes on transparency.
 $notification = New-Object System.Drawing.Bitmap 96, 96
 $drawing = [System.Drawing.Graphics]::FromImage($notification)
 $drawing.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $drawing.Clear([System.Drawing.Color]::Transparent)
-$white = [System.Drawing.Brushes]::White
-$drawing.FillPolygon($white, [System.Drawing.PointF[]]@(
-    [System.Drawing.PointF]::new(21, 25),
-    [System.Drawing.PointF]::new(67, 10),
-    [System.Drawing.PointF]::new(74, 25)
-))
-$walletShape = New-RoundedPath 12 27 69 55 11
-$drawing.FillPath($white, $walletShape)
+$drawing.ScaleTransform(2, 2)
+$billShape = [System.Drawing.PointF[]]@(
+    [System.Drawing.PointF]::new(10, 14),
+    [System.Drawing.PointF]::new(34, 5),
+    [System.Drawing.PointF]::new(39, 16)
+)
+$drawing.FillPolygon([System.Drawing.Brushes]::White, $billShape)
+$walletShape = New-RoundedPath 5 13 36 31 7
+$claspShape = New-RoundedPath 29 25 15 10 4
+$drawing.FillPath([System.Drawing.Brushes]::White, $walletShape)
+$drawing.FillPath([System.Drawing.Brushes]::White, $claspShape)
 $drawing.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
-$clearPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::Transparent), 3
-$drawing.DrawLine($clearPen, 13, 40, 80, 40)
-$drawing.FillEllipse([System.Drawing.Brushes]::Transparent, 66, 52, 7, 7)
+$clearPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::Transparent), 1.5
+$drawing.DrawLine($clearPen, 6, 20, 40, 20)
+$drawing.FillEllipse([System.Drawing.Brushes]::Transparent, 33, 28, 4, 4)
 $notification.Save((Join-Path $assetDirectory 'notification-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
-$walletShape.Dispose(); $clearPen.Dispose(); $drawing.Dispose(); $notification.Dispose()
+$walletShape.Dispose(); $claspShape.Dispose(); $clearPen.Dispose(); $drawing.Dispose(); $notification.Dispose()

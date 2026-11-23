@@ -50,6 +50,15 @@ vi.mock("react-native", () => ({
 // Exercise the native forms through accessible controls without requiring a device renderer.
 vi.mock("../../mobile/src/ui", () => ({
     s: {},
+    Touch: ({
+        children,
+        onPress,
+        disabled,
+    }: {
+        children: ReactNode;
+        onPress: () => void;
+        disabled?: boolean;
+    }) => createElement("button", { onClick: onPress, disabled }, children),
     Card: ({ children }: { children: ReactNode }) =>
         createElement("div", null, children),
     Badge: ({ label }: { label: string }) => createElement("span", null, label),

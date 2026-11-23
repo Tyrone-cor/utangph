@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Image, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as DocumentPicker from "expo-document-picker";
@@ -9,6 +9,8 @@ import * as Clipboard from "expo-clipboard";
 import type { Attachment } from "../../shared/finance";
 import { Button, Notice, s } from "./ui";
 import { errorMessage } from "./errors";
+import { Icon } from "./Icons";
+import { colors, radius, space } from "./theme";
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 const maxAttachment = 600 * 1024;
@@ -119,7 +121,12 @@ export function AttachmentView({ attachment }: { attachment: Attachment }) {
                     source={{ uri: attachment.data }}
                     accessibilityLabel={attachment.name}
                     resizeMode="contain"
-                    style={{ width: "100%", height: 230 }}
+                    style={{
+                        width: "100%",
+                        height: 230,
+                        borderRadius: radius.md,
+                        backgroundColor: colors.paper,
+                    }}
                 />
             )}
             <Button
@@ -231,6 +238,7 @@ export function PhotoEditor({
     }
     return (
         <View style={s.stack}>
+            <Text style={s.label}>Photo</Text>
             {value && (
                 <Image
                     source={{ uri: value }}
@@ -243,20 +251,49 @@ export function PhotoEditor({
                     }}
                 />
             )}
-            <Button
-                title="Change photo"
-                icon="upload"
-                secondary
-                busy={busy}
-                onPress={() => void select(false)}
-            />
-            <Button
-                title="Take a photo"
-                icon="image"
-                secondary
-                disabled={busy}
-                onPress={() => void select(true)}
-            />
+            {!value && (
+                <View
+                    style={{
+                        width: 80,
+                        height: 80,
+                        borderRadius: 40,
+                        backgroundColor: colors.sage,
+                        alignSelf: "center",
+                        alignItems: "center",
+                        justifyContent: "center",
+                    }}
+                >
+                    <Icon name="image" size={28} />
+                </View>
+            )}
+            <View
+                style={{
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    gap: space.sm,
+                }}
+            >
+                <View style={{ flex: 1, minWidth: 110 }}>
+                    <Button
+                        title="Change photo"
+                        icon="upload"
+                        secondary
+                        compact
+                        busy={busy}
+                        onPress={() => void select(false)}
+                    />
+                </View>
+                <View style={{ flex: 1, minWidth: 110 }}>
+                    <Button
+                        title="Take a photo"
+                        icon="image"
+                        secondary
+                        compact
+                        disabled={busy}
+                        onPress={() => void select(true)}
+                    />
+                </View>
+            </View>
             {value && (
                 <Button
                     title="Remove photo"
