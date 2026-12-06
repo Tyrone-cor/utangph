@@ -17,11 +17,12 @@ instead; see [Expo's delivery and TTL documentation](https://docs.expo.dev/push-
 
 1. In the [Firebase console](https://console.firebase.google.com/), create or choose a project.
    Add an Android app with the exact package name **`com.untangph.app`**.
-2. Download that Android app's **`google-services.json`** and place it at
-   **`clients/mobile/google-services.json`**. `app.config.js` picks it up automatically.
-   For cloud-only configuration, create a **file** environment variable named
-   **`GOOGLE_SERVICES_JSON`** in the EAS development/preview/production environment used by the build.
-   Its value is the Firebase Android client configuration file, not a service-account private key.
+2. Download that Android app's **`google-services.json`**. For local builds, place it at
+   **`clients/mobile/google-services.json`**, which Git ignores and `app.config.js` picks up.
+   For EAS cloud builds, upload the same Android client file as a **File** environment variable
+   named **`GOOGLE_SERVICES_JSON`** with **Secret** visibility. Assign it to each EAS environment
+   you build from (`development`, `preview`, or `production`). Use the FCM service-account key
+   only in EAS Credentials as described below.
 3. In Firebase **Project settings → Service accounts**, generate the FCM v1 service-account key.
    In Expo/EAS, select the existing project `9134f6ba-64ca-4f73-aee5-032ecc3d0622` and Android app
    identifier `com.untangph.app`. Under **Credentials → FCM V1 service account key**, upload it.
